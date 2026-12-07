@@ -12,7 +12,7 @@ sv:{
   rounds:'Antal rundor', quick:'Snabbkast', quickTxt:'kasta direkt mot muspekaren (för proffs)',
   start:'Till strid!',
   help:'<b>Högerklick</b> gå &nbsp;·&nbsp; <b>Q</b> <b>W</b> <b>E</b> <b>R</b> <b>A</b> <b>S</b> <b>D</b> <b>F</b> trollformler &nbsp;·&nbsp; <b>Esc</b> ångra sikte &nbsp;·&nbsp; <b>P</b> paus<br>'+
-       'Sikta: tryck tangenten, sikta och vänsterklicka där trollformeln ska landa. <b>Alt</b> visar namn. Mushjulet zoomar.<br>'+
+       'Sikta: tryck tangenten, sikta och vänsterklicka där trollformeln ska landa. <b>Alt</b> visar namn. Mushjulet zoomar. Kommer någon för nära slår din kämpe automatiskt.<br>'+
        'Ju mer stryk du fått, desto längre flyger du. Lavan bränner, och arenan krymper. Ve den som snubblar!',
   menu:'Meny (F10)', sound:'Ljud', on:'På', off:'Av',
   board:'Ställningen', thPlayer:'Trollkarl', thP:'P', thW:'V', thK:'K', thHP:'Liv',
@@ -88,7 +88,7 @@ en:{
   rounds:'Rounds', quick:'Quick cast', quickTxt:'cast straight at the cursor (for veterans)',
   start:'To battle!',
   help:'<b>Right-click</b> move &nbsp;·&nbsp; <b>Q</b> <b>W</b> <b>E</b> <b>R</b> <b>A</b> <b>S</b> <b>D</b> <b>F</b> spells &nbsp;·&nbsp; <b>Esc</b> cancel aim &nbsp;·&nbsp; <b>P</b> pause<br>'+
-       'Aiming: press the key, aim, then left-click where the spell shall land. <b>Alt</b> shows names. Mouse wheel zooms.<br>'+
+       'Aiming: press the key, aim, then left-click where the spell shall land. <b>Alt</b> shows names. Mouse wheel zooms. Get too close and thy champion strikes on its own.<br>'+
        'The more beaten thou art, the farther thou flyest. The lava burns and the arena shrinks. Woe to the clumsy!',
   menu:'Menu (F10)', sound:'Sound', on:'On', off:'Off',
   board:'The Standings', thPlayer:'Wizard', thP:'P', thW:'W', thK:'K', thHP:'HP',

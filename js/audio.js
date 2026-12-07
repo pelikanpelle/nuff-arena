@@ -60,6 +60,7 @@ function sfx(n){
     case'thud':tn(.3,140,50,'sine',.4);nz(.2,400,100,'lowpass',.7,.3);break;
     case'squeak':tn(.18,1100,1900,'sine',.12);break;
     case'jump':tn(.35,180,520,'triangle',.18);break;
+    case'smack':nz(.16,2200,600,'bandpass',1.4,.45);tn(.14,220,90,'square',.12);break;
     case'lava':nz(.25,400,200,'lowpass',.5,.15);break;
   }}catch(e){}
 }

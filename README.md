@@ -35,6 +35,7 @@ To test online play on one computer, open the page with `?local` at the end of t
 ## Controls
 - **Right-click**: move
 - **G**: your character's unique spell (once per round)
+- Melee is automatic: get close to a foe and your champion swings at them after a short wind-up
 - **Q W E R A S D F**: spells (Blazing Nuffball, Thunder Slap, Wraith Seeker, Doomrock, Void Hop, Mirror Mail, Gale Shove, Abyss Swirl)
 - **Esc**: cancel aiming · **P / F10**: pause
 
