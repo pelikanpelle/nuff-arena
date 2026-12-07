@@ -26,6 +26,7 @@ function ambient(dt,TH,vx0,vx1,vy0,vy1){
     case'dust':if(Math.random()<dt*28)part({x:x-120,y,z:rand(2,40),vx:rand(70,130),vy:rand(-8,8),vz:rand(-3,3),size:rand(2,4),col:'rgba(230,200,140,.45)',add:false,shrink:false,life:rand(1.5,3)});break;
   }
 }
+const newRS=()=>({dmg:0,taken:0,haz:0,maxHit:0,kills:0,dmgPts:0,pts:0,win:0,place:0});
 function clearArena(){G.projs=[];G.meteors=[];G.traps=[];G.corpses=[];G.bolts=[];G.flashes=[];G.scorch=[];G.texts=[];G.R=R0;G.roundTime=0;G.targeting=null;G.moveMark=null}
 /* humans: [{name, conn?}] – the first one is you. */
 /* Every champion appears at most once (until there are more players than champions).
@@ -76,24 +77,26 @@ function startRound(){
   if(!G.demo)G.map=pickMap(G.round);else G.map={theme:THEME_ORDER[Math.random()*THEME_ORDER.length|0],shape:SHAPES[Math.random()*SHAPES.length|0]};
   G.R=R0;themeAssets(G.map.theme);
   const n=G.players.length,off=rand(0,TAU);
-  G.players.forEach((p,i)=>{const a=off+i/n*TAU,[sx,sy]=spawnPoint(a);p.maxhp=maxHpOf(p);Object.assign(p,{x:sx,y:sy,kx:0,ky:0,vx:0,vy:0,tx:null,ty:null,hp:p.maxhp,alive:true,
+  G.players.forEach((p,i)=>{const a=off+i/n*TAU,[sx,sy]=spawnPoint(a);p.maxhp=maxHpOf(p);p.rs=newRS();Object.assign(p,{x:sx,y:sy,kx:0,ky:0,vx:0,vy:0,tx:null,ty:null,hp:p.maxhp,alive:true,
     wvx:0,wvy:0,px:undefined,py:undefined,cds:{},shield:0,dash:null,lastHitBy:null,lastHitTime:-99,cast:0,hitFlash:0,lavaAcc:0,sheep:0,leap:null,air:0,swing:null,swingT:0,meleeCd:0,face:Math.cos(a)>0?-1:1});if(UNIQ_PER==='round')p.uniqUsed=false;p.fs=p.face;p.ai.tgt=null;p.ai.wt=0});
   if(G.demo){G.state='play';return}
   G.state='countdown';G.timer=3.99;E('ann','round',G.round,THEME_ORDER.indexOf(G.map.theme));E('sfx','tick');
 }
 function endRound(){
-  const alive=G.players.filter(p=>p.alive),w=alive[0]||null;G.state='roundEnd';G.timer=G.demo?2:3.6;G.targeting=null;
+  const alive=G.players.filter(p=>p.alive),w=alive[0]||null;G.state='roundEnd';G.timer=G.demo?2:ROUND_END_TIME;G.targeting=null;
   if(G.demo)return;
-  if(w){w.wins++;w.points+=2;w.gold+=6;E('ann','win',w.id);E('log','win',w.id,G.round)}
+  if(w){w.wins++;w.points+=2;w.gold+=6;w.rs.win=1;w.rs.pts+=2;w.rs.place=1;E('ann','win',w.id);E('log','win',w.id,G.round)}
   else E('ann','draw');
+  // damage turns into points
+  for(const p of G.players){const dp=Math.floor(p.rs.dmg/DMG_PER_POINT);p.rs.dmgPts=dp;p.rs.pts+=dp;p.points+=dp}
   for(const p of G.players)p.gold+=8;
 }
 function gameOver(){
   G.state='over';hideShop();
   const list=[...G.players].sort((a,b)=>b.points-a.points||b.wins-a.wins||b.kills-a.kills);
   $('overTitle').textContent=list[0]===G.me?t('overWin'):t('overOther',list[0].name);
-  $('overT').innerHTML=`<tr><th>${t('thPlayer')}</th><th>${t('thPoints')}</th><th>${t('thWins')}</th><th>${t('thKills')}</th><th>${t('thDeaths')}</th></tr>`+
-    list.map(p=>`<tr><td>${tag(p)}${p===G.me?' '+t('you'):''}</td><td>${p.points}</td><td>${p.wins}</td><td>${p.kills}</td><td>${p.deaths}</td></tr>`).join('');
+  $('overT').innerHTML=`<tr><th>${t('thPlayer')}</th><th>${t('thPoints')}</th><th>${t('thWins')}</th><th>${t('thKills')}</th><th>${t('thDmg')}</th><th>${t('thDeaths')}</th></tr>`+
+    list.map(p=>`<tr><td>${tag(p)}${p===G.me?' '+t('you'):''}</td><td>${p.points}</td><td>${p.wins}</td><td>${p.kills}</td><td>${Math.round(p.dmgTotal||0)}</td><td>${p.deaths}</td></tr>`).join('');
   $('over').classList.remove('hidden');if(list[0]===G.me)sfx('win');
 }
 function botBuy(p){
@@ -109,6 +112,8 @@ function botBuy(p){
 function damage(q,src,dmg,dx,dy,knock){
   if(!q.alive||q.leap)return;
   q.hp-=dmg;q.hitFlash=.16;
+  if(q.rs)q.rs.taken+=dmg;
+  if(src&&src!==q&&src.rs){src.rs.dmg+=dmg;src.dmgTotal+=dmg;src.rs.maxHit=Math.max(src.rs.maxHit,dmg)}
   const mult=1+(1-Math.max(0,q.hp)/q.maxhp)*.9;
   const w=charOf(q).knock*(q.sheep>0?1.5:1)*KNOCK_SCALE*(1-itemBonus(q,'apron','heavy'))*(src&&src!==q?1+itemBonus(src,'gloves','power'):1);q.kx+=dx*knock*mult*w;q.ky+=dy*knock*mult*w;
   if(knock*mult*w>300)G.hitstop=Math.max(G.hitstop||0,.055); // a tiny freeze sells heavy hits
@@ -121,7 +126,8 @@ function damage(q,src,dmg,dx,dy,knock){
 function kill(p){
   if(!p.alive)return;p.alive=false;p.hp=0;p.deaths++;p.dash=null;
   const k=(p.lastHitBy&&p.lastHitBy!==p&&G.time-p.lastHitTime<8)?p.lastHitBy:null;
-  if(k){k.kills++;k.points+=1;k.gold+=4;E('log','kill',k.id,p.id)}else E('log','lava',p.id);
+  if(k){k.kills++;k.points+=1;k.gold+=4;if(k.rs){k.rs.kills++;k.rs.pts++}E('log','kill',k.id,p.id)}else E('log','lava',p.id);
+  if(p.rs)p.rs.place=G.players.filter(q=>q.alive).length+1;
   E('killfx',R1(p.x),R1(p.y),p.color,p.char,p.face);E('scorch',R1(p.x),R1(p.y),30,.7);E('shake',8);E('sfx','death');E('ann','fallen',p.id);
 }
 
@@ -211,7 +217,8 @@ function update(dt){
       if(G.state==='play'){
         G.roundTime+=dt;if(G.roundTime>12&&G.R>RMIN)G.R=Math.max(RMIN,G.R-theme().shrink*dt);
         if(G.players.filter(p=>p.alive).length<=1)endRound();
-      }else{G.timer-=dt;if(G.timer<=0){if(G.demo)startRound();else if(G.round>=G.maxRounds)gameOver();else openShop()}}
+      }else{G.timer-=dt;if(!G.demo&&G.timer<ROUND_END_TIME-1.4&&!G.statsShown){G.statsShown=true;showRoundStats()}
+        if(G.timer<=0){G.statsShown=false;hideRoundStats();if(G.demo)startRound();else if(G.round>=G.maxRounds)gameOver();else openShop()}}
       break;
   }
   if(G.state==='play'||G.state==='roundEnd')cosmetics(dt);
@@ -289,7 +296,7 @@ function world(dt){
     p.inLava=sdArena(p.x,p.y)<-4&&!p.leap;
     const ch=charOf(p);
     const rg=(ch.regen||0)+ITEMS.heart.regen*nItem(p,'heart');if(!p.inLava&&playing&&rg&&p.hp<p.maxhp)p.hp=Math.min(p.maxhp,p.hp+rg*dt);
-    if(p.inLava&&playing){const ld=theme().dps*(ch.lavaMul||1)*(1-itemBonus(p,'scale','hazard'))*dt;p.hp-=ld;p.lavaAcc+=ld;
+    if(p.inLava&&playing){const ld=theme().dps*(ch.lavaMul||1)*(1-itemBonus(p,'scale','hazard'))*dt;p.hp-=ld;p.lavaAcc+=ld;if(p.rs)p.rs.haz+=ld;
       if(p.lavaAcc>=4){E('lava',R1(p.x),R1(p.y),R1(p.lavaAcc));p.lavaAcc=0;if(p===G.me)sfx('lava')}
       if(p.hp<=0)kill(p)}
     p.vx=(p.x-ox)/dt;p.vy=(p.y-oy)/dt;

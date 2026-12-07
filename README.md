@@ -25,6 +25,13 @@ All characters are drawn in code (`js/chars.js`), no image files.
 ## 3D champions (prototype)
 Tick **3D champions** in the main menu to see the Wizard, Dwarf and Giant as real 3D models (like Heroes III: rendered in code into sprites with 8 facing directions and walk/cast frames, `js/models3d.js`). The other champions still use the drawn style.
 
+## Points and stats
+- 1 point for every foe you shove into the hazard, 2 points for winning the round (last one standing)
+- 1 point per 40 damage you deal (`DMG_PER_POINT` in `js/config.js`)
+- After every round a results screen shows kills, damage dealt and taken, points with a breakdown,
+  the round winner and awards: The Bloodbath (most damage), King of Shoves, Hardest Hit,
+  Bathed in Lava (most hazard damage) and Living Punching Bag. The standings show total damage too.
+
 ## Items
 Buy items in the shop (Items tab), 6 slots like WC3; click an owned item in the shop to sell it for half price.
 Vampire Fang (lifesteal), Seven-League Boots (speed), Lead Apron (shoved less), Dragonscale Coat (less hazard damage),

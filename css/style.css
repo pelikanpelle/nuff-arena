@@ -203,3 +203,30 @@ canvas.islot{cursor:help}
 .shoptabs .tab{font-size:15px;padding:6px 22px;opacity:.6}
 .shoptabs .tab.on{opacity:1;color:#fff3c2;border-color:#f1d58a;background:linear-gradient(180deg,#6a5028,#2a1d0c)}
 .shopsec{margin-top:2px;border-top:none;padding-top:0}
+
+/* ---------- round results ---------- */
+#rstats{background:radial-gradient(ellipse at center,rgba(0,0,0,.45),rgba(0,0,0,.85));animation:fadein .35s ease-out}
+@keyframes fadein{from{opacity:0}}
+.rsdlg{width:min(980px,94vw);padding:18px 26px 22px;animation:popin .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes popin{from{transform:scale(.85);opacity:0}}
+.rs-title{text-align:center;font-family:"Cinzel",Georgia,serif;font-weight:900;font-size:30px;letter-spacing:2px;color:#ffe08a;text-shadow:0 0 14px rgba(255,150,40,.6),0 2px 2px #000;margin-bottom:10px}
+.rs-top{display:flex;gap:18px;align-items:flex-start}
+.rs-mvp{flex:none;width:190px;text-align:center;background:radial-gradient(circle at 50% 40%,rgba(255,210,100,.18),transparent 70%);border:1px solid rgba(200,160,70,.4);padding:8px 4px}
+.rs-mvpname{font-family:"Cinzel",Georgia,serif;font-size:19px;font-weight:700}
+.rs-mvpsub{color:#ffd54a;font-size:13px;letter-spacing:1px}
+.rs-table{flex:1;border-collapse:collapse;font-size:15px}
+.rs-table th{color:#b99c5c;font-weight:normal;font-size:12px;text-align:right;padding:3px 8px;border-bottom:1px solid rgba(150,110,40,.35)}
+.rs-table th:first-child,.rs-table td:first-child{text-align:left}
+.rs-table td{padding:5px 8px;text-align:right;border-bottom:1px solid rgba(150,110,40,.15)}
+.rs-table td i{color:#8a7a5a;font-size:11px;font-style:normal}
+.rs-table b{font-weight:normal;color:#fff3c2}
+.rs-row{opacity:0;animation:rowin .4s ease-out forwards}
+@keyframes rowin{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.rs-pts b{color:#7dff6a;font-size:17px}
+.rs-why{display:block;color:#9a8a6a;font-size:11px}
+.rs-awards{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px}
+.rs-award{width:150px;text-align:center;padding:8px 6px;background:linear-gradient(180deg,#3a2a14,#160e06);border:1px solid #c9a24a;box-shadow:0 0 0 1px #000,0 0 14px rgba(255,190,70,.25);opacity:0;animation:awin .5s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes awin{from{opacity:0;transform:scale(.4) rotate(-6deg)}to{opacity:1;transform:none}}
+.rs-aw-t{color:#ffd54a;font-family:"Cinzel",Georgia,serif;font-size:13px;font-weight:700;min-height:32px}
+.rs-aw-n{font-size:14px}
+.rs-aw-v{color:#fff3c2;font-size:20px;font-family:"Cinzel",Georgia,serif}

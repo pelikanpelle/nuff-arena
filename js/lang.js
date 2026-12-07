@@ -61,6 +61,9 @@ sv:{
     jester:['Gycklare','Kvick och hoppig: Tomrumskliv laddas om nästan dubbelt så fort. Bjällrorna skvallrar.'],
     peasant:['Bonde','Seg och envis, med lite extra liv. Har med sig en höna. Hönan är arg.']
   },
+  results:'Resultat', roundWinner:'vinner rundan!', stDmgDealt:'Skada gjord', stDmgTaken:'Skada tagen', stPts:'Poäng', thDmg:'Skada',
+  ptKills:'knuff', ptWin:'vinst', ptDmg:'skada',
+  awDmg:'Blodbadet', awKills:'Knuffkungen', awHit:'Hårdaste smällen', awHaz:h=>`Badade i ${h}`, awTaken:'Mänsklig boxsäck',
   allRandom:'Alla slumpas', allRandomTxt:'alla får en slumpad kämpe (aldrig två likadana)',
   spellsTitle:'Trollformler', itemsTitle:'Föremål', sellHint:'klicka på ett föremål du har för att sälja det för halva priset', buy:p=>`Köp (${p} guld)`,
   items:{vamp:['Vampyrtand','Du läker 20 % av all skada du gör. Lite äckligt, väldigt effektivt.'],boots:['Sjumilastövlar','Du går 15 % snabbare. Luktar fötter.'],
@@ -145,6 +148,9 @@ en:{
     jester:['Jester','Quick and hoppy: Void Hop recharges almost twice as fast. The bells give him away.'],
     peasant:['Peasant','Stubborn and tough, with a bit of extra health. Brought a hen. The hen is angry.']
   },
+  results:'Results', roundWinner:'wins the round!', stDmgDealt:'Damage dealt', stDmgTaken:'Damage taken', stPts:'Points', thDmg:'Dmg',
+  ptKills:'shove', ptWin:'win', ptDmg:'damage',
+  awDmg:'The Bloodbath', awKills:'King of Shoves', awHit:'Hardest Hit', awHaz:h=>`Bathed in ${h}`, awTaken:'Living Punching Bag',
   allRandom:'All random', allRandomTxt:'everyone gets a random champion (never two alike)',
   spellsTitle:'Spells', itemsTitle:'Items', sellHint:'click an item thou ownest to sell it for half its price', buy:p=>`Buy (${p} gold)`,
   items:{vamp:['Vampire Fang','Heal 20% of all damage thou dealest. A bit gross, very effective.'],boots:['Seven-League Boots','Walk 15% faster. Smells of feet.'],

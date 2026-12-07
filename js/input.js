@@ -83,6 +83,7 @@ $('btnAgain').onclick=toMenu;
 function toMenu(){
   if(typeof netCleanup==='function')netCleanup();
   G.paused=false;
+  hideRoundStats();G.statsShown=false;
   ['pause','shop','over','console','board','tip'].forEach(id=>$(id).classList.add('hidden'));
   $('menu').classList.remove('hidden');$('log').innerHTML='';startDemo();
 }

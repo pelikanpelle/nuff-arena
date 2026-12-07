@@ -99,8 +99,8 @@ function hud(dt){
     <div class="row"><span>${t('wins')}</span><b>${me.wins}</b></div><div class="row"><span>${t('points')}</span><b>${me.points}</b></div>
     ${!me.alive&&G.state==='play'?`<div class="warn">${t('dead')}</div>`:me.inLava&&me.alive&&G.state==='play'?`<div class="warn">${t('burning',hazName())}</div>`:''}`);
   const list=[...G.players].sort((a,b)=>b.points-a.points||b.wins-a.wins);
-  setHTML($('boardT'),`<tr><th>${t('thPlayer')}</th><th>${t('thP')}</th><th>${t('thW')}</th><th>${t('thK')}</th><th>${t('thHP')}</th></tr>`+
-    list.map(p=>`<tr class="${p.alive?'':'dead'}"><td style="color:${p.color}">${esc(p.name)}</td><td>${p.points}</td><td>${p.wins}</td><td>${p.kills}</td><td>${p.alive?Math.ceil(p.hp):'–'}</td></tr>`).join(''));
+  setHTML($('boardT'),`<tr><th>${t('thPlayer')}</th><th>${t('thP')}</th><th>${t('thW')}</th><th>${t('thK')}</th><th>${t('thDmg')}</th><th>${t('thHP')}</th></tr>`+
+    list.map(p=>`<tr class="${p.alive?'':'dead'}"><td style="color:${p.color}">${esc(p.name)}</td><td>${p.points}</td><td>${p.wins}</td><td>${p.kills}</td><td>${Math.round(p.dmgTotal||0)}</td><td>${p.alive?Math.ceil(p.hp):'–'}</td></tr>`).join(''));
   drawMini();drawPortrait();drawInv();
 }
 let _invKey='';
@@ -158,3 +158,39 @@ function pickChar(ch){G.myChar=ch;try{localStorage.setItem('nuff_char',ch)}catch
   if(typeof lobbyChanged==='function')lobbyChanged()}
 
 document.querySelectorAll('[data-shoptab]').forEach(b=>b.onclick=()=>{G.shopTab=b.dataset.shoptab;$('shopList').scrollTop=0;if(G.me)renderShop()});
+
+/* ---------- Round results: big stats, awards and counting numbers for the hype ---------- */
+function awardsFor(list){
+  const best=(f,min=0)=>{let b=null;for(const p of list){if(!p.rs)continue;const v=f(p);if(v>min&&(!b||v>f(b)))b=p}return b};
+  const A=[];const push=(key,p,val)=>{if(p)A.push({key,p,val})};
+  push('awDmg',best(p=>p.rs.dmg),p=>Math.round(p.rs.dmg));
+  push('awKills',best(p=>p.rs.kills),p=>p.rs.kills);
+  push('awHit',best(p=>p.rs.maxHit),p=>Math.round(p.rs.maxHit));
+  push('awHaz',best(p=>p.rs.haz,3),p=>Math.round(p.rs.haz));
+  push('awTaken',best(p=>p.rs.taken),p=>Math.round(p.rs.taken));
+  return A;
+}
+let _rsTimers=[];
+function showRoundStats(){
+  const list=[...G.players].filter(p=>p.rs).sort((a,b)=>b.rs.pts-a.rs.pts||b.rs.dmg-a.rs.dmg);if(!list.length)return;
+  const win=G.players.find(p=>p.rs&&p.rs.win),aw=awardsFor(list);
+  $('rsBody').innerHTML=`<div class="rs-title">${esc(t('roundOf',G.round,G.maxRounds))} – ${esc(t('results'))}</div>
+    <div class="rs-top"><div class="rs-mvp"><canvas id="rsPort" width="180" height="200"></canvas>
+      <div class="rs-mvpname" style="color:${win?win.color:'#ccc'}">${win?esc(win.name):esc(t('draw'))}</div><div class="rs-mvpsub">${win?esc(t('roundWinner')):''}</div></div>
+      <table class="rs-table"><tr><th>${t('thPlayer')}</th><th>${t('thKills')}</th><th>${t('stDmgDealt')}</th><th>${t('stDmgTaken')}</th><th>${t('stPts')}</th></tr>
+      ${list.map((p,i)=>`<tr class="rs-row" style="animation-delay:${.15+i*.12}s"><td style="color:${p.color}">${esc(p.name)} <i>${esc(charName(p.char))}</i></td>
+        <td><b data-to="${p.rs.kills}">0</b></td><td><b data-to="${Math.round(p.rs.dmg)}">0</b></td><td><b data-to="${Math.round(p.rs.taken)}">0</b></td>
+        <td class="rs-pts">+<b data-to="${p.rs.pts}">0</b> <span class="rs-why">${[p.rs.kills?`${p.rs.kills} ${t('ptKills')}`:'',p.rs.win?`2 ${t('ptWin')}`:'',p.rs.dmgPts?`${p.rs.dmgPts} ${t('ptDmg')}`:''].filter(Boolean).join(' · ')}</span></td></tr>`).join('')}</table></div>
+    <div class="rs-awards">${aw.map((a,i)=>`<div class="rs-award" style="animation-delay:${1.1+i*.35}s"><div class="rs-aw-t">${esc(t(a.key,hazName()))}</div><canvas data-awp="${a.p.id}" width="90" height="90"></canvas>
+      <div class="rs-aw-n" style="color:${a.p.color}">${esc(a.p.name)}</div><div class="rs-aw-v">${a.val(a.p)}</div></div>`).join('')}</div>`;
+  $('rstats').classList.remove('hidden');
+  if(win){const c=$('rsPort').getContext('2d'),C=charOf(win),k=Math.min(2.8,150/(C.h*C.size+12));const gr=c.createRadialGradient(90,110,10,90,110,100);gr.addColorStop(0,rgba(win.color,.45));gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(0,0,180,200);
+    drawCharacter(c,win.char==='gryphon'?80:90,186,k,win.color,{char:win.char,t:G.time,moving:false,face:1,ang:Math.PI/2})}
+  document.querySelectorAll('canvas[data-awp]').forEach(c=>{const p=byId(+c.dataset.awp);if(!p)return;const g=c.getContext('2d'),C=charOf(p),k=Math.min(1.5,70/(C.h*C.size+10));drawCharacter(g,p.char==='gryphon'?40:45,84,k,p.color,{char:p.char,t:1,moving:false,face:1,ang:Math.PI/2})});
+  // count the numbers up, with a tick per row and a chime per award
+  _rsTimers.forEach(clearTimeout);_rsTimers=[];
+  const t0=performance.now();const step=()=>{const f=Math.min(1,(performance.now()-t0)/1100);document.querySelectorAll('#rsBody b[data-to]').forEach(b=>b.textContent=Math.round(+b.dataset.to*(1-Math.pow(1-f,3))));if(f<1&&!$('rstats').classList.contains('hidden'))requestAnimationFrame(step)};requestAnimationFrame(step);
+  list.forEach((_,i)=>_rsTimers.push(setTimeout(()=>sfx('tick'),150+i*120)));aw.forEach((_,i)=>_rsTimers.push(setTimeout(()=>sfx('coin'),1100+i*350)));
+  sfx('win');
+}
+function hideRoundStats(){$('rstats').classList.add('hidden');_rsTimers.forEach(clearTimeout);_rsTimers=[]}
