@@ -257,3 +257,6 @@ canvas.islot{cursor:help}
 .chcard{width:72px}
 .chcard canvas{width:60px;height:60px}
 .chcard span{font-size:11px}
+.charpick{gap:5px}
+.chcard{width:64px}
+.chcard canvas{width:56px;height:56px}
