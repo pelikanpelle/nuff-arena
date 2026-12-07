@@ -6,7 +6,7 @@
    ===================================================================== */
 const $=id=>document.getElementById(id);
 const TAU=Math.PI*2, P=0.72;              // P = kamerans "lutning" (perspektiv på marken)
-const R0=480, RMIN=150, SPEED=140, PR=17, LAVA_DPS=15;
+const R0=480, RMIN=150, SPEED=134, PR=17, LAVA_DPS=15;
 // round time limit: sudden death from SUDDEN_AT (the arena shrinks to a tiny island of SUDDEN_RMIN, SUDDEN_RATE per second),
 // and at ROUND_LIMIT the healthiest survivor wins
 const SUDDEN_AT=80, ROUND_LIMIT=90, SUDDEN_RMIN=34, SUDDEN_RATE=45;
