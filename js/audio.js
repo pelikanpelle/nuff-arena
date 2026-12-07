@@ -1,0 +1,37 @@
+'use strict';
+/* Nuff Arena – Ljud (syntetiseras i webbläsaren, inga ljudfiler) */
+
+/* ---------------- Ljud (syntetiserat, inga filer) ---------------- */
+let AC=null,master=null,noiseBuf=null,muted=false;const lastS={};
+function audio(){
+  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.45;master.connect(AC.destination);
+    const len=AC.sampleRate;noiseBuf=AC.createBuffer(1,len,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1}catch(e){AC=null}}
+  if(AC&&AC.state==='suspended')AC.resume();
+}
+function nz(dur,f0,f1,type,q,vol,delay=0){const t=AC.currentTime+delay,s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AC.createBiquadFilter();f.type=type;f.Q.value=q;
+  f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  s.connect(f).connect(g).connect(master);s.start(t);s.stop(t+dur+.05)}
+function tn(dur,f0,f1,type,vol,delay=0){const t=AC.currentTime+delay,o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+  const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05)}
+function sfx(n){
+  if(muted||!AC||G.demo)return;const now=performance.now();if(lastS[n]&&now-lastS[n]<45)return;lastS[n]=now;
+  try{switch(n){
+    case'fire':nz(.28,1400,300,'bandpass',1.2,.35);tn(.2,220,90,'sawtooth',.06);break;
+    case'hit':nz(.35,900,120,'lowpass',.8,.55);tn(.25,120,40,'sine',.35);break;
+    case'boom':nz(.9,700,40,'lowpass',.6,.8);tn(.6,90,30,'sine',.6);break;
+    case'zap':nz(.25,5000,1500,'highpass',.7,.35);tn(.18,900,120,'square',.08);break;
+    case'tele':tn(.3,300,1400,'sine',.2);tn(.3,450,2100,'triangle',.08,.03);break;
+    case'shield':tn(.45,600,620,'triangle',.15);tn(.45,900,930,'sine',.1);break;
+    case'reflect':tn(.18,1500,700,'square',.1);break;
+    case'dash':nz(.3,600,2400,'bandpass',2,.35);break;
+    case'grav':tn(.8,160,60,'sawtooth',.12);nz(.8,300,120,'bandpass',3,.2);break;
+    case'meteor':nz(1.0,300,1800,'bandpass',2,.2);break;
+    case'death':tn(.7,300,60,'sawtooth',.18);nz(.6,500,80,'lowpass',.7,.4);break;
+    case'coin':tn(.08,1300,1300,'square',.08);tn(.25,1950,1950,'square',.08,.07);break;
+    case'err':tn(.15,180,160,'square',.1);break;
+    case'tick':tn(.1,880,880,'square',.08);break;
+    case'go':tn(.5,440,880,'sawtooth',.12);tn(.5,660,1320,'square',.06);break;
+    case'win':[523,659,784,1046].forEach((f,i)=>tn(.35,f,f,'triangle',.15,i*.12));break;
+    case'lava':nz(.25,400,200,'lowpass',.5,.15);break;
+  }}catch(e){}
+}
