@@ -64,6 +64,7 @@ sv:{
   results:'Resultat', roundWinner:'vinner rundan!', stDmgDealt:'Skada gjord', stDmgTaken:'Skada tagen', stPts:'Poäng', thDmg:'Skada',
   ptKills:'knuff', ptWin:'vinst', ptDmg:'skada',
   awDmg:'Blodbadet', awKills:'Knuffkungen', awHit:'Hårdaste smällen', awHaz:h=>`Badade i ${h}`, awTaken:'Mänsklig boxsäck',
+  quality:'Grafik', qualities:['Auto (anpassar sig)','Hög','Normal','Lätt (för långsamma datorer)'],
   allRandom:'Alla slumpas', allRandomTxt:'alla får en slumpad kämpe (aldrig två likadana)',
   spellsTitle:'Trollformler', itemsTitle:'Föremål', sellHint:'klicka på ett föremål du har för att sälja det för halva priset', buy:p=>`Köp (${p} guld)`,
   items:{vamp:['Vampyrtand','Du läker 20 % av all skada du gör. Lite äckligt, väldigt effektivt.'],boots:['Sjumilastövlar','Du går 15 % snabbare. Luktar fötter.'],
@@ -151,6 +152,7 @@ en:{
   results:'Results', roundWinner:'wins the round!', stDmgDealt:'Damage dealt', stDmgTaken:'Damage taken', stPts:'Points', thDmg:'Dmg',
   ptKills:'shove', ptWin:'win', ptDmg:'damage',
   awDmg:'The Bloodbath', awKills:'King of Shoves', awHit:'Hardest Hit', awHaz:h=>`Bathed in ${h}`, awTaken:'Living Punching Bag',
+  quality:'Graphics', qualities:['Auto (adapts itself)','High','Normal','Light (for slow computers)'],
   allRandom:'All random', allRandomTxt:'everyone gets a random champion (never two alike)',
   spellsTitle:'Spells', itemsTitle:'Items', sellHint:'click an item thou ownest to sell it for half its price', buy:p=>`Buy (${p} gold)`,
   items:{vamp:['Vampire Fang','Heal 20% of all damage thou dealest. A bit gross, very effective.'],boots:['Seven-League Boots','Walk 15% faster. Smells of feet.'],
@@ -195,6 +197,7 @@ const charDesc=ch=>(LANG[CUR].chars[ch]||LANG[CUR].chars.wizard)[1];
 function applyLang(){
   document.documentElement.lang=CUR;
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.innerHTML=t(el.dataset.i18n)});
+  const ql=document.getElementById('inQual');if(ql)[...ql.options].forEach((o,i)=>o.textContent=t('qualities')[i]);
   const diff=document.getElementById('inDiff');
   if(diff)[...diff.options].forEach((o,i)=>o.textContent=t('diffs')[i]);
   const nm=document.getElementById('inName');

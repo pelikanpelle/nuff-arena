@@ -7,8 +7,13 @@ let DPR=1,VW=0,VH=0;
 // s: zoom, ox/oy: arena centre on screen, fx/fy: gentle follow offset (world units), cx/cy: final world origin on screen
 const CAM={s:1,base:1,zoom:1,tzoom:1.35,ox:0,oy:0,fx:0,fy:0,cx:0,cy:0};
 let vignette=null;
+/* Graphics quality. 2 = sharp (full screen resolution), 1 = normal, 0 = light (fewer effects).
+   'auto' starts high and steps down by itself if the game runs slowly. */
+const QUALITY={mode:(()=>{try{return localStorage.getItem('nuff_q')||'auto'}catch(e){return 'auto'}})(),level:2};
+if(QUALITY.mode!=='auto')QUALITY.level=+QUALITY.mode;
+function setQualityLevel(l){QUALITY.level=l;resize()}
 function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,2);VW=innerWidth;VH=innerHeight;
+  const dpr=window.devicePixelRatio||1;DPR=QUALITY.level>=2?Math.min(dpr,2):QUALITY.level===1?Math.min(dpr,1.25):Math.min(dpr,1)*.8;VW=innerWidth;VH=innerHeight;
   cv.width=VW*DPR;cv.height=VH*DPR;cv.style.width=VW+'px';cv.style.height=VH+'px';
   const top=34,bot=172,h=Math.max(200,VH-top-bot),span=2*R0+110;
   CAM.base=Math.min(VW/span,h/(span*P));CAM.s=CAM.base*CAM.zoom;CAM.ox=VW/2;CAM.oy=top+h/2+8;
@@ -87,7 +92,7 @@ function drawEntity(e){
   if(e.kind==='p'){const p=e.o,[px,py]=e.pos,[x,y0]=scr(px,py),air=(p.air||0)*s,y=y0-air,top=(p.sheep>0?30:charTop(p))*s;
     if(air>0){const k=Math.max(.35,1-air/(120*s));ctx.fillStyle=`rgba(0,0,0,${.45*k})`;ctx.beginPath();ctx.ellipse(x,y0,p.r*1.1*s*k,p.r*1.1*s*P*.7*k,0,0,TAU);ctx.fill()}
     const o={char:p.char,ang:p.ang,t:G.time+p.id*1.7,moving:p.moving||!!p.dash,face:p.face,fs:p.fs,cast:p.cast,flash:p.hitFlash,noShadow:air>0,col:p.color};
-    ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=Math.max(2,2.6*s); // dark outline, like WC3 units
+    if(QUALITY.level>0){ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=Math.max(2,2.6*s)} // dark outline, like WC3 units
     if(p.sheep>0)drawSheep(ctx,x,y,s,o);else drawCharacter(ctx,x,y,s,p.color,o);
     ctx.shadowBlur=0;ctx.shadowColor='transparent';
     if(p.shield>0){const a=.35+.15*Math.sin(G.time*20);ctx.strokeStyle=`rgba(120,250,255,${a+.3})`;ctx.fillStyle=`rgba(120,250,255,${a*.35})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y-top*.42,(p.r+8)*s,top*.56,0,0,TAU);ctx.fill();ctx.stroke()}
@@ -156,11 +161,11 @@ function render(fdt=1/60){
   const wx0=-CX/s-40,wx1=(VW-CX)/s+40,wy0=-CY/(s*P)-40,wy1=(VH-CY)/(s*P)+40;
   const TH=theme(),AS=themeAssets(G.map.theme);
   ctx.save();ctx.scale(1.7,1.7);ctx.translate(t*2.2,t*1.1);ctx.fillStyle=AS.hazard;ctx.fillRect(wx0/1.7-t*2.2,wy0/1.7-t*1.1,(wx1-wx0)/1.7,(wy1-wy0)/1.7);ctx.restore();
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.32+.14*Math.sin(t*1.1);ctx.scale(2.2,2.2);ctx.translate(-t*4,t*2.5);ctx.fillStyle=AS.glowPat;ctx.fillRect(wx0/2.2+t*4,wy0/2.2-t*2.5,(wx1-wx0)/2.2,(wy1-wy0)/2.2);ctx.restore();
+  if(QUALITY.level>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.32+.14*Math.sin(t*1.1);ctx.scale(2.2,2.2);ctx.translate(-t*4,t*2.5);ctx.fillStyle=AS.glowPat;ctx.fillRect(wx0/2.2+t*4,wy0/2.2-t*2.5,(wx1-wx0)/2.2,(wy1-wy0)/2.2);ctx.restore()}
   // ---- arena: rocky rim, cliff face down to the lava, stone floor ----
   const R=G.R;
   // glow where the hazard meets the cliff
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=rgba(TH.glow,.16);ctx.lineJoin='round';for(const w of[60,34,16]){ctx.lineWidth=w;arenaPath(ctx,16);ctx.stroke()}ctx.restore();
+  if(QUALITY.level>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=rgba(TH.glow,.16);ctx.lineJoin='round';for(const w of[60,34,16]){ctx.lineWidth=w;arenaPath(ctx,16);ctx.stroke()}ctx.restore()}
   const cg=ctx.createLinearGradient(0,-R,0,R+30);cg.addColorStop(0,TH.cliff[0]);cg.addColorStop(.8,TH.cliff[1]);cg.addColorStop(1,TH.cliff[2]);
   ctx.fillStyle=cg;arenaPath(ctx,30);ctx.fill('evenodd');
   ctx.strokeStyle=rgba(TH.glow,.65);ctx.lineWidth=5;arenaPath(ctx,30);ctx.stroke();

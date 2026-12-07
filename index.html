@@ -7,7 +7,7 @@
 <meta name="description" content="Nuff Arena – shove your foes into the lava. A free browser arena game.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2230%22 fill=%22%23ff6a1a%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2216%22 fill=%22%23ffe08a%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
 <div id="topbar">
   <div class="grp"><button class="wc-btn" id="btnMenu" data-i18n="menu"></button><button class="wc-btn" id="btnSound"></button></div>
   <div id="roundInfo">Nuff Arena</div>
-  <div class="grp res"><span class="coin"></span><span id="goldTxt">0</span><span class="hourglass">⧗</span><span id="timeTxt">0:00</span></div>
+  <div class="grp res"><span class="coin"></span><span id="goldTxt">0</span><span class="hourglass">⧗</span><span id="timeTxt">0:00</span><span id="fpsTxt" class="fps"></span></div>
 </div>
 
 <div id="board" class="panel"><div class="bh" data-i18n="board"></div><table id="boardT"></table></div>
@@ -55,6 +55,8 @@
       <label class="chk opt"><input id="inAllRandom" type="checkbox"> <span data-i18n="allRandomTxt"></span></label>
       <label for="inQuick" data-i18n="quick"></label>
       <label class="chk"><input id="inQuick" type="checkbox"> <span data-i18n="quickTxt"></span></label>
+      <label for="inQual" data-i18n="quality"></label>
+      <select id="inQual"><option value="auto"></option><option value="2"></option><option value="1"></option><option value="0"></option></select>
       <label for="in3d" data-i18n="proto3d"></label>
       <label class="chk"><input id="in3d" type="checkbox"> <span data-i18n="proto3dTxt"></span></label>
     </div>

@@ -3,7 +3,7 @@
    Effects are triggered through E(name, ...args). In an online game the host also records
    each effect and sends it to the other players, who replay it on their screens. */
 
-function part(o){if(G.parts.length<1600)G.parts.push(Object.assign({z:0,vx:0,vy:0,vz:0,g:0,size:3,col:'#ffffff',add:true,shrink:true,life:.5},o,{ml:o.life||.5}))}
+function part(o){if(QUALITY.level===0&&Math.random()<.45)return;if(G.parts.length<(QUALITY.level===0?700:1600))G.parts.push(Object.assign({z:0,vx:0,vy:0,vz:0,g:0,size:3,col:'#ffffff',add:true,shrink:true,life:.5},o,{ml:o.life||.5}))}
 function burst(x,y,z,n,cols,spd,size,life,g=200){for(let i=0;i<n;i++){const a=rand(0,TAU),v=rand(.2,1)*spd;part({x,y,z,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:rand(-.3,1)*spd,g,size:rand(.5,1)*size,col:cols[i%cols.length],life:rand(.5,1)*life})}}
 function flash(x,y,col,r,life=.35){if(G.flashes.length<40)G.flashes.push({x,y,col,r,life,ml:life})}
 function explodeFx(x,y,col,big){flash(x,y,big?'#ff8a2a':col[0]==='#'?col:'#ff8a2a',big?220:110,big?.6:.35);burst(x,y,14,big?46:22,['#fff3a0','#ffb030',col,'#ff4a00'],big?260:170,big?7:5,.6);

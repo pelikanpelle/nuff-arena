@@ -128,22 +128,27 @@ function renderModel(parts,teamCol,yaw,f,g){
   g.putImageData(img,0,0);
 }
 /* Sprite sheets are built lazily for each (champion, team colour) that appears. */
-const _sheets=new Map();
+/* Sprite frames are rendered a few at a time in the background (about 10 ms each), so the
+   game never freezes. Until a frame is ready the champion is drawn in the 2D style. */
+const _sheets=new Map(),_queue=[];
+const POSES=[{},{walk:1,bob:1,sway:1},{walk:0,bob:0,sway:0},{walk:-1,bob:1,sway:-1},{walk:0,bob:0,sway:0},{cast:.5},{cast:1}];
 function spriteSheet(ch,col){
   const key=ch+col;let sh=_sheets.get(key);if(sh)return sh;
-  const parts=MODELS[ch]();const frames=[];
-  const poses=[{},{walk:1,bob:1,sway:1},{walk:0,bob:0,sway:0},{walk:-1,bob:1,sway:-1},{walk:0,bob:0,sway:0},{cast:.5},{cast:1}];
-  for(let d=0;d<8;d++){const row=[];for(const ps of poses){const c=document.createElement('canvas');c.width=SW;c.height=SH;
-    renderModel(parts,col,d*Math.PI/4,Object.assign({walk:0,bob:0,sway:0,cast:0,swing:0},ps),c.getContext('2d'));row.push(c)}frames.push(row)}
-  sh={frames};_sheets.set(key,sh);return sh;
+  sh={ch,col,parts:MODELS[ch](),frames:Array.from({length:8},()=>new Array(POSES.length).fill(null))};_sheets.set(key,sh);
+  for(const fi of[0,1,2,3,4,5,6])for(let d=0;d<8;d++)_queue.push([sh,d,fi]);  // idle frames first
+  return sh;
 }
+function buildFrame(sh,d,fi){if(sh.frames[d][fi])return;const c=document.createElement('canvas');c.width=SW;c.height=SH;
+  renderModel(sh.parts,sh.col,d*Math.PI/4,Object.assign({walk:0,bob:0,sway:0,cast:0,swing:0},POSES[fi]),c.getContext('2d'));sh.frames[d][fi]=c}
+function pump3D(budgetMs=7){const t0=performance.now();while(_queue.length&&performance.now()-t0<budgetMs){const[sh,d,fi]=_queue.shift();buildFrame(sh,d,fi)}}
 const has3D=ch=>!!MODELS[ch]&&G.use3d;
 function drawChar3D(c,sx,sy,k,col,o){
   const sh=spriteSheet(o.char,col);let a=o.ang==null?(o.face<0?Math.PI:0):o.ang;a=((a%TAU)+TAU)%TAU;const d=Math.round(a/(Math.PI/4))%8;
   let fi=0;if(o.cast>0)fi=o.cast>.14?5:6;else if(o.moving)fi=1+(Math.floor(o.t*7)%4);
-  const img=sh.frames[d][fi],sc=k/SPR;
+  let img=sh.frames[d][fi];if(!img&&fi)img=sh.frames[d][0];if(!img)return false;const sc=k/SPR;
   if(!o.noShadow){c.fillStyle='rgba(0,0,0,.42)';c.beginPath();c.ellipse(sx,sy,17*k*CHARS[o.char].size,17*k*CHARS[o.char].size*P*.7,0,0,TAU);c.fill()}
   c.drawImage(img,sx-SAX*sc,sy-SAY*sc,SW*sc,SH*sc);
   if(o.flash>0){c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,o.flash*5)*.5;c.drawImage(img,sx-SAX*sc,sy-SAY*sc,SW*sc,SH*sc);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+  return true;
 }
 G.use3d=/[?&]3d\b/.test(location.search)||(()=>{try{return localStorage.getItem('nuff_3d')==='1'}catch(e){return false}})();

@@ -74,7 +74,7 @@ function readyUp(p){if(G.state!=='shop')return;G.ready.add(p.id);checkReady()}
 function checkReady(){if(G.state==='shop'&&G.players.every(q=>q.isBot||G.ready.has(q.id)))startRound()}
 function startRound(){
   hideShop();clearArena();
-  if(!G.demo)G.map=pickMap(G.round);else G.map={theme:THEME_ORDER[Math.random()*THEME_ORDER.length|0],shape:SHAPES[Math.random()*SHAPES.length|0]};
+  if(!G.demo)G.map=pickMap(G.round);else G.map={theme:'lava',shape:SHAPES[Math.random()*SHAPES.length|0]};
   G.R=R0;themeAssets(G.map.theme);
   const n=G.players.length,off=rand(0,TAU);
   G.players.forEach((p,i)=>{const a=off+i/n*TAU,[sx,sy]=spawnPoint(a);p.maxhp=maxHpOf(p);p.rs=newRS();Object.assign(p,{x:sx,y:sy,kx:0,ky:0,vx:0,vy:0,tx:null,ty:null,hp:p.maxhp,alive:true,

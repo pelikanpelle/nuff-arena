@@ -13,10 +13,15 @@ function simulate(now){
   acc+=dt;let n=0;while(acc>=STEP&&n<14){update(STEP);acc-=STEP;n++}if(n>=14)acc=0;
   G.alpha=acc/STEP;
 }
-let lastFrame=performance.now();
+let lastFrame=performance.now(),fpsAcc=0,fpsN=0,slowFor=0;
 function frame(now){
   const fdt=Math.min(.1,(now-lastFrame)/1000);lastFrame=now;
-  try{simulate(now);render(fdt);hud(fdt)}catch(err){console.error(err)}
+  try{simulate(now);render(fdt);hud(fdt);if(typeof pump3D==='function')pump3D()}catch(err){console.error(err)}
+  // FPS meter + automatic quality: if the game runs slowly for a while, draw fewer pixels
+  fpsAcc+=fdt;fpsN++;
+  if(fpsAcc>=.5){const fps=fpsN/fpsAcc;$('fpsTxt').textContent=Math.round(fps)+' fps';
+    if(QUALITY.mode==='auto'&&!G.demo&&!document.hidden){slowFor=fps<48?slowFor+fpsAcc:0;if(slowFor>=2&&QUALITY.level>0){setQualityLevel(QUALITY.level-1);slowFor=0}}
+    fpsAcc=0;fpsN=0}
   requestAnimationFrame(frame);
 }
 
@@ -31,4 +36,6 @@ try{
 
 applyLang();
 toMenu();
+// prepare the other map themes in the background, one at a time, so rounds start without a hitch
+(()=>{const todo=THEME_ORDER.filter(th=>!_assets[th]);const next=()=>{const th=todo.shift();if(!th)return;themeAssets(th);(window.requestIdleCallback||setTimeout)(next,{timeout:1500})};setTimeout(next,1500)})();
 requestAnimationFrame(frame);
