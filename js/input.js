@@ -43,6 +43,9 @@ cv.addEventListener('mousedown',e=>{
     if(doCast(id,wx,wy)&&!e.shiftKey)G.targeting=null}
 });
 addEventListener('mouseup',e=>{if(e.button===2)G.rmb=false});
+addEventListener('keydown',e=>{if(e.key==='Alt'){e.preventDefault();G.showNames=true}});
+addEventListener('keyup',e=>{if(e.key==='Alt')G.showNames=false});
+addEventListener('blur',()=>{G.showNames=false;G.rmb=false});
 addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
   audio();
@@ -67,7 +70,7 @@ function refreshLangUI(){
 $('btnMenu').onclick=()=>{if(!G.demo&&G.state!=='over')togglePause()};
 $('btnResume').onclick=togglePause;
 $('btnQuit').onclick=toMenu;
-$('btnSound').onclick=()=>{muted=!muted;refreshLangUI()};
+$('btnSound').onclick=()=>{setMuted(!muted);refreshLangUI()};
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 $('btnStart').onclick=()=>{audio();const name=readSettings();hideMenu();newGame([{name,char:G.myChar}],Math.max(1,+$('inBots').value))};
 $('btnReady').onclick=()=>{
@@ -83,7 +86,7 @@ function toMenu(){
 }
 
 /* Remember the menu choices between visits. */
-try{const o=JSON.parse(localStorage.getItem('nuff_opts')||'null');if(o){$('inName').value=o.name;$('inBots').value=o.n;$('inDiff').value=o.d;$('inRounds').value=o.r;$('inQuick').checked=o.q}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('nuff_opts')||'null');if(o){$('inName').value=o.name;$('inBots').value=o.n;$('inDiff').value=o.d;$('inRounds').value=o.r;$('inQuick').checked=!!o.q2}}catch(e){}
 
 /* Your chosen character, remembered between visits. */
 G.myChar=(()=>{try{const c=localStorage.getItem('nuff_char');if(CHARS[c]||c==='random')return c}catch(e){}return 'random'})();

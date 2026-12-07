@@ -6,7 +6,9 @@
    ===================================================================== */
 const $=id=>document.getElementById(id);
 const TAU=Math.PI*2, P=0.72;              // P = kamerans "lutning" (perspektiv på marken)
-const R0=480, RMIN=150, SPEED=150, PR=17, LAVA_DPS=16;
+const R0=480, RMIN=150, SPEED=128, PR=17, LAVA_DPS=15;
+/* Knockback feel: hits push a bit softer but slide longer (WC3 Warlocks style slide). */
+const KNOCK_SCALE=.8, KNOCK_FRICTION=1.35, DASH_SPEED=760;
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const hyp=Math.hypot;
@@ -20,14 +22,14 @@ const COLORS=[['Röd','#ff2b2b'],['Blå','#2a6bff'],['Turkos','#1ce6b9'],['Lila'
 
 /* ---------------- Besvärjelser ---------------- */
 const SPELLS={
-  fireball:{key:'Q',cd:[1.6,1.35,1.1],dmg:[8,10,12],knock:[250,280,310],speed:560,range:820,cost:0,base:1},
-  lightning:{key:'W',cd:[7,6,5],dmg:[6,8,10],knock:[210,240,270],range:[460,520,580],cost:8},
-  homing:{key:'E',cd:[10,9,8],dmg:[9,11,13],knock:[240,270,300],speed:[290,320,350],cost:10},
-  meteor:{key:'R',cd:[15,13,11],dmg:[15,19,23],knock:[340,380,420],radius:[95,105,115],range:600,delay:1.0,cost:12},
-  teleport:{key:'A',cd:[9,7.5,6],range:[330,390,450],cost:0,base:1},
-  shield:{key:'S',cd:[13,11,9],dur:[1.0,1.25,1.5],cost:8,self:1},
-  thrust:{key:'D',cd:[9,8,7],dmg:[8,10,12],knock:[320,360,400],range:[280,320,360],cost:9},
-  gravity:{key:'F',cd:[15,13,11],speed:190,life:[2.6,3.0,3.4],pull:[230,280,330],radius:170,cost:11}
+  fireball:{key:'Q',cd:[2.0,1.7,1.4],dmg:[8,10,12],knock:[250,280,310],speed:430,range:820,cost:0,base:1},
+  lightning:{key:'W',cd:[8.5,7.5,6.5],dmg:[6,8,10],knock:[210,240,270],range:[460,520,580],cost:8},
+  homing:{key:'E',cd:[12,11,10],dmg:[9,11,13],knock:[240,270,300],speed:[230,255,280],cost:10},
+  meteor:{key:'R',cd:[17,15,13],dmg:[15,19,23],knock:[340,380,420],radius:[95,105,115],range:600,delay:1.2,cost:12},
+  teleport:{key:'A',cd:[11,9.5,8],range:[330,390,450],cost:0,base:1},
+  shield:{key:'S',cd:[14,12.5,11],dur:[1.0,1.25,1.5],cost:8,self:1},
+  thrust:{key:'D',cd:[11,10,9],dmg:[8,10,12],knock:[320,360,400],range:[280,320,360],cost:9},
+  gravity:{key:'F',cd:[17,15,13],speed:160,life:[2.6,3.0,3.4],pull:[230,280,330],radius:170,cost:11}
 };
 const ORDER=['fireball','lightning','homing','meteor','teleport','shield','thrust','gravity'];
 const KEYMAP={KeyQ:'fireball',KeyW:'lightning',KeyE:'homing',KeyR:'meteor',KeyA:'teleport',KeyS:'shield',KeyD:'thrust',KeyF:'gravity'};
@@ -36,7 +38,7 @@ const svl=(id,f,l)=>{const v=SPELLS[id][f];return Array.isArray(v)?v[l-1]:v};
 const price=(id,l)=>l===0?SPELLS[id].cost:4+6*l;
 const ready=(p,id)=>p.spells[id]>0&&!(p.cds[id]>0);
 
-const DIFF=[{think:.5,err:.32,dodge:.15,aggr:.45},{think:.3,err:.16,dodge:.45,aggr:.7},{think:.16,err:.06,dodge:.8,aggr:.92}];
+const DIFF=[{think:.7,err:.32,dodge:.15,aggr:.35},{think:.45,err:.16,dodge:.45,aggr:.55},{think:.28,err:.07,dodge:.75,aggr:.75}];
 
 /* Height (world units) at which each spell flies. Aiming uses the same height,
    so a missile visually passes straight through the mouse cursor. */
@@ -63,19 +65,19 @@ const charOf=p=>CHARS[p.char]||CHARS.wizard;
 function cdMul(p,id){const c=charOf(p);let m=c.cdMul||1;if(id==='thrust'&&c.thrustCd)m*=c.thrustCd;if(id==='teleport'&&c.teleCd)m*=c.teleCd;return m}
 
 /* ---------------- Unika trollformler / Unique spells (key G) ----------------
-   One per character, usable ONCE per game (set UNIQ_PER to 'round' for once per round).
+   One per character, usable ONCE per round (set UNIQ_PER to 'game' for once per game).
    Because there is only one shot they hit harder than normal spells. They are balanced
    against each other: similar total damage and push, delivered in different wonky ways. */
-const UNIQ_PER='game';
+const UNIQ_PER='round';
 Object.assign(SPELLS,{
-  sheep:  {key:'G',uniq:1,cd:0,dmg:6,dur:2.6,speed:540,range:720},
+  sheep:  {key:'G',uniq:1,cd:0,dmg:6,dur:2.6,speed:430,range:720},
   whirl:  {key:'G',uniq:1,self:1,cd:0,dmg:16,knock:480,radius:95},
-  barrel: {key:'G',uniq:1,cd:0,dmg:14,knock:430,speed:340,life:2.6},
+  barrel: {key:'G',uniq:1,cd:0,dmg:14,knock:430,speed:280,life:3.0},
   flop:   {key:'G',uniq:1,cd:0,dmg:18,knock:520,radius:115,range:340},
   gust:   {key:'G',uniq:1,cd:0,dmg:8,knock:560,range:320},
-  swap:   {key:'G',uniq:1,cd:0,dmg:8,speed:680,range:700},
+  swap:   {key:'G',uniq:1,cd:0,dmg:8,speed:520,range:700},
   cushion:{key:'G',uniq:1,cd:0,dmg:18,knock:600,range:240},
-  chicken:{key:'G',uniq:1,cd:0,pecks:8,dmg:2.5,knock:190,speed:240}
+  chicken:{key:'G',uniq:1,cd:0,pecks:8,dmg:2.5,knock:190,speed:200}
 });
 const UNIQ={wizard:'sheep',swordsman:'whirl',dwarf:'barrel',giant:'flop',gryphon:'gust',angel:'swap',jester:'cushion',peasant:'chicken'};
 const uniqOf=p=>UNIQ[p.char]||'sheep';

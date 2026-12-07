@@ -27,7 +27,8 @@ const FX={
   bolt(pts){G.bolts.push({pts,life:.25,ml:.25})},
   ring(x,y,col,r,life){G.bolts.push({ring:1,x,y,col,r,life,ml:life})},
   scorch(x,y,r,a){G.scorch.push({x,y,r,a})},
-  killfx(x,y,col){burst(x,y,20,40,[col,'#ffb030','#ff4a00','#fff1a0'],240,7,.9);flash(x,y,'#ff7a20',160,.6);
+  killfx(x,y,col,char,face){G.corpses.push({x,y,col,char:char||'wizard',face:face||1,t:0});burst(x,y,20,26,['#ffb030','#ff4a00','#fff1a0'],200,6,.8);flash(x,y,'#ff7a20',160,.7);
+    for(let i=0;i<3;i++)G.bolts.push({ring:1,x,y,col:'#ffb040',r:24+i*16,life:.5+i*.15,ml:.5+i*.15});
     for(let i=0;i<18;i++)part({x:x+rand(-14,14),y:y+rand(-8,8),z:rand(5,30),vz:rand(30,90),size:rand(10,20),col:'rgba(40,35,30,.5)',add:false,shrink:false,life:rand(.8,1.6)})},
   shake(v){G.shake=Math.max(G.shake,v)},
   whirl(x,y,r){for(let i=0;i<3;i++)G.bolts.push({ring:1,x,y,col:'#e6edf3',r:r*(.6+i*.25),life:.3+i*.08,ml:.3+i*.08});burst(x,y,20,26,['#ffffff','#cfe8ff','#9aa0a6'],260,3,.35,0);flash(x,y,'#cfe8ff',r*1.4,.3)},

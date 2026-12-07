@@ -168,3 +168,9 @@ table.final td:first-child,table.final th:first-child{text-align:left}
 .uniqrow{background:linear-gradient(90deg,rgba(192,74,154,.18),transparent)}
 .utag{font-size:11px;color:#ff9ad8;margin-left:6px}
 .ustate{min-width:150px;text-align:center;color:#ff9ad8;font-size:13px}
+
+/* ---------- medieval display font (falls back to Georgia offline) ---------- */
+.title,.dt,.wc-btn,#roundInfo,.pickhead,.bh,.info .nm,#announce,.ci-name,.sname,.chcard span{font-family:"Cinzel","Friz Quadrata","Trajan Pro",Georgia,serif}
+.title{font-weight:900}
+#announce{font-weight:700}
+.wc-btn{font-weight:700}

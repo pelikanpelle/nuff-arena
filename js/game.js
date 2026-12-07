@@ -11,10 +11,10 @@ function shuffled(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random(
 function readSettings(){
   const name=($('inName').value.trim()||t('defName')).slice(0,18);
   G.diff=+$('inDiff').value;G.maxRounds=+$('inRounds').value;G.quick=$('inQuick').checked;
-  try{localStorage.setItem('nuff_opts',JSON.stringify({name,n:+$('inBots').value,d:G.diff,r:G.maxRounds,q:G.quick}))}catch(e){}
+  try{localStorage.setItem('nuff_opts',JSON.stringify({name,n:+$('inBots').value,d:G.diff,r:G.maxRounds,q2:G.quick}))}catch(e){}
   return name;
 }
-function clearArena(){G.projs=[];G.meteors=[];G.traps=[];G.bolts=[];G.flashes=[];G.scorch=[];G.texts=[];G.R=R0;G.roundTime=0;G.targeting=null;G.moveMark=null}
+function clearArena(){G.projs=[];G.meteors=[];G.traps=[];G.corpses=[];G.bolts=[];G.flashes=[];G.scorch=[];G.texts=[];G.R=R0;G.roundTime=0;G.targeting=null;G.moveMark=null}
 /* humans: [{name, conn?}] – the first one is you. */
 function newGame(humans,bots){
   G.demo=false;G.players=[];
@@ -81,7 +81,8 @@ function damage(q,src,dmg,dx,dy,knock){
   if(!q.alive||q.leap)return;
   q.hp-=dmg;q.hitFlash=.16;
   const mult=1+(1-Math.max(0,q.hp)/q.maxhp)*.9;
-  const w=charOf(q).knock*(q.sheep>0?1.5:1);q.kx+=dx*knock*mult*w;q.ky+=dy*knock*mult*w;
+  const w=charOf(q).knock*(q.sheep>0?1.5:1)*KNOCK_SCALE;q.kx+=dx*knock*mult*w;q.ky+=dy*knock*mult*w;
+  if(knock*mult*w>300)G.hitstop=Math.max(G.hitstop||0,.055); // a tiny freeze sells heavy hits
   const km=hyp(q.kx,q.ky);if(km>1300){q.kx*=1300/km;q.ky*=1300/km}
   if(src&&src!==q){q.lastHitBy=src;q.lastHitTime=G.time}
   E('dmg',q.id,R1(q.x),R1(q.y),R1(dmg));
@@ -91,7 +92,7 @@ function kill(p){
   if(!p.alive)return;p.alive=false;p.hp=0;p.deaths++;p.dash=null;
   const k=(p.lastHitBy&&p.lastHitBy!==p&&G.time-p.lastHitTime<8)?p.lastHitBy:null;
   if(k){k.kills++;k.points+=1;k.gold+=4;E('log','kill',k.id,p.id)}else E('log','lava',p.id);
-  E('killfx',R1(p.x),R1(p.y),p.color);E('scorch',R1(p.x),R1(p.y),30,.7);E('shake',8);E('sfx','death');E('ann','fallen',p.id);
+  E('killfx',R1(p.x),R1(p.y),p.color,p.char,p.face);E('scorch',R1(p.x),R1(p.y),30,.7);E('shake',8);E('sfx','death');E('ann','fallen',p.id);
 }
 
 /* ---------------- Kasta besvärjelser ---------------- */
@@ -121,7 +122,7 @@ function cast(p,id,tx,ty){
       const tp=(x,y)=>{E('burst',R1(x),R1(y),20,24,['#9fd0ff','#5fa8ff','#ffffff'],160,4,.5);E('ring',R1(x),R1(y),'#7ec8ff',30,.4)};
       tp(p.x,p.y);p.x=p.px=nx;p.y=p.py=ny;p.tx=null;p.kx*=.35;p.ky*=.35;tp(p.x,p.y);E('flash',R1(p.x),R1(p.y),'#5fa8ff',90,.4);E('sfx','tele');break}
     case'shield':p.shield=sv(p,id,'dur');E('sfx','shield');break;
-    case'thrust':{p.dash={dx,dy,t:sv(p,id,'range')/950,hit:[],dmg:sv(p,id,'dmg'),knock:sv(p,id,'knock')*(charOf(p).thrustKnock||1)};p.tx=null;p.kx*=.3;p.ky*=.3;E('sfx','dash');break}
+    case'thrust':{p.dash={dx,dy,t:sv(p,id,'range')/DASH_SPEED,hit:[],dmg:sv(p,id,'dmg'),knock:sv(p,id,'knock')*(charOf(p).thrustKnock||1)};p.tx=null;p.kx*=.3;p.ky*=.3;E('sfx','dash');break}
     /* ---- unique spells, one per character ---- */
     case'sheep':G.projs.push({type:'sheep',x:p.x+dx*20,y:p.y+dy*20,vx:dx*S.speed,vy:dy*S.speed,life:S.range/S.speed,r:10,owner:p,dmg:S.dmg,dur:S.dur,col:'#ffffff'});E('sfx','baa');break;
     case'whirl':{for(const q of G.players){if(q===p||!q.alive||q.leap)continue;const ex=q.x-p.x,ey=q.y-p.y,d=hyp(ex,ey)||1;
@@ -154,7 +155,11 @@ function update(dt){
   for(let i=G.bolts.length-1;i>=0;i--){G.bolts[i].life-=dt;if(G.bolts[i].life<=0)G.bolts.splice(i,1)}
   for(const s of G.scorch)s.a=Math.max(.25,s.a-dt*.02);
   for(let i=G.flashes.length-1;i>=0;i--){G.flashes[i].life-=dt;if(G.flashes[i].life<=0)G.flashes.splice(i,1)}
-  if(Math.random()<dt*40){const x=rand(-VW/2,VW/2)/CAM.s,y=rand(-VH/2,VH/2)/(CAM.s*P);if(hyp(x,y)>G.R+14)part({x,y,size:rand(3,7),col:'#ffcf5a',life:rand(.5,1),bubble:1,add:true})}
+  // lava life around the camera: bubbles popping and embers drifting up
+  const vx0=-CAM.cx/CAM.s,vx1=(VW-CAM.cx)/CAM.s,vy0=-CAM.cy/(CAM.s*P),vy1=(VH-CAM.cy)/(CAM.s*P);
+  if(Math.random()<dt*34){const x=rand(vx0,vx1),y=rand(vy0,vy1);if(hyp(x,y)>G.R+18)part({x,y,size:rand(3,7),col:'#ffcf5a',life:rand(.5,1),bubble:1,add:true})}
+  if(Math.random()<dt*26){const x=rand(vx0,vx1),y=rand(vy0,vy1+120);if(hyp(x,y)>G.R+10)part({x,y,z:0,vx:rand(-12,12),vy:rand(-6,6),vz:rand(35,80),size:rand(1.4,2.6),col:Math.random()<.6?'#ffb040':'#ff6a1a',life:rand(1.4,2.8),shrink:true})}
+  for(let i=G.corpses.length-1;i>=0;i--){const cp=G.corpses[i];cp.t+=dt;if(Math.random()<dt*30)part({x:cp.x+rand(-12,12),y:cp.y+rand(-5,5),z:rand(0,10),vz:rand(40,90),size:rand(3,7),col:Math.random()<.5?'#ff8a1a':'#ffd24a',life:.6});if(cp.t>1.4)G.corpses.splice(i,1)}
   if(G.moveMark){G.moveMark.t-=dt;if(G.moveMark.t<=0)G.moveMark=null}
   // remember last positions so the renderer can interpolate between steps
   const fe=1-Math.exp(-dt*16);
@@ -172,7 +177,7 @@ function update(dt){
     case'play':case'roundEnd':
       world(dt);
       if(G.state==='play'){
-        G.roundTime+=dt;if(G.roundTime>10&&G.R>RMIN)G.R=Math.max(RMIN,G.R-6.5*dt);
+        G.roundTime+=dt;if(G.roundTime>12&&G.R>RMIN)G.R=Math.max(RMIN,G.R-5.5*dt);
         if(G.players.filter(p=>p.alive).length<=1)endRound();
       }else{G.timer-=dt;if(G.timer<=0){if(G.demo)startRound();else if(G.round>=G.maxRounds)gameOver();else openShop()}}
       break;
@@ -195,7 +200,7 @@ function cosmetics(dt){
     if(p.inLava&&G.state==='play'&&Math.random()<dt*30)part({x:p.x+rand(-12,12),y:p.y+rand(-6,6),z:rand(0,20),vz:rand(40,90),size:rand(3,6),col:Math.random()<.5?'#ff8a1a':'#ffd24a',life:.5});
     if(hyp(p.kx,p.ky)>230&&Math.random()<dt*45)part({x:p.x+rand(-8,8),y:p.y+rand(-5,5),z:2,vz:rand(10,30),size:rand(4,8),col:'rgba(70,60,50,.45)',add:false,shrink:false,life:rand(.4,.7)});
   }
-  if(G.state==='play'&&G.roundTime>10&&G.R>RMIN&&Math.random()<dt*14){const a=rand(0,TAU);
+  if(G.state==='play'&&G.roundTime>12&&G.R>RMIN&&Math.random()<dt*14){const a=rand(0,TAU);
     part({x:Math.cos(a)*G.R,y:Math.sin(a)*G.R,z:2,vx:Math.cos(a)*30,vy:Math.sin(a)*30,vz:40,g:160,size:rand(3,6),col:'#3a2e24',add:false,life:.8,shrink:false});
     part({x:Math.cos(a)*(G.R+6),y:Math.sin(a)*(G.R+6),size:5,col:'#ffcf5a',life:.6,bubble:1})}
 }
@@ -215,7 +220,7 @@ function world(dt){
           if(d<S.radius+q.r){const k=1-d/(S.radius+q.r)*.4;let nx=ex/d,ny=ey/d;if(!(d>1)){const a=rand(0,TAU);nx=Math.cos(a);ny=Math.sin(a)}damage(q,p,S.dmg*k,nx,ny,S.knock*k)}}
         const lx=R1(p.x),ly=R1(p.y);E('explode',lx,ly,'#a9b47e',true);E('burst',lx,ly,4,30,['#4a3a30','#6a5a40'],280,6,1,400);E('scorch',lx,ly,60,.7);E('ring',lx,ly,'#e0d0a0',S.radius,.5);E('shake',16);E('sfx','boom')}
     }else if(p.dash){
-      const D=p.dash;D.t-=dt;p.wvx=p.wvy=0;p.x+=D.dx*950*dt;p.y+=D.dy*950*dt;
+      const D=p.dash;D.t-=dt;p.wvx=p.wvy=0;p.x+=D.dx*DASH_SPEED*dt;p.y+=D.dy*DASH_SPEED*dt;
       for(const q of G.players){if(q===p||!q.alive||D.hit.includes(q))continue;if(hyp(q.x-p.x,q.y-p.y)<p.r+q.r+6){D.hit.push(q);
         if(q.shield>0){damage(p,q,D.dmg,-D.dx,-D.dy,D.knock);p.dash=null;E('sfx','reflect');break}
         damage(q,p,D.dmg,D.dx,D.dy,D.knock);E('burst',R1(q.x),R1(q.y),20,14,['#ffffff','#cfe8ff'],180,4,.4);E('shake',5);E('sfx','hit')}}
@@ -225,11 +230,11 @@ function world(dt){
       let wx=0,wy=0;
       if(p.tx!=null){const dx=p.tx-p.x,dy=p.ty-p.y,d=hyp(dx,dy);if(d<2.5){p.tx=null}else{const k=Math.min(1,d/16);wx=dx/d*k;wy=dy/d*k}}
       const ease=1-Math.exp(-dt*20);const spd=SPEED*charOf(p).speed*(p.sheep>0?.75:1);p.wvx+=(wx*spd-p.wvx)*ease;p.wvy+=(wy*spd-p.wvy)*ease;
-      const km=hyp(p.kx,p.ky),ctrl=clamp(1-km/420,.22,1);
+      const km=hyp(p.kx,p.ky),ctrl=clamp(1-km/340,.2,1);
       p.x+=(p.wvx*ctrl+p.kx)*dt;p.y+=(p.wvy*ctrl+p.ky)*dt;
       p.moving=hyp(p.wvx,p.wvy)>30;if(Math.abs(p.wvx)>25&&p.cast<=0)p.face=p.wvx>0?1:-1;
     }
-    const dec=Math.exp(-1.7*dt);p.kx*=dec;p.ky*=dec;
+    const dec=Math.exp(-KNOCK_FRICTION*dt);p.kx*=dec;p.ky*=dec;
     const r=hyp(p.x,p.y);if(r>R0+240){p.x*=(R0+240)/r;p.y*=(R0+240)/r;p.kx*=.5;p.ky*=.5}
     p.inLava=r>G.R-4&&!p.leap;
     const ch=charOf(p);

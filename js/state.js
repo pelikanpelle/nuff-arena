@@ -1,7 +1,7 @@
 'use strict';
 /* Nuff Arena – Speltillstånd och spelare */
 
-const G={state:'demo',demo:true,round:0,maxRounds:7,diff:1,quick:true,players:[],projs:[],meteors:[],traps:[],bolts:[],flashes:[],parts:[],texts:[],scorch:[],
+const G={state:'demo',demo:true,round:0,maxRounds:7,diff:1,quick:true,players:[],projs:[],meteors:[],traps:[],corpses:[],bolts:[],flashes:[],parts:[],texts:[],scorch:[],
   R:R0,roundTime:0,timer:0,time:0,shake:0,me:null,targeting:null,paused:false,moveMark:null,mx:0,my:0,rmb:false,ready:new Set()};
 
 /* Online play. role: null (local game), 'host' (runs the game for everyone) or 'client' (shows what the host sends). */

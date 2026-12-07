@@ -3,11 +3,31 @@
 
 /* ---------------- Ljud (syntetiserat, inga filer) ---------------- */
 let AC=null,master=null,noiseBuf=null,muted=false;const lastS={};
+let out=null,ambGain=null;
 function audio(){
-  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.45;master.connect(AC.destination);
-    const len=AC.sampleRate;noiseBuf=AC.createBuffer(1,len,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1}catch(e){AC=null}}
+  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();
+    // master -> compressor -> speakers, plus a send into a cave-like reverb for a big-arena sound
+    out=AC.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=4;out.connect(AC.destination);
+    master=AC.createGain();master.gain.value=.5;master.connect(out);
+    const rev=AC.createConvolver(),rl=AC.sampleRate*2.4,ir=AC.createBuffer(2,rl,AC.sampleRate);
+    for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<rl;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/rl,3.2)}
+    rev.buffer=ir;const wet=AC.createGain();wet.gain.value=.22;master.connect(rev);rev.connect(wet);wet.connect(out);
+    const len=AC.sampleRate*2;noiseBuf=AC.createBuffer(1,len,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    startAmbience();
+  }catch(e){AC=null}}
   if(AC&&AC.state==='suspended')AC.resume();
 }
+/* A low, rolling lava rumble that plays under everything (quiet, follows the mute button). */
+function startAmbience(){
+  const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=140;lp.Q.value=.7;
+  ambGain=AC.createGain();ambGain.gain.value=muted?0:.16;
+  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.13;lg.gain.value=.06;lfo.connect(lg);lg.connect(ambGain.gain);
+  src.connect(lp).connect(ambGain).connect(out);src.start();lfo.start();
+  // now and then a lava bubble goes "blub"
+  setInterval(()=>{if(!AC||muted||document.hidden||Math.random()<.45)return;const f=rand(70,140);try{tn(.22,f,f*.55,'sine',.07);nz(.18,500,120,'lowpass',2,.04)}catch(e){}},900);
+}
+function setMuted(m){muted=m;if(ambGain&&AC)ambGain.gain.setTargetAtTime(m?0:.16,AC.currentTime,.2)}
 function nz(dur,f0,f1,type,q,vol,delay=0){const t=AC.currentTime+delay,s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AC.createBiquadFilter();f.type=type;f.Q.value=q;
   f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
   s.connect(f).connect(g).connect(master);s.start(t);s.stop(t+dur+.05)}
@@ -16,9 +36,9 @@ function tn(dur,f0,f1,type,vol,delay=0){const t=AC.currentTime+delay,o=AC.create
 function sfx(n){
   if(muted||!AC||G.demo)return;const now=performance.now();if(lastS[n]&&now-lastS[n]<45)return;lastS[n]=now;
   try{switch(n){
-    case'fire':nz(.28,1400,300,'bandpass',1.2,.35);tn(.2,220,90,'sawtooth',.06);break;
-    case'hit':nz(.35,900,120,'lowpass',.8,.55);tn(.25,120,40,'sine',.35);break;
-    case'boom':nz(.9,700,40,'lowpass',.6,.8);tn(.6,90,30,'sine',.6);break;
+    case'fire':nz(.42,900,260,'bandpass',.9,.45);nz(.12,3000,1200,'highpass',.7,.18);tn(.18,160,70,'sine',.22);break;
+    case'hit':nz(.5,1100,90,'lowpass',.8,.7);tn(.38,130,38,'sine',.55);nz(.25,4000,1500,'highpass',.7,.12,.03);break;
+    case'boom':tn(.9,70,24,'sine',.7);nz(.9,700,40,'lowpass',.6,.8);tn(.6,90,30,'sine',.6);break;
     case'zap':nz(.25,5000,1500,'highpass',.7,.35);tn(.18,900,120,'square',.08);break;
     case'tele':tn(.3,300,1400,'sine',.2);tn(.3,450,2100,'triangle',.08,.03);break;
     case'shield':tn(.45,600,620,'triangle',.15);tn(.45,900,930,'sine',.1);break;

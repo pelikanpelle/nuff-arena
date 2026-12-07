@@ -7,7 +7,7 @@ A browser arena game: knock your opponents into the lava with spells. The last o
 Open `index.html` in a browser. The whole game is that single file, with no build step and no dependencies.
 
 ## Characters
-Pick a champion in the menu, or **Random** to let fate decide each game. Each has its own size, speed, weight and health, a small passive bonus, and one **unique spell on the G key that can be used once per game** (switch `UNIQ_PER` in `js/config.js` to `'round'` for once per round).
+Pick a champion in the menu, or **Random** to let fate decide each game. Each has its own size, speed, weight and health, a small passive bonus, and one **unique spell on the G key that can be used once per round** (switch `UNIQ_PER` in `js/config.js` to `'game'` for once per game).
 
 | Character | Strengths | Unique spell (G) |
 |---|---|---|
@@ -34,7 +34,7 @@ To test online play on one computer, open the page with `?local` at the end of t
 
 ## Controls
 - **Right-click**: move
-- **G**: your character's unique spell (once per game)
+- **G**: your character's unique spell (once per round)
 - **Q W E R A S D F**: spells (Blazing Nuffball, Thunder Slap, Wraith Seeker, Doomrock, Void Hop, Mirror Mail, Gale Shove, Abyss Swirl)
 - **Esc**: cancel aiming · **P / F10**: pause
 
