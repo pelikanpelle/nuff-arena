@@ -41,6 +41,9 @@ const FX={
   poof(x,y){for(let i=0;i<16;i++)part({x:x+rand(-12,12),y:y+rand(-8,8),z:rand(10,40),vz:rand(10,40),size:rand(7,13),col:'rgba(255,255,255,.8)',add:false,shrink:false,life:rand(.5,.9)})},
   fart(x,y){for(let i=0;i<22;i++)part({x:x+rand(-10,10),y:y+rand(-6,6),z:rand(2,20),vx:rand(-60,60),vy:rand(-40,40),vz:rand(20,70),size:rand(9,16),col:'rgba(150,190,90,.55)',add:false,shrink:false,life:rand(.8,1.4)});
     burst(x,y,6,20,['#ff7ad1','#ffb0e0'],220,4,.5);flash(x,y,'#ff7ad1',120,.4);sfx('fart')},
+  hexfx(x,y){for(let i=0;i<20;i++){const a=rand(0,TAU);part({x:x+Math.cos(a)*10,y:y+Math.sin(a)*8,z:rand(10,40),vx:Math.cos(a)*60,vy:Math.sin(a)*40,vz:rand(30,80),size:rand(3,6),col:i&1?'#7dff6a':'#b066ff',life:rand(.5,.9)})}flash(x,y,'#7dff6a',100,.4)},
+  bellfx(x,y,r){G.bolts.push({ring:1,x,y,col:'#ffe08a',r:r*1.1,life:.45,ml:.45},{ring:1,x,y,col:'#c08a30',r:r*.7,life:.6,ml:.6});
+    burst(x,y,6,26,['#ffe08a','#c08a30','#8a5a20'],240,5,.6,300);flash(x,y,'#ffd27a',r*1.8,.4);E('scorch',x,y,r*.5|0,.4)},
   sfx(n){sfx(n)},
   ann(k,a,b){
     if(G.demo)return;

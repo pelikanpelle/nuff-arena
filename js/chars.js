@@ -178,6 +178,70 @@ function drawPeasant(c,col,o,walk,raise){
   seg(c,-5,-46,7,-46,1.6,col);seg(c,-12,-44.5,-15,-42,1,'#c9a845');seg(c,12,-44.5,15,-43,1,'#c9a845');
 }
 
+/* ---------- Häxa / Witch ---------- */
+function drawWitch(c,col,o,walk,raise){
+  const GSK='#a9c98a',GSK_D='#7f9e66',dk=shade(col,-.55);
+  // pointy shoes poking out under the skirt
+  for(const[fx,cc]of[[-4-walk*3,'#1a1418'],[4+walk*3,'#241c22']]){c.fillStyle=cc;c.beginPath();c.moveTo(fx-3,-1);c.quadraticCurveTo(fx+5,-1.5,fx+8,-5);c.quadraticCurveTo(fx+3,-3.5,fx-3,-4);c.closePath();c.fill()}
+  // long ragged skirt with a team-colour hem
+  c.fillStyle=vgrad(c,-34,0,'#3a2440','#1c1020');c.beginPath();c.moveTo(-7,-33);c.lineTo(7,-33);c.quadraticCurveTo(11,-16,14,-2);
+  for(let i=0;i<7;i++){const x=14-i*4.6;c.lineTo(x-2.3,i&1?-1:-4)}c.lineTo(-14,-2);c.quadraticCurveTo(-11,-16,-7,-33);c.fill();
+  seg(c,-13,-4,13,-4,2.2,col);
+  // bodice and shawl
+  c.fillStyle=dk;c.beginPath();c.moveTo(-7,-36);c.lineTo(7,-36);c.lineTo(8,-24);c.lineTo(-8,-24);c.closePath();c.fill();
+  poly(c,[[-8,-35],[8,-35],[2,-27],[-2,-27]],col);
+  // broom arm
+  const hx=10+raise*3,hy=-23-raise*11,ang=-1.2+raise*1.0;seg(c,5,-33,hx,hy,3.6,dk);ell(c,hx,hy,2.1,2.1,GSK);
+  const bx=hx-Math.cos(ang)*14,by=hy-Math.sin(ang)*14,ex=hx+Math.cos(ang)*18,ey=hy+Math.sin(ang)*18;seg(c,bx,by,ex,ey,2,WOOD);
+  c.save();c.translate(bx,by);c.rotate(ang+Math.PI);c.fillStyle='#c9a24a';c.beginPath();c.moveTo(0,-2);c.lineTo(12,-6);c.lineTo(13,6);c.lineTo(0,2);c.closePath();c.fill();
+  c.strokeStyle='#8a6a2a';c.lineWidth=.7;for(const k of[-3,0,3]){c.beginPath();c.moveTo(1,k*.4);c.lineTo(12.5,k*1.6);c.stroke()}seg(c,0,-2.4,0,2.4,1.6,'#6a3a20');c.restore();
+  // wild grey hair, green face, hooked nose with a wart
+  for(const[x,y,r]of[[-6,-38,3.6],[-7,-34,3],[-5,-31,2.6],[5,-36,2.4]])ell(c,x,y,r,r*1.1,'#b8b4a8');
+  ell(c,1,-40,5.8,6.2,GSK);ell(c,-2,-38,3,2.6,GSK_D);
+  c.fillStyle=GSK;c.beginPath();c.moveTo(5,-42);c.quadraticCurveTo(12,-40,10.5,-35.5);c.quadraticCurveTo(8,-37.5,5,-37.5);c.closePath();c.fill();ell(c,9,-38.6,1,1,'#6a8a4a');
+  ell(c,3.6,-42.5,1.1,1.1,'#1a1008');c.strokeStyle='#3a2a1a';c.lineWidth=.9;c.beginPath();c.moveTo(1,-35.6);c.quadraticCurveTo(4,-34.6,6,-36);c.stroke();
+  // tall crooked hat
+  const sw=Math.sin(o.t*2.6)*1.5;
+  ell(c,1,-45,12.5,2.8,'#1c1020');
+  c.fillStyle='#2a1a30';c.beginPath();c.moveTo(-6,-45.5);c.quadraticCurveTo(-2,-58,1+sw*.3,-64);c.quadraticCurveTo(6+sw,-70,11+sw,-67);c.quadraticCurveTo(5,-62,7,-45.5);c.closePath();c.fill();
+  c.fillStyle=col;c.fillRect(-6.2,-49,13.2,3.2);ell(c,1,-47.4,1.8,1.8,GOLD);
+}
+
+/* ---------- Munk / Monk ---------- */
+function drawMonk(c,col,o,walk,raise){
+  const robe='#7a5634',robeD='#4e3620';
+  // sandals and bare toes
+  for(const fx of[-3-walk*4,3+walk*4]){ell(c,fx+1,-1.2,4.6,1.8,'#5a3a1e');ell(c,fx+3,-2.2,2.4,1.3,SKIN)}
+  // wide robe
+  c.fillStyle=vgrad(c,-36,0,robe,robeD);c.beginPath();c.moveTo(-8,-35);c.lineTo(8,-35);c.quadraticCurveTo(13,-16,13.5,-2);c.quadraticCurveTo(0,1,-13.5,-2);c.quadraticCurveTo(-13,-16,-8,-35);c.fill();
+  c.strokeStyle='rgba(0,0,0,.22)';c.lineWidth=1;for(const x of[-5,4]){c.beginPath();c.moveTo(x*.6,-28);c.quadraticCurveTo(x,-14,x*1.4,-2);c.stroke()}
+  // team-colour stole and rope belt with a knot
+  seg(c,-3.5,-35,-4.5,-14,3,col);seg(c,3.5,-35,4.5,-14,3,col);
+  seg(c,-11,-20,11,-20,2,'#d9c79a');seg(c,-4,-20,-6,-11,1.4,'#d9c79a');ell(c,-6,-10.5,1.4,1.4,'#d9c79a');
+  // hood resting on the shoulders
+  ell(c,0,-34.5,10,3.6,robeD);
+  // handbell arm: shakes when casting
+  const shake=raise*Math.sin(o.t*36)*.5,hx=11+raise*2,hy=-24-raise*11;seg(c,6,-32,hx,hy,4.6,robe);ell(c,hx,hy,2.4,2.4,SKIN);
+  c.save();c.translate(hx,hy);c.rotate(.2+shake);seg(c,0,0,0,-5,1.6,WOOD);
+  c.fillStyle='#d4a23a';c.beginPath();c.moveTo(-3,-4);c.quadraticCurveTo(-3.5,4,-6,6);c.lineTo(6,6);c.quadraticCurveTo(3.5,4,3,-4);c.quadraticCurveTo(0,-6.5,-3,-4);c.fill();
+  ell(c,0,7,1.4,1.4,'#8a6a2a');c.restore();
+  // round jolly head with a tonsure
+  ell(c,1,-41,6.6,6.6,SKIN);ell(c,1,-46.5,5.4,2,'#e8c4a0');
+  c.strokeStyle='#6a4a2a';c.lineWidth=2.4;c.beginPath();c.ellipse(1,-44,6.8,3,0,.05,Math.PI-.05);c.stroke();
+  ell(c,4,-41.5,1,1,'#1a1008');ell(c,5.5,-38.6,1.8,1.1,'rgba(230,110,110,.5)');
+  c.strokeStyle='#5a2a10';c.lineWidth=1;c.beginPath();c.arc(3.2,-38.6,2.4,.3,Math.PI-.5);c.stroke();
+}
+
+/* A big bronze church bell, for the monk's unique spell. f: 1 high up -> 0 landed */
+function drawBell(c,sx,sy,k,f){
+  c.save();c.translate(sx,sy);c.scale(k,k);c.rotate(Math.sin(f*14)*.12*f);
+  ell(c,0,4,26,7,'rgba(0,0,0,.25)');
+  c.fillStyle=hgrad(c,-24,24,'#7a4e1a','#e8b85a','#f6d98a');c.beginPath();c.moveTo(-9,-34);c.quadraticCurveTo(-11,-14,-19,-4);c.quadraticCurveTo(-25,0,-24,4);c.lineTo(24,4);c.quadraticCurveTo(25,0,19,-4);c.quadraticCurveTo(11,-14,9,-34);c.quadraticCurveTo(0,-40,-9,-34);c.fill();
+  c.strokeStyle='#5a3a12';c.lineWidth=1.4;c.stroke();seg(c,-20,-3,20,-3,1.4,'#8a5a1a');seg(c,-11,-24,11,-24,1.2,'#8a5a1a');
+  c.strokeStyle='#5a3a12';c.lineWidth=3;c.beginPath();c.arc(0,-38,4,Math.PI,0);c.stroke();
+  ell(c,0,6,3.6,3.6,'#5a3a12');c.restore();
+}
+
 /* ---------- Critters & props for the unique spells ---------- */
 function drawSheep(c,sx,sy,k,o){ // a cursed wizard, now fluffy
   c.save();c.translate(sx,sy);c.scale(k,k);ell(c,0,0,15,15*P*.7,'rgba(0,0,0,.4)');
@@ -205,7 +269,7 @@ function drawBarrel(c,sx,sy,k,roll){
   c.strokeStyle='#3a2410';c.lineWidth=1.2;c.beginPath();c.ellipse(0,0,14,14.5,0,0,TAU);c.stroke();c.restore();
 }
 
-const DRAW={peasant:drawPeasant,swordsman:drawSwordsman,dwarf:drawDwarf,giant:drawGiant,gryphon:drawGryphon,angel:drawAngel,jester:drawJester};
+const DRAW={peasant:drawPeasant,swordsman:drawSwordsman,dwarf:drawDwarf,giant:drawGiant,gryphon:drawGryphon,angel:drawAngel,jester:drawJester,witch:drawWitch,monk:drawMonk};
 
 /* Draws any character at screen position (sx,sy). o: {char,t,moving,face,fs,cast,flash} */
 function drawCharacter(c,sx,sy,k,col,o){

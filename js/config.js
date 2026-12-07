@@ -73,11 +73,13 @@ const CHARS={
   gryphon:  {size:1.12,speed:1.2,  knock:1.15, hp:90,  h:58, lavaMul:.5},
   angel:    {size:1,   speed:1.05, knock:1.05, hp:95,  h:70, regen:2.2},
   jester:   {size:.95, speed:1.12, knock:1.1,  hp:95,  h:62, teleCd:.6},
-  peasant:  {size:.98, speed:1.06, knock:.92,  hp:105, h:60}
+  peasant:  {size:.98, speed:1.06, knock:.92,  hp:105, h:60},
+  witch:    {size:.95, speed:1.04, knock:1.05, hp:95,  h:70, homingCd:.7},
+  monk:     {size:1.02,speed:.95,  knock:.86,  hp:105, h:58, armor:.88}
 };
 const CHAR_ORDER=Object.keys(CHARS);
 const charOf=p=>CHARS[p.char]||CHARS.wizard;
-function cdMul(p,id){const c=charOf(p);let m=(c.cdMul||1)*(1-itemBonus(p,'hat','cdr'));if(id==='thrust'&&c.thrustCd)m*=c.thrustCd;if(id==='teleport'&&c.teleCd)m*=c.teleCd;return m}
+function cdMul(p,id){const c=charOf(p);let m=(c.cdMul||1)*(1-itemBonus(p,'hat','cdr'));if(id==='thrust'&&c.thrustCd)m*=c.thrustCd;if(id==='teleport'&&c.teleCd)m*=c.teleCd;if(id==='homing'&&c.homingCd)m*=c.homingCd;return m}
 
 /* ---------------- Unika trollformler / Unique spells (key G) ----------------
    One per character, usable ONCE per round (set UNIQ_PER to 'game' for once per game).
@@ -92,14 +94,16 @@ Object.assign(SPELLS,{
   gust:   {key:'G',uniq:1,cd:0,dmg:8,knock:560,range:320},
   swap:   {key:'G',uniq:1,cd:0,dmg:8,speed:520,range:700},
   cushion:{key:'G',uniq:1,cd:0,dmg:18,knock:600,range:240},
-  chicken:{key:'G',uniq:1,cd:0,pecks:8,dmg:2.5,knock:190,speed:200}
+  chicken:{key:'G',uniq:1,cd:0,pecks:8,dmg:2.5,knock:190,speed:200},
+  hex:    {key:'G',uniq:1,cd:0,dmg:7,dur:4.5,mul:1.6,speed:470,range:720},   // cursed foes are shoved 60% further
+  bell:   {key:'G',uniq:1,cd:0,dmg:12,knock:200,stun:1.2,radius:88,range:380,delay:.75} // stunned: cannot move or cast
 });
-const UNIQ={wizard:'sheep',swordsman:'whirl',dwarf:'barrel',giant:'flop',gryphon:'gust',angel:'swap',jester:'cushion',peasant:'chicken'};
+const UNIQ={wizard:'sheep',swordsman:'whirl',dwarf:'barrel',giant:'flop',gryphon:'gust',angel:'swap',jester:'cushion',peasant:'chicken',witch:'hex',monk:'bell'};
 const uniqOf=p=>UNIQ[p.char]||'sheep';
 const spellsOf=p=>[...ORDER,uniqOf(p)];
 KEYMAP.KeyG='__uniq';KEYMAP.KeyX='melee';
-Object.assign(AIMZ,{sheep:16,swap:18});
-Object.assign(SPELLCOL,{sheep:'#ffffff',whirl:'#e6edf3',barrel:'#c08040',flop:'#a9b47e',gust:'#cfe8ff',swap:'#ffe27a',cushion:'#ff7ad1',chicken:'#ffcf5a'});
+Object.assign(AIMZ,{sheep:16,swap:18,hex:18});
+Object.assign(SPELLCOL,{sheep:'#ffffff',whirl:'#e6edf3',barrel:'#c08040',flop:'#a9b47e',gust:'#cfe8ff',swap:'#ffe27a',cushion:'#ff7ad1',chicken:'#ffcf5a',hex:'#7dff6a',bell:'#e0b050'});
 
 /* ---------------- Föremål / Items ----------------
    Bought in the shop between rounds, 6 slots like WC3. Owning several of the same item

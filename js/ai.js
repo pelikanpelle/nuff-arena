@@ -56,6 +56,8 @@ function botAI(p,dt){
       case'swap':ok=(r>R*.72&&tR<r*.6)||(tR>R*.85&&r<R*.4);break;
       case'cushion':ok=d<320;ux=(p.x+tgt.x)/2+tgt.vx*.5;uy=(p.y+tgt.y)/2+tgt.vy*.5;break;
       case'chicken':ok=d<650;break;
+      case'hex':ok=d<520&&tR>R*.3;ux+=tgt.vx*d/470;uy+=tgt.vy*d/470;break;
+      case'bell':ok=d<370;ux+=tgt.vx*.75;uy+=tgt.vy*.75;break;
     }
     if(ok&&cast(p,u,ux,uy))return;
   }

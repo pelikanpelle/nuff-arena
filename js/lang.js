@@ -60,7 +60,9 @@ sv:{
     gryphon:['Grip','Snabbast av alla och svävar, så lavan bränner bara hälften. Flyger långt när den träffas.'],
     angel:['Ängel','Läker sakta sina sår när den står på sten. Glorian putsas varje morgon.'],
     jester:['Gycklare','Kvick och hoppig: Tomrumskliv laddas om nästan dubbelt så fort. Bjällrorna skvallrar.'],
-    peasant:['Bonde','Seg och envis, med lite extra liv. Har med sig en höna. Hönan är arg.']
+    peasant:['Bonde','Seg och envis, med lite extra liv. Har med sig en höna. Hönan är arg.'],
+    witch:['Häxa','Kacklar mycket. Vålnadsjägaren laddas om 30 % snabbare. Kvasten är mest för syns skull.'],
+    monk:['Munk','Lugn och stadig: den tjocka kåpan tar 12 % mindre skada och han är svår att knuffa. Ringer i klockan vid gryningen.']
   },
   results:'Resultat', roundWinner:'vinner rundan!', stDmgDealt:'Skada gjord', stDmgTaken:'Skada tagen', stPts:'Poäng', thDmg:'Skada',
   ptKills:'knuff', ptWin:'vinst', ptDmg:'skada',
@@ -94,7 +96,9 @@ sv:{
     gust:['Vingfläkten','Ett mäktigt vingslag blåser bort alla framför gripen, och blåser ner deras trollformler också.'],
     swap:['Himmelska Bytet','En helig blixt. Den som träffas byter plats med ängeln. Stå i lavan och sikta!'],
     cushion:['Pruttkudden','Lägg ut en pruttkudde. Den som trampar på den skjuts iväg med ett förfärligt ljud.'],
-    chicken:['Arga Hönan','Släpper lös bondens höna. Den jagar närmaste fiende och hackar honom åt fel håll.']
+    chicken:['Arga Hönan','Släpper lös bondens höna. Den jagar närmaste fiende och hackar honom åt fel håll.'],
+    hex:['Kärringens Förbannelse','En grön dödskalle som förbannar den den träffar: i 4,5 sekunder flyger offret 60 % längre av varje knuff.'],
+    bell:['Kyrkklockan','En väldig klocka faller ner där du siktar. Alla under den blir yra och kan varken gå eller trolla en stund.']
   },
   botNames:['Gamle Gnistskägg','Fru Sotkjol','Baron von Brasa','Mäster Mögelhatt','Sune den Svedde','Hulda Häxkvast','Lord Lavaklump','Bengt Brännbyxa','Lille Knorr den Ringe']
 },
@@ -155,7 +159,9 @@ en:{
     gryphon:['Gryphon','Fastest of all and hovers, so lava burns only half as much. Flies far when hit.'],
     angel:['Angel','Slowly heals while standing on stone. The halo is polished every morning.'],
     jester:['Jester','Quick and hoppy: Void Hop recharges almost twice as fast. The bells give him away.'],
-    peasant:['Peasant','Stubborn and tough, with a bit of extra health. Brought a hen. The hen is angry.']
+    peasant:['Peasant','Stubborn and tough, with a bit of extra health. Brought a hen. The hen is angry.'],
+    witch:['Witch','Cackles a lot. Wraith Seeker recharges 30% faster. Her broom is mostly for show.'],
+    monk:['Monk','Calm and steady: his thick robe takes 12% less damage and he is hard to shove. Rings his bell at dawn.']
   },
   results:'Results', roundWinner:'wins the round!', stDmgDealt:'Damage dealt', stDmgTaken:'Damage taken', stPts:'Points', thDmg:'Dmg',
   ptKills:'shove', ptWin:'win', ptDmg:'damage',
@@ -189,7 +195,9 @@ en:{
     gust:['Wing Gust','A mighty flap blows away everyone in front of the gryphon, and blows their spells away too.'],
     swap:['Divine Switcheroo','A holy bolt. Whoever is hit swaps places with the angel. Stand in the lava and aim!'],
     cushion:['Whoopee Cushion','Lay down a whoopee cushion. Whoever steps on it is launched with a dreadful noise.'],
-    chicken:['Angry Chicken','Unleashes the peasant\'s hen. It hunts the nearest foe and pecks them the wrong way.']
+    chicken:['Angry Chicken','Unleashes the peasant\'s hen. It hunts the nearest foe and pecks them the wrong way.'],
+    hex:['Hag\'s Hex','A green skull that curses whoever it hits: for 4.5 seconds every shove sends them 60% further.'],
+    bell:['The Great Bell','A mighty bell drops where thou aimest. Everyone beneath it is dazed and can neither walk nor cast for a moment.']
   },
   botNames:['Old Sparkbeard','Dame Sootskirt','Baron von Blaze','Master Mouldhat','Sune the Singed','Hilda Hagbroom','Lord Lavalump','Bengt Burnbritches','Wee Knorr the Lesser']
 }

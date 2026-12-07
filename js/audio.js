@@ -53,6 +53,8 @@ function sfx(n){
     case'go':tn(.5,440,880,'sawtooth',.12);tn(.5,660,1320,'square',.06);break;
     case'win':[523,659,784,1046].forEach((f,i)=>tn(.35,f,f,'triangle',.15,i*.12));break;
     case'baa':[0,.06,.12].forEach(d=>tn(.09,420,380,'sawtooth',.08,d));tn(.32,400,330,'sawtooth',.06,.18);break;
+    case'bell':[220,550,858,1180].forEach((f,i)=>tn(2.2-i*.4,f,f*.995,'sine',.16/(i+1)));tn(.12,110,60,'square',.12);break;
+    case'cackle':[0,.1,.2,.3].forEach((d,i)=>tn(.08,1300-i*90,900-i*60,'sawtooth',.05,d));break;
     case'cluck':tn(.07,900,600,'square',.07);tn(.09,1100,700,'square',.06,.09);break;
     case'fart':tn(.55,95,55,'sawtooth',.22);nz(.5,300,80,'lowpass',.8,.35);break;
     case'whoosh':nz(.5,300,2400,'bandpass',1.5,.45);break;

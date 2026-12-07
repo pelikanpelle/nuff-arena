@@ -9,7 +9,7 @@ Play it here: **https://pelikanpelle.github.io/nuff-arena/**
 Or clone the repo and open `index.html` in a browser. No build step and no install needed.
 
 ## Characters
-Pick a champion in the menu, or **Random** to let fate decide each game. No two players get the same champion (until there are more players than champions), and **All random** rolls everyone. Each has its own size, speed, weight and health, a small passive bonus, and one **unique spell on the G key that can be used once per round** (switch `UNIQ_PER` in `js/config.js` to `'game'` for once per game).
+Pick a champion in the menu, or **Random** to let fate decide each game. There are 10 champions, one for each of the 10 seats, so no two players ever get the same one, and **All random** rolls everyone. Each has its own size, speed, weight and health, a small passive bonus, and one **unique spell on the G key that can be used once per round** (switch `UNIQ_PER` in `js/config.js` to `'game'` for once per game).
 
 | Character | Strengths | Unique spell (G) |
 |---|---|---|
@@ -21,6 +21,8 @@ Pick a champion in the menu, or **Random** to let fate decide each game. No two 
 | Angel | Heals slowly on stone | Divine Switcheroo: bolt that swaps places with the target |
 | Jester | Void Hop recharges much faster | Whoopee Cushion: trap that launches whoever steps on it |
 | Peasant | Tough, extra health | Angry Chicken: a hen that hunts and pecks the nearest foe |
+| Witch | Wraith Seeker recharges 30% faster | Hag's Hex: green skull; the cursed foe flies 60% further from every hit for 4.5 s |
+| Monk | Takes 12% less damage, hard to shove | The Great Bell: a bell drops where you aim and stuns everyone under it (no moving or casting) |
 
 All characters are drawn in code (`js/chars.js`), no image files.
 

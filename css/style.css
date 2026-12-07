@@ -253,3 +253,7 @@ canvas.islot{cursor:help}
 .rs-aw-d{color:#a8977a;font-size:11px;margin-top:2px}
 .rs-table td:nth-child(2),.rs-table th:nth-child(2){text-align:left}
 .rs-table th{vertical-align:bottom}
+/* 10 champions + random: slimmer cards so they fit in one row on wide screens */
+.chcard{width:72px}
+.chcard canvas{width:60px;height:60px}
+.chcard span{font-size:11px}
