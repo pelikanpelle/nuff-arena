@@ -260,3 +260,5 @@ canvas.islot{cursor:help}
 .charpick{gap:5px}
 .chcard{width:64px}
 .chcard canvas{width:56px;height:56px}
+.rs-gold b{color:#ffd54a;font-size:16px}
+.rs-gold .rs-why{max-width:150px;margin-left:auto}

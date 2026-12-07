@@ -18,6 +18,9 @@ const KNOCK_SCALE=.8, KNOCK_FRICTION=1.35, DASH_SPEED=760;
    follows (a ring shows), then every foe close by is shoved away. */
 /* Points: 1 per foe shoved into the hazard, 2 for winning the round, and 1 per DMG_PER_POINT damage dealt. */
 const DMG_PER_POINT=40,ROUND_END_TIME=8;
+/* Gold. 'classic': the winner is rewarded. 'catchup': the same, plus extra gold for whoever is behind
+   on points, and a bounty on the crowned leader so everyone has a reason to gang up on them. */
+const GOLDR={start:12,round:8,win:6,kill:4,bounty:5,behindMax:5};
 const MELEE={reach:22,windup:.4,cd:5,dmg:4,knock:240,recover:.3,miss:6}; // miss: health you lose if the shove hits nobody // you are frozen while charging and for `recover` s after
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;

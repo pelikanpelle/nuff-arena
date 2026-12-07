@@ -142,7 +142,7 @@ function snapshot(){
     p:G.players.map(p=>[p.id,R1(p.x),R1(p.y),Math.round(p.hp*10)/10,p.alive?1:0,p.face,p.cast>0?+p.cast.toFixed(2):0,p.shield>0?+p.shield.toFixed(2):0,
       p.dash?1:0,p.moving?1:0,p.inLava?1:0,p.hitFlash>0?1:0,p.kills,p.wins,p.deaths,p.points,p.gold,
       spellsOf(p).map(id=>p.spells[id]),ORDER.map(id=>p.cds[id]>0?+p.cds[id].toFixed(2):0),G.ready.has(p.id)?1:0,p.isBot?1:0,R1(p.kx),R1(p.ky),
-      p.sheep>0?+p.sheep.toFixed(2):0,R1(p.air),p.uniqUsed?1:0,+(p.ang||0).toFixed(2),p.swing?+p.swingT.toFixed(2):0,p.meleeCd>0?+p.meleeCd.toFixed(2):0,p.items.map(id=>ITEM_ORDER.indexOf(id)),p.maxhp,R1(p.dmgTotal),p.rs?[R1(p.rs.dmg),R1(p.rs.taken),R1(p.rs.haz),R1(p.rs.maxHit),p.rs.kills,p.rs.dmgPts,p.rs.pts,p.rs.win,p.rs.place]:0,p.hex>0?+p.hex.toFixed(2):0,p.stun>0?+p.stun.toFixed(2):0]),
+      p.sheep>0?+p.sheep.toFixed(2):0,R1(p.air),p.uniqUsed?1:0,+(p.ang||0).toFixed(2),p.swing?+p.swingT.toFixed(2):0,p.meleeCd>0?+p.meleeCd.toFixed(2):0,p.items.map(id=>ITEM_ORDER.indexOf(id)),p.maxhp,R1(p.dmgTotal),p.rs?[R1(p.rs.dmg),R1(p.rs.taken),R1(p.rs.haz),R1(p.rs.maxHit),p.rs.kills,p.rs.dmgPts,p.rs.pts,p.rs.win,p.rs.place,p.rs.gold,p.rs.gBounty,p.rs.gBehind]:0,p.hex>0?+p.hex.toFixed(2):0,p.stun>0?+p.stun.toFixed(2):0,p.crown?1:0]),
     pr:G.projs.map(q=>[PT.indexOf(q.type),R1(q.x),R1(q.y),R1(q.vx),R1(q.vy),q.r,q.rad||0]),
     tr:G.traps.map(q=>[R1(q.x),R1(q.y),q.arm>0?0:1]),
     m:G.meteors.map(m=>[R1(m.x),R1(m.y),+m.t.toFixed(2),m.d,m.r,+m.ang.toFixed(2),m.bell?1:0]),
@@ -200,7 +200,7 @@ function applySnap(s){
     if(a[11])p.hitFlash=Math.max(p.hitFlash,.12);
     p.kills=a[12];p.wins=a[13];p.deaths=a[14];p.points=a[15];p.gold=a[16];
     ORDER.forEach((id,i)=>{p.spells[id]=a[17][i];p.cds[id]=a[18][i]});p.spells[uniqOf(p)]=a[17][8];p.ready=!!a[19];p.isBot=!!a[20];p.kx=a[21];p.ky=a[22];
-    p.sheep=a[23];p.air=a[24];p.uniqUsed=!!a[25];p.ang=a[26];p.swingT=a[27]||0;p.meleeCd=a[28]||0;p.items=(a[29]||[]).map(i=>ITEM_ORDER[i]).filter(Boolean);p.maxhp=a[30]||p.maxhp;p.dmgTotal=a[31]||0;if(a[32]){const r=a[32];p.rs={dmg:r[0],taken:r[1],haz:r[2],maxHit:r[3],kills:r[4],dmgPts:r[5],pts:r[6],win:r[7],place:r[8]}}p.hex=a[33]||0;p.stun=a[34]||0;
+    p.sheep=a[23];p.air=a[24];p.uniqUsed=!!a[25];p.ang=a[26];p.swingT=a[27]||0;p.meleeCd=a[28]||0;p.items=(a[29]||[]).map(i=>ITEM_ORDER[i]).filter(Boolean);p.maxhp=a[30]||p.maxhp;p.dmgTotal=a[31]||0;if(a[32]){const r=a[32];p.rs={dmg:r[0],taken:r[1],haz:r[2],maxHit:r[3],kills:r[4],dmgPts:r[5],pts:r[6],win:r[7],place:r[8],gold:r[9]||0,gBounty:r[10]||0,gBehind:r[11]||0}}p.hex=a[33]||0;p.stun=a[34]||0;p.crown=!!a[35];
   }
   // missiles: replace and keep moving them locally between snapshots
   G.projs=s.pr.map(q=>({type:PT[q[0]],x:q[1],y:q[2],px:q[1],py:q[2],vx:q[3],vy:q[4],r:q[5],rad:q[6],col:PCOL[PT[q[0]]]||'#ff8a1a'}));

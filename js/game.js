@@ -11,8 +11,8 @@ function shuffled(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random(
 function readSettings(){
   const name=($('inName').value.trim()||t('defName')).slice(0,18);
   G.diff=+$('inDiff').value;G.maxRounds=+$('inRounds').value;G.quick=$('inQuick').checked;
-  G.allRandom=$('inAllRandom').checked;
-  try{localStorage.setItem('nuff_opts',JSON.stringify({name,n:+$('inBots').value,d:G.diff,r:G.maxRounds,q2:G.quick,ar:G.allRandom}))}catch(e){}
+  G.allRandom=$('inAllRandom').checked;G.goldMode=$('inGold').value==='classic'?'classic':'catchup';
+  try{localStorage.setItem('nuff_opts',JSON.stringify({name,n:+$('inBots').value,d:G.diff,r:G.maxRounds,q2:G.quick,ar:G.allRandom,gm:G.goldMode}))}catch(e){}
   return name;
 }
 /* Atmosphere per theme: embers, snow, fireflies, star sparkles or blowing sand. */
@@ -26,7 +26,8 @@ function ambient(dt,TH,vx0,vx1,vy0,vy1){
     case'dust':if(Math.random()<dt*28)part({x:x-120,y,z:rand(2,40),vx:rand(70,130),vy:rand(-8,8),vz:rand(-3,3),size:rand(2,4),col:'rgba(230,200,140,.45)',add:false,shrink:false,life:rand(1.5,3)});break;
   }
 }
-const newRS=()=>({dmg:0,taken:0,haz:0,maxHit:0,kills:0,dmgPts:0,pts:0,win:0,place:0});
+const newRS=()=>({dmg:0,taken:0,haz:0,maxHit:0,kills:0,dmgPts:0,pts:0,win:0,place:0,gold:0,gBounty:0,gBehind:0});
+const giveGold=(p,n)=>{p.gold+=n;if(p.rs)p.rs.gold+=n};
 function clearArena(){G.projs=[];G.meteors=[];G.traps=[];G.corpses=[];G.bolts=[];G.flashes=[];G.scorch=[];G.texts=[];G.R=R0;G.roundTime=0;G.targeting=null;G.moveMark=null}
 /* humans: [{name, conn?}] – the first one is you. */
 /* Every champion appears at most once (until there are more players than champions).
@@ -78,6 +79,9 @@ function startRound(){
   hideShop();clearArena();
   if(!G.demo)G.map=pickMap(G.round);else G.map={theme:'lava',shape:SHAPES[Math.random()*SHAPES.length|0]};
   G.R=R0;G.sudden=false;G.ff=false;themeAssets(G.map.theme);
+  // catch-up mode: the points leader wears a crown and carries a bounty
+  {const by=[...G.players].sort((a,b)=>b.points-a.points);for(const p of G.players)p.crown=false;
+    if(G.goldMode==='catchup'&&!G.demo&&by[0]&&by[0].points>0&&(!by[1]||by[0].points>by[1].points))by[0].crown=true}
   const n=G.players.length,off=rand(0,TAU);
   G.players.forEach((p,i)=>{const a=off+i/n*TAU,[sx,sy]=spawnPoint(a);p.maxhp=maxHpOf(p);p.rs=newRS();Object.assign(p,{x:sx,y:sy,kx:0,ky:0,vx:0,vy:0,tx:null,ty:null,hp:p.maxhp,alive:true,
     wvx:0,wvy:0,px:undefined,py:undefined,cds:{},shield:0,dash:null,lastHitBy:null,lastHitTime:-99,cast:0,hitFlash:0,lavaAcc:0,sheep:0,leap:null,air:0,swing:null,swingT:0,meleeCd:0,frozen:0,hex:0,stun:0,face:Math.cos(a)>0?-1:1});if(UNIQ_PER==='round')p.uniqUsed=false;p.fs=p.face;p.ai.tgt=null;p.ai.wt=0});
@@ -91,11 +95,14 @@ function endRound(){
   const w=!timeUp?alive[0]||null:(Math.round(alive[0].hp)>Math.round(alive[1].hp)?alive[0]:null);
   G.state='roundEnd';G.timer=G.demo?2:ROUND_END_TIME;G.targeting=null;G.ff=false;
   if(G.demo)return;
-  if(w){w.wins++;w.points+=2;w.gold+=6;w.rs.win=1;w.rs.pts+=2;w.rs.place=1;E('ann','win',w.id,timeUp?1:0);E('log','win',w.id,G.round)}
+  if(w){w.wins++;w.points+=2;giveGold(w,GOLDR.win);w.rs.win=1;w.rs.pts+=2;w.rs.place=1;E('ann','win',w.id,timeUp?1:0);E('log','win',w.id,G.round)}
   else E('ann','draw',timeUp?1:0);
   // damage turns into points
   for(const p of G.players){const dp=Math.floor(p.rs.dmg/DMG_PER_POINT);p.rs.dmgPts=dp;p.rs.pts+=dp;p.points+=dp}
-  for(const p of G.players)p.gold+=8;
+  for(const p of G.players)giveGold(p,GOLDR.round);
+  // catch-up: the further behind the leader on points, the more extra gold (up to GOLDR.behindMax)
+  if(G.goldMode==='catchup'){const lead=Math.max(...G.players.map(p=>p.points));
+    if(lead>0)for(const p of G.players){const b=Math.round(GOLDR.behindMax*(lead-p.points)/lead);if(b>0){giveGold(p,b);p.rs.gBehind=b}}}
 }
 function gameOver(){
   if(!G.demo)track('game-finished');
@@ -134,7 +141,7 @@ function damage(q,src,dmg,dx,dy,knock){
 function kill(p){
   if(!p.alive)return;p.alive=false;p.hp=0;p.deaths++;p.dash=null;
   const k=(p.lastHitBy&&p.lastHitBy!==p&&G.time-p.lastHitTime<8)?p.lastHitBy:null;
-  if(k){k.kills++;k.points+=1;k.gold+=4;if(k.rs){k.rs.kills++;k.rs.pts++}E('log','kill',k.id,p.id)}else E('log','lava',p.id);
+  if(k){k.kills++;k.points+=1;giveGold(k,GOLDR.kill);if(p.crown&&G.goldMode==='catchup'){giveGold(k,GOLDR.bounty);if(k.rs)k.rs.gBounty+=GOLDR.bounty}if(k.rs){k.rs.kills++;k.rs.pts++}E('log','kill',k.id,p.id)}else E('log','lava',p.id);
   if(p.rs)p.rs.place=G.players.filter(q=>q.alive).length+1;
   E('killfx',R1(p.x),R1(p.y),p.color,p.char,p.face);E('scorch',R1(p.x),R1(p.y),30,.7);E('shake',8);E('sfx','death');E('ann','fallen',p.id);
 }

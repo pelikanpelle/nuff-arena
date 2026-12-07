@@ -36,6 +36,14 @@ Tick **3D champions** in the main menu to see the Wizard, Dwarf and Giant as rea
   the round winner and awards: The Bloodbath (most damage), King of Shoves, Hardest Hit,
   Bathed in Lava (most hazard damage) and Living Punching Bag. The standings show total damage too.
 
+## Gold
+Everyone starts with 12 gold and gets 8 after every round. Winning the round gives +6, and every foe you shove out gives +4.
+The menu has a **Gold rules** setting:
+- **Catch-up** (default): whoever is behind the leader on points gets up to +5 extra gold after each round, and the points leader wears a **crown** with a bounty: shove them out for +5 extra gold. Winning still pays, but nobody falls hopelessly behind after a bad start.
+- **Classic**: only the rules above, so the winner pulls ahead.
+
+The results screen shows each player's gold for the round and where it came from. Tune the numbers in `GOLDR` in `js/config.js`.
+
 ## Items
 Buy items in the shop (Items tab), 6 slots like WC3; click an owned item in the shop to sell it for half price.
 Vampire Fang (lifesteal), Seven-League Boots (speed), Lead Apron (shoved less), Dragonscale Coat (less hazard damage),

@@ -74,6 +74,8 @@ sv:{
   uDmg:'skada', uKills:'utknuffade',
   awDmg:'Blodbadet', awKills:'Knuffkungen', awHit:'Hårdaste smällen', awHaz:h=>`Badade i ${h}`, awTaken:'Mänsklig boxsäck',
   quality:'Grafik', qualities:['Auto (anpassar sig)','Hög','Normal','Lätt (för långsamma datorer)'],
+  goldMode:'Guldregler', goldModes:['Utjämnande (den som ligger efter får mer, ledaren har pris på huvudet)','Klassisk (bara vinnaren belönas)'],
+  rsGold:'Guld', gWhyRound:'+8 runda', gWhyWin:'+6 vinst', gWhyKills:n=>`+${n*4} utknuffade`, gWhyBounty:n=>`+${n} ledarens huvud`, gWhyBehind:n=>`+${n} ligger efter`,
   allRandom:'Alla slumpas', allRandomTxt:'alla får en slumpad kämpe (aldrig två likadana)',
   spellsTitle:'Trollformler', itemsTitle:'Föremål', sellHint:'klicka på ett föremål du har för att sälja det för halva priset', buy:p=>`Köp (${p} guld)`,
   items:{vamp:['Vampyrtand','Du läker 20 % av all skada du gör. Lite äckligt, väldigt effektivt.'],boots:['Sjumilastövlar','Du går 15 % snabbare. Luktar fötter.'],
@@ -173,6 +175,8 @@ en:{
   uDmg:'damage', uKills:'shoved out',
   awDmg:'The Bloodbath', awKills:'King of Shoves', awHit:'Hardest Hit', awHaz:h=>`Bathed in ${h}`, awTaken:'Living Punching Bag',
   quality:'Graphics', qualities:['Auto (adapts itself)','High','Normal','Light (for slow computers)'],
+  goldMode:'Gold rules', goldModes:['Catch-up (whoever is behind gets more, a bounty on the leader)','Classic (only the winner is rewarded)'],
+  rsGold:'Gold', gWhyRound:'+8 round', gWhyWin:'+6 win', gWhyKills:n=>`+${n*4} shoved out`, gWhyBounty:n=>`+${n} leader\'s head`, gWhyBehind:n=>`+${n} catching up`,
   allRandom:'All random', allRandomTxt:'everyone gets a random champion (never two alike)',
   spellsTitle:'Spells', itemsTitle:'Items', sellHint:'click an item thou ownest to sell it for half its price', buy:p=>`Buy (${p} gold)`,
   items:{vamp:['Vampire Fang','Heal 20% of all damage thou dealest. A bit gross, very effective.'],boots:['Seven-League Boots','Walk 15% faster. Smells of feet.'],
@@ -222,6 +226,7 @@ function applyLang(){
   const ql=document.getElementById('inQual');if(ql)[...ql.options].forEach((o,i)=>o.textContent=t('qualities')[i]);
   const diff=document.getElementById('inDiff');
   if(diff)[...diff.options].forEach((o,i)=>o.textContent=t('diffs')[i]);
+  const gm=document.getElementById('inGold');if(gm)[...gm.options].forEach((o,i)=>o.textContent=t('goldModes')[i]);
   const nm=document.getElementById('inName');
   if(nm&&(!nm.value||Object.values(LANG).some(L=>L.defName===nm.value)))nm.value=t('defName');
   if(typeof refreshLangUI==='function')refreshLangUI();
