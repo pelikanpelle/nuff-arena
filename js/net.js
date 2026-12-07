@@ -136,7 +136,7 @@ function hostStart(){
   sendSnap();
 }
 function snapshot(){
-  return{t:'s',st:G.state,tm:+G.timer.toFixed(2),rd:G.round,mr:G.maxRounds,rt:+G.roundTime.toFixed(2),R:+G.R.toFixed(1),
+  return{t:'s',st:G.state,tm:+G.timer.toFixed(2),rd:G.round,mr:G.maxRounds,rt:+G.roundTime.toFixed(2),R:+G.R.toFixed(1),mp:[THEME_ORDER.indexOf(G.map.theme),SHAPES.indexOf(G.map.shape)],
     p:G.players.map(p=>[p.id,R1(p.x),R1(p.y),Math.round(p.hp*10)/10,p.alive?1:0,p.face,p.cast>0?+p.cast.toFixed(2):0,p.shield>0?+p.shield.toFixed(2):0,
       p.dash?1:0,p.moving?1:0,p.inLava?1:0,p.hitFlash>0?1:0,p.kills,p.wins,p.deaths,p.points,p.gold,
       spellsOf(p).map(id=>p.spells[id]),ORDER.map(id=>p.cds[id]>0?+p.cds[id].toFixed(2):0),G.ready.has(p.id)?1:0,p.isBot?1:0,R1(p.kx),R1(p.ky),
@@ -188,6 +188,7 @@ function clientStart(d){
 function applySnap(s){
   const prev=G.state,me=G.me,prevGold=me?me.gold:0;
   G.state=s.st;G.timer=s.tm;G.round=s.rd;G.maxRounds=s.mr;G.roundTime=s.rt;G.R=s.R;
+  if(s.mp){const th=THEME_ORDER[s.mp[0]]||'lava',sh=SHAPES[s.mp[1]]||'circle';if(th!==G.map.theme||sh!==G.map.shape){G.map={theme:th,shape:sh};themeAssets(th)}}
   for(const a of s.p){
     const p=byId(a[0]);if(!p)continue;
     const wasAlive=p.alive;
@@ -255,6 +256,7 @@ $('inCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCa
 $('btnLeaveHost').onclick=netCleanup;$('btnLeaveJoin').onclick=netCleanup;
 $('inName').addEventListener('change',lobbyChanged);
 function lobbyChanged(){if(NET.role==='host'&&!NET.inGame)hostBroadcastLobby();else if(NET.role==='client'&&!NET.inGame)netSend({t:'hello',name:cleanName($('inName').value),char:G.myChar,v:1})}
+/* (spell levels are validated by buy() on the host) */
 $('btnCopy').onclick=()=>{
   const url=location.origin+location.pathname+'?join='+NET.code+(new URLSearchParams(location.search).has('local')?'&local':'');
   (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>status('hostStatus',t('copied')),()=>status('hostStatus',url));

@@ -24,13 +24,13 @@ sv:{
   thPoints:'Poäng', thWins:'Vinster', thKills:'Knuffat', thDeaths:'Brunnit', you:'(du)',
   roundAnn:n=>`Runda ${n}`, go:'TILL STRID!', youWin:'Du vann rundan!', otherWin:n=>`${n} vinner rundan!`,
   draw:'Oavgjort! Alla brann upp.', fallen:'Du har brunnit upp…',
-  logKill:(a,b)=>`${a} knuffade ${b} rakt ner i lavan`, logLava:a=>`${a} trillade i lavan alldeles själv`,
+  logKill:(a,b,h)=>`${a} knuffade ${b} rakt ner i ${h}`, logLava:(a,h)=>`${a} trillade ner i ${h} alldeles själv`,
   logWin:(a,r)=>`${a} vann runda ${r}`, pts:'(+2 poäng)',
   notLearned:'Den trollformeln kan du inte än, din stackars novis.', notReady:'Trollformeln är inte redo än!',
   notLearnedTip:'Inte inlärd. Köp den i boden mellan rundorna.', level:'nivå',
   rank:['ynkligaste','ringa','modesta','hyggliga','ansenliga','fruktade','ärkemäktiga'], cls:(c,r)=>`${c} av ${r} rang`,
   knock:'Knuffkänslighet', kd:'Knuffat / Brunnit', wins:'Rundvinster', points:'Poäng',
-  dead:'Du är död. Beskåda eländet.', burning:'Du brinner! Ut ur lavan!', portraitDead:'Död',
+  dead:'Du är död. Beskåda eländet.', burning:h=>`Du tar skada! Ut ur ${h}!`, portraitDead:'Död',
   st:{cd:'Nedkylning',dmg:'Skada',knock:'Knuff',range:'Räckvidd',radius:'Radie',dur:'Varar',pull:'Dragkraft',pecks:'Hack',s:'s'},
   tabSolo:'Mot datorn', tabHost:'Skapa onlinespel', tabJoin:'Gå med i spel',
   hostNote:'Skapa ett rum och ge koden till dina vänner. Ni spelar direkt mellan era webbläsare, helt gratis. Lediga platser fylls med datorspelare.',
@@ -46,6 +46,7 @@ sv:{
   waitOthers:'Väntar på de andra…', readyCount:(a,b)=>`${a} av ${b} trollkarlar är redo`,
   pauseOnline:'Striden pågår fortfarande för de andra!',
   pickChar:'Välj din kämpe',
+  themes:{lava:['Lavagropen','lavan'],ice:['Frusna sjön','isvattnet'],swamp:['Giftträsket','träsket'],void:['Avgrunden','avgrunden'],desert:['Kvicksandstemplet','kvicksanden']},
   randomName:'Slumpa', randomDesc:'Låt ödet välja! Du får en slumpad kämpe varje gång ett spel börjar. Spänning och fasa.', fateGave:c=>`Ödet gav dig: ${c}!`, stHp:'Liv', stSpeed:'Fart', stWeight:'Tyngd', stSize:'Storlek',
   uniqTag:'Unik', uniqOnce:'En gång per runda', uniqReady:'Redo att användas', uniqSpent:'Förbrukad',
   uniqUsed:'Du har redan använt din unika trollformel den här rundan!', isSheep:'Du är ett får. Får kan inte trolla.',
@@ -100,13 +101,13 @@ en:{
   thPoints:'Points', thWins:'Wins', thKills:'Shoved', thDeaths:'Burned', you:'(thee)',
   roundAnn:n=>`Round ${n}`, go:'TO BATTLE!', youWin:'Thou hast won the round!', otherWin:n=>`${n} wins the round!`,
   draw:'A draw! Everyone burned.', fallen:'Thou hast been roasted…',
-  logKill:(a,b)=>`${a} shoved ${b} straight into the lava`, logLava:a=>`${a} tumbled into the lava all by themself`,
+  logKill:(a,b,h)=>`${a} shoved ${b} straight into ${h}`, logLava:(a,h)=>`${a} tumbled into ${h} all by themself`,
   logWin:(a,r)=>`${a} won round ${r}`, pts:'(+2 points)',
   notLearned:'Thou knowest not that spell yet, poor novice.', notReady:'That spell is not ready yet!',
   notLearnedTip:'Not learned. Buy it in the shack between rounds.', level:'level',
   rank:['most pitiful','lowly','modest','decent','considerable','dreaded','archmighty'], cls:(c,r)=>`${c} of ${r} rank`,
   knock:'Shove-ability', kd:'Shoved / Burned', wins:'Rounds won', points:'Points',
-  dead:'Thou art dead. Behold the misery.', burning:'Thou burnest! Out of the lava!', portraitDead:'Dead',
+  dead:'Thou art dead. Behold the misery.', burning:h=>`Thou art hurting! Out of ${h}!`, portraitDead:'Dead',
   st:{cd:'Cooldown',dmg:'Damage',knock:'Shove',range:'Range',radius:'Radius',dur:'Lasts',pull:'Pull',pecks:'Pecks',s:'s'},
   tabSolo:'Versus the computer', tabHost:'Host online game', tabJoin:'Join a game',
   hostNote:'Create a room and give the code to thy friends. Ye play directly between your browsers, entirely free. Empty seats are filled with computer players.',
@@ -122,6 +123,7 @@ en:{
   waitOthers:'Waiting for the others…', readyCount:(a,b)=>`${a} of ${b} wizards are ready`,
   pauseOnline:'The battle still rageth on for the others!',
   pickChar:'Choose thy champion',
+  themes:{lava:['The Lava Pit','the lava'],ice:['The Frozen Lake','the icy water'],swamp:['The Poison Bog','the bog'],void:['The Abyss','the abyss'],desert:['The Quicksand Temple','the quicksand']},
   randomName:'Random', randomDesc:'Let fate decide! Thou gettest a random champion every time a game begins. Thrills and dread.', fateGave:c=>`Fate hath given thee: ${c}!`, stHp:'Health', stSpeed:'Speed', stWeight:'Weight', stSize:'Size',
   uniqTag:'Unique', uniqOnce:'Once per round', uniqReady:'Ready to use', uniqSpent:'Spent',
   uniqUsed:'Thou hast already used thy unique spell this round!', isSheep:'Thou art a sheep. Sheep cannot cast.',
@@ -162,6 +164,8 @@ let CUR=(()=>{try{const s=localStorage.getItem('nuff_lang');if(s&&LANG[s])return
 function t(k,...a){const v=LANG[CUR][k]!==undefined?LANG[CUR][k]:LANG.sv[k];return typeof v==='function'?v(...a):v}
 const spellName=id=>LANG[CUR].spells[id][0];
 const spellDesc=id=>LANG[CUR].spells[id][1];
+const themeName=th=>(LANG[CUR].themes[th]||LANG[CUR].themes.lava)[0];
+const hazName=()=>(LANG[CUR].themes[(typeof G!=='undefined'&&G.map&&G.map.theme)||'lava']||LANG[CUR].themes.lava)[1];
 const charName=ch=>(LANG[CUR].chars[ch]||LANG[CUR].chars.wizard)[0];
 const charDesc=ch=>(LANG[CUR].chars[ch]||LANG[CUR].chars.wizard)[1];
 

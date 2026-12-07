@@ -22,6 +22,22 @@ Pick a champion in the menu, or **Random** to let fate decide each game. Each ha
 
 All characters are drawn in code (`js/chars.js`), no image files.
 
+## Maps
+Every round gets a new map: a random **theme** and **shape** (round 1 is always the Lava Pit).
+
+| Theme | Hazard | Twist |
+|---|---|---|
+| The Lava Pit | lava | the classic |
+| The Frozen Lake | icy water | knockback slides further on the ice |
+| The Poison Bog | toxic bog | slows you down while you wade in it |
+| The Abyss | starry void | hurts more, but the arena shrinks slower |
+| The Quicksand Temple | quicksand | slows you down, hurts a bit less |
+
+Shapes: round, square, cross, four-leaf clover, and a ring with a hole in the middle. All maps are generated in code (`js/maps.js`).
+
+## Spell levels
+Spells can be trained up to **level 7** in the shop. Levels keep getting stronger (more damage and push, longer range, shorter cooldown), so investing in one spell pays off.
+
 ## Play online with friends (free)
 1. One player picks **Host online game** in the menu and clicks **Create room**.
 2. Share the 5-letter room code, or click **Copy invite link** and send the link.
@@ -54,7 +70,7 @@ Swedish and English, switchable in the main menu. All text lives in `js/lang.js`
 | `js/ai.js` | Computer opponents |
 | `js/render.js` | Camera, lighting and drawing |
 | `js/chars.js` | Character, critter and prop drawings |
-| `js/textures.js` | Lava and stone floor, generated at start |
+| `js/maps.js` | Map themes and shapes, hazard/floor/rock textures |
 | `js/fx.js` | Particles and effects |
 | `js/audio.js` | Sound effects, synthesised in the browser |
 | `js/icons.js` | Spell icons |

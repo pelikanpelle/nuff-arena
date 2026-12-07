@@ -154,17 +154,19 @@ function render(fdt=1/60){
   // ---- lava, fixed to the world so it moves with the camera ----
   ctx.setTransform(DPR*s,0,0,DPR*s*P,DPR*CX,DPR*CY);
   const wx0=-CX/s-40,wx1=(VW-CX)/s+40,wy0=-CY/(s*P)-40,wy1=(VH-CY)/(s*P)+40;
-  ctx.save();ctx.scale(1.7,1.7);ctx.translate(t*2.2,t*1.1);ctx.fillStyle=lavaPat;ctx.fillRect(wx0/1.7-t*2.2,wy0/1.7-t*1.1,(wx1-wx0)/1.7,(wy1-wy0)/1.7);ctx.restore();
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.32+.14*Math.sin(t*1.1);ctx.scale(2.2,2.2);ctx.translate(-t*4,t*2.5);ctx.fillStyle=lavaPat2;ctx.fillRect(wx0/2.2+t*4,wy0/2.2-t*2.5,(wx1-wx0)/2.2,(wy1-wy0)/2.2);ctx.restore();
+  const TH=theme(),AS=themeAssets(G.map.theme);
+  ctx.save();ctx.scale(1.7,1.7);ctx.translate(t*2.2,t*1.1);ctx.fillStyle=AS.hazard;ctx.fillRect(wx0/1.7-t*2.2,wy0/1.7-t*1.1,(wx1-wx0)/1.7,(wy1-wy0)/1.7);ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.32+.14*Math.sin(t*1.1);ctx.scale(2.2,2.2);ctx.translate(-t*4,t*2.5);ctx.fillStyle=AS.glowPat;ctx.fillRect(wx0/2.2+t*4,wy0/2.2-t*2.5,(wx1-wx0)/2.2,(wy1-wy0)/2.2);ctx.restore();
   // ---- arena: rocky rim, cliff face down to the lava, stone floor ----
   const R=G.R;
-  const hg=ctx.createRadialGradient(0,0,R,0,0,R+70);hg.addColorStop(0,'rgba(255,150,40,.55)');hg.addColorStop(1,'rgba(255,80,0,0)');ctx.fillStyle=hg;ctx.fillRect(-R-80,-R-80,R*2+160,R*2+160);
-  const cg=ctx.createLinearGradient(0,-R,0,R+30);cg.addColorStop(0,'#0e0805');cg.addColorStop(.8,'#2a1a10');cg.addColorStop(1,'#5a2a10');
-  ctx.fillStyle=cg;rimPath(ctx,R,30);ctx.fill();
-  ctx.strokeStyle='rgba(255,140,40,.65)';ctx.lineWidth=5;rimPath(ctx,R,30);ctx.stroke();
-  ctx.save();rimPath(ctx,R);ctx.clip();ctx.drawImage(groundTex,-GT/2,-GT/2);
+  // glow where the hazard meets the cliff
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=rgba(TH.glow,.16);ctx.lineJoin='round';for(const w of[60,34,16]){ctx.lineWidth=w;arenaPath(ctx,16);ctx.stroke()}ctx.restore();
+  const cg=ctx.createLinearGradient(0,-R,0,R+30);cg.addColorStop(0,TH.cliff[0]);cg.addColorStop(.8,TH.cliff[1]);cg.addColorStop(1,TH.cliff[2]);
+  ctx.fillStyle=cg;arenaPath(ctx,30);ctx.fill('evenodd');
+  ctx.strokeStyle=rgba(TH.glow,.65);ctx.lineWidth=5;arenaPath(ctx,30);ctx.stroke();
+  ctx.save();arenaPath(ctx);ctx.clip('evenodd');ctx.drawImage(AS.floor,-GT/2,-GT/2,GT,GT);
   for(const sc of G.scorch){const g=ctx.createRadialGradient(sc.x,sc.y,0,sc.x,sc.y,sc.r);g.addColorStop(0,`rgba(0,0,0,${sc.a})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(sc.x-sc.r,sc.y-sc.r,sc.r*2,sc.r*2)}
-  const eg=ctx.createRadialGradient(0,0,Math.max(0,R-60),0,0,R);eg.addColorStop(0,'rgba(0,0,0,0)');eg.addColorStop(1,'rgba(120,30,0,.6)');ctx.fillStyle=eg;ctx.fillRect(-R,-R,R*2,R*2);
+  ctx.strokeStyle=rgba(TH.glow,.22);ctx.lineWidth=26;arenaPath(ctx);ctx.stroke();ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=10;arenaPath(ctx);ctx.stroke();
   // dynamic light pools: spells and warlocks light up the stone around them
   ctx.globalCompositeOperation='lighter';
   for(const pr of G.projs){const[x,y]=ip(pr),rr=pr.type==='grav'?120:95;ctx.globalAlpha=pr.type==='grav'?.35:.5;ctx.drawImage(softLight(pr.type==='grav'?'#6a30ff':pr.col),x-rr,y-rr,rr*2,rr*2)}
@@ -173,8 +175,8 @@ function render(fdt=1/60){
   for(const fl of G.flashes){const f=fl.life/fl.ml;ctx.globalAlpha=f*.9;const rr=fl.r*(1.4-f*.4);ctx.drawImage(softLight(fl.col),fl.x-rr,fl.y-rr,rr*2,rr*2)}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   ctx.restore();
-  ctx.strokeStyle='rgba(20,12,8,.85)';ctx.lineWidth=5;rimPath(ctx,R);ctx.stroke();
-  ctx.strokeStyle='rgba(255,170,80,.55)';ctx.lineWidth=1.6;rimPath(ctx,R+2);ctx.stroke();
+  ctx.strokeStyle='rgba(15,10,6,.85)';ctx.lineWidth=5;arenaPath(ctx);ctx.stroke();
+  ctx.strokeStyle=rgba(TH.rim,.55);ctx.lineWidth=1.6;arenaPath(ctx,0,2);ctx.stroke();
   // meteor indicators
   for(const m of G.meteors){const f=1-Math.max(0,m.t)/m.d;ctx.fillStyle=`rgba(255,60,0,${.12+f*.2})`;ctx.strokeStyle=`rgba(255,140,40,${.5+f*.5})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,TAU);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(m.x,m.y,m.r*f,0,TAU);ctx.stroke()}
   for(const pr of G.projs)if(pr.type==='grav'){const[gx,gy]=ip(pr);ctx.strokeStyle='rgba(140,80,255,.45)';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.arc(gx,gy,pr.rad,0,TAU);ctx.stroke();ctx.setLineDash([]);
@@ -192,15 +194,15 @@ function render(fdt=1/60){
     if(id==='meteor'){const r=sv(me,id,'radius');ctx.fillStyle='rgba(255,80,0,.18)';ctx.strokeStyle='rgba(255,160,60,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(wx,wy,r,0,TAU);ctx.fill();ctx.stroke()}
     else if(id==='gravity'){ctx.strokeStyle='rgba(150,90,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(wx,wy,SPELLS.gravity.radius,0,TAU);ctx.stroke()}}
   // lava bubbles
-  for(const q of G.parts)if(q.bubble){const f=1-q.life/q.ml;ctx.strokeStyle=`rgba(255,${200-f*80|0},80,${1-f})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(q.x,q.y,q.size*(.4+f),0,TAU);ctx.stroke()}
+  for(const q of G.parts)if(q.bubble){const f=1-q.life/q.ml;ctx.strokeStyle=`rgba(${TH.bubble},${1-f})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(q.x,q.y,q.size*(.4+f),0,TAU);ctx.stroke()}
   ctx.setTransform(DPR,0,0,DPR,0,0);
   // rocks in the lava
-  for(const rk of ROCKS){const[x,y]=scr(rk.x,rk.y);if(x<-80||x>VW+80||y<-80||y>VH+80)continue;const im=rk.img;ctx.drawImage(im.c,x-im.ax*s,y-im.ay*s,im.W*s,im.W*s)}
+  for(const rk of AS.rocks){if(sdArena(rk.x,rk.y,R0)>-50)continue;const fl=G.map.theme==='void'?Math.sin(t*1.5+rk.bob)*4:0;const[x,y]=scr(rk.x,rk.y,fl);if(x<-80||x>VW+80||y<-80||y>VH+80)continue;const im=rk.img;ctx.drawImage(im.c,x-im.ax*s,y-im.ay*s,im.W*s,im.W*s)}
   // wizards sinking into the lava
   for(const cp of G.corpses){const[x,y]=scr(cp.x,cp.y),f=Math.min(1,cp.t/1.3),h=charTop({char:cp.char})*s;
     ctx.save();ctx.beginPath();ctx.rect(x-60*s,y-h*2,120*s,h*2);ctx.clip();ctx.globalAlpha=1-f*.6;
     drawCharacter(ctx,x,y+h*f,s,shade(cp.col,-.35*f),{char:cp.char,t:G.time*3,moving:true,face:cp.face||1,noShadow:true});ctx.restore();
-    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-f)*.9;ctx.drawImage(glow('#ff8a2a'),x-30*s,y-16*s,60*s,32*s);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-f)*.9;ctx.drawImage(glow(TH.glow),x-30*s,y-16*s,60*s,32*s);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   // ---- upright things, sorted back to front ----
   const ents=[];
   for(const p of G.players)if(p.alive){const pos=ip(p);ents.push({y:pos[1],kind:'p',o:p,pos})}

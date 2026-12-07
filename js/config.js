@@ -36,8 +36,13 @@ const SPELLS={
 };
 const ORDER=['fireball','lightning','homing','meteor','teleport','shield','thrust','gravity'];
 const KEYMAP={KeyQ:'fireball',KeyW:'lightning',KeyE:'homing',KeyR:'meteor',KeyA:'teleport',KeyS:'shield',KeyD:'thrust',KeyF:'gravity'};
-const sv=(p,id,f)=>{const v=SPELLS[id][f];return Array.isArray(v)?v[Math.max(1,p.spells[id])-1]:v};
-const svl=(id,f,l)=>{const v=SPELLS[id][f];return Array.isArray(v)?v[l-1]:v};
+/* Spells go up to level 7. Levels 1-3 are listed per spell; beyond that each level keeps
+   growing by the same ratio as levels 1-3 (slightly damped), so a fully trained spell is
+   genuinely powerful: faster, harder and further, with cooldowns that keep shrinking. */
+const MAX_LVL=7;
+function lvlVal(v,l){if(!Array.isArray(v))return v;if(l<=v.length)return v[l-1];const a=v[0],b=v[v.length-1],ratio=Math.pow(b/a,1/(v.length-1)),out=b*Math.pow(ratio,(l-v.length)*.75);return Math.round(out*100)/100}
+const sv=(p,id,f)=>lvlVal(SPELLS[id][f],Math.max(1,p.spells[id]));
+const svl=(id,f,l)=>lvlVal(SPELLS[id][f],l);
 const price=(id,l)=>l===0?SPELLS[id].cost:4+6*l;
 const ready=(p,id)=>p.spells[id]>0&&!(p.cds[id]>0);
 

@@ -14,6 +14,17 @@ function readSettings(){
   try{localStorage.setItem('nuff_opts',JSON.stringify({name,n:+$('inBots').value,d:G.diff,r:G.maxRounds,q2:G.quick}))}catch(e){}
   return name;
 }
+/* Atmosphere per theme: embers, snow, fireflies, star sparkles or blowing sand. */
+function ambient(dt,TH,vx0,vx1,vy0,vy1){
+  const x=rand(vx0,vx1),y=rand(vy0,vy1+120);
+  switch(TH.amb){
+    case'ember':if(Math.random()<dt*26&&sdArena(x,y)<-10)part({x,y,z:0,vx:rand(-12,12),vy:rand(-6,6),vz:rand(35,80),size:rand(1.4,2.6),col:Math.random()<.6?'#ffb040':'#ff6a1a',life:rand(1.4,2.8)});break;
+    case'snow':if(Math.random()<dt*40)part({x,y:y-60,z:rand(120,220),vx:rand(10,30),vy:rand(-5,5),vz:-rand(25,45),size:rand(1.2,2.4),col:'rgba(255,255,255,.85)',add:false,shrink:false,life:rand(3,5)});break;
+    case'firefly':if(Math.random()<dt*10)part({x,y,z:rand(10,60),vx:rand(-20,20),vy:rand(-15,15),vz:rand(-6,6),size:rand(1.6,2.6),col:'#d6ff5a',life:rand(2,4),shrink:false});break;
+    case'sparkle':if(Math.random()<dt*22&&sdArena(x,y)<-10)part({x,y,z:rand(0,40),vz:rand(4,14),size:rand(1,2.2),col:Math.random()<.5?'#d0b0ff':'#ffffff',life:rand(.8,1.8)});break;
+    case'dust':if(Math.random()<dt*28)part({x:x-120,y,z:rand(2,40),vx:rand(70,130),vy:rand(-8,8),vz:rand(-3,3),size:rand(2,4),col:'rgba(230,200,140,.45)',add:false,shrink:false,life:rand(1.5,3)});break;
+  }
+}
 function clearArena(){G.projs=[];G.meteors=[];G.traps=[];G.corpses=[];G.bolts=[];G.flashes=[];G.scorch=[];G.texts=[];G.R=R0;G.roundTime=0;G.targeting=null;G.moveMark=null}
 /* humans: [{name, conn?}] – the first one is you. */
 function newGame(humans,bots){
@@ -40,18 +51,20 @@ function openShop(){
 }
 function buy(p,id){
   if(G.state!=='shop'||!ORDER.includes(id))return false;
-  const l=p.spells[id];if(l>=3)return false;const pr=price(id,l);if(p.gold<pr)return false;
+  const l=p.spells[id];if(l>=MAX_LVL)return false;const pr=price(id,l);if(p.gold<pr)return false;
   p.gold-=pr;p.spells[id]++;return true;
 }
 function readyUp(p){if(G.state!=='shop')return;G.ready.add(p.id);checkReady()}
 function checkReady(){if(G.state==='shop'&&G.players.every(q=>q.isBot||G.ready.has(q.id)))startRound()}
 function startRound(){
   hideShop();clearArena();
+  if(!G.demo)G.map=pickMap(G.round);else G.map={theme:THEME_ORDER[Math.random()*THEME_ORDER.length|0],shape:SHAPES[Math.random()*SHAPES.length|0]};
+  G.R=R0;themeAssets(G.map.theme);
   const n=G.players.length,off=rand(0,TAU);
-  G.players.forEach((p,i)=>{const a=off+i/n*TAU;Object.assign(p,{x:Math.cos(a)*R0*.62,y:Math.sin(a)*R0*.62,kx:0,ky:0,vx:0,vy:0,tx:null,ty:null,hp:p.maxhp,alive:true,
+  G.players.forEach((p,i)=>{const a=off+i/n*TAU,[sx,sy]=spawnPoint(a);Object.assign(p,{x:sx,y:sy,kx:0,ky:0,vx:0,vy:0,tx:null,ty:null,hp:p.maxhp,alive:true,
     wvx:0,wvy:0,px:undefined,py:undefined,cds:{},shield:0,dash:null,lastHitBy:null,lastHitTime:-99,cast:0,hitFlash:0,lavaAcc:0,sheep:0,leap:null,air:0,swing:null,meleeCd:0,face:Math.cos(a)>0?-1:1});if(UNIQ_PER==='round')p.uniqUsed=false;p.fs=p.face;p.ai.tgt=null;p.ai.wt=0});
   if(G.demo){G.state='play';return}
-  G.state='countdown';G.timer=3.99;E('ann','round',G.round);E('sfx','tick');
+  G.state='countdown';G.timer=3.99;E('ann','round',G.round,THEME_ORDER.indexOf(G.map.theme));E('sfx','tick');
 }
 function endRound(){
   const alive=G.players.filter(p=>p.alive),w=alive[0]||null;G.state='roundEnd';G.timer=G.demo?2:3.6;G.targeting=null;
@@ -70,7 +83,7 @@ function gameOver(){
 }
 function botBuy(p){
   for(let k=0;k<10;k++){
-    const opts=ORDER.filter(id=>p.spells[id]<3&&price(id,p.spells[id])<=p.gold);if(!opts.length)break;
+    const opts=ORDER.filter(id=>p.spells[id]<MAX_LVL&&price(id,p.spells[id])<=p.gold);if(!opts.length)break;
     const w=opts.map(id=>p.spells[id]===0?3:(id==='fireball'?2.2:1));let r=Math.random()*w.reduce((a,b)=>a+b),i=0;while(r>w[i]){r-=w[i];i++}
     const id=opts[i];p.gold-=price(id,p.spells[id]);p.spells[id]++;if(Math.random()<.2)break;
   }
@@ -156,9 +169,9 @@ function update(dt){
   for(const s of G.scorch)s.a=Math.max(.25,s.a-dt*.02);
   for(let i=G.flashes.length-1;i>=0;i--){G.flashes[i].life-=dt;if(G.flashes[i].life<=0)G.flashes.splice(i,1)}
   // lava life around the camera: bubbles popping and embers drifting up
-  const vx0=-CAM.cx/CAM.s,vx1=(VW-CAM.cx)/CAM.s,vy0=-CAM.cy/(CAM.s*P),vy1=(VH-CAM.cy)/(CAM.s*P);
-  if(Math.random()<dt*34){const x=rand(vx0,vx1),y=rand(vy0,vy1);if(hyp(x,y)>G.R+18)part({x,y,size:rand(3,7),col:'#ffcf5a',life:rand(.5,1),bubble:1,add:true})}
-  if(Math.random()<dt*26){const x=rand(vx0,vx1),y=rand(vy0,vy1+120);if(hyp(x,y)>G.R+10)part({x,y,z:0,vx:rand(-12,12),vy:rand(-6,6),vz:rand(35,80),size:rand(1.4,2.6),col:Math.random()<.6?'#ffb040':'#ff6a1a',life:rand(1.4,2.8),shrink:true})}
+  const vx0=-CAM.cx/CAM.s,vx1=(VW-CAM.cx)/CAM.s,vy0=-CAM.cy/(CAM.s*P),vy1=(VH-CAM.cy)/(CAM.s*P),TH=theme();
+  if(Math.random()<dt*30){const x=rand(vx0,vx1),y=rand(vy0,vy1);if(sdArena(x,y)<-18)part({x,y,size:rand(3,7),col:'#ffcf5a',life:rand(.5,1),bubble:1,add:true})}
+  ambient(dt,TH,vx0,vx1,vy0,vy1);
   for(let i=G.corpses.length-1;i>=0;i--){const cp=G.corpses[i];cp.t+=dt;if(Math.random()<dt*30)part({x:cp.x+rand(-12,12),y:cp.y+rand(-5,5),z:rand(0,10),vz:rand(40,90),size:rand(3,7),col:Math.random()<.5?'#ff8a1a':'#ffd24a',life:.6});if(cp.t>1.4)G.corpses.splice(i,1)}
   if(G.moveMark){G.moveMark.t-=dt;if(G.moveMark.t<=0)G.moveMark=null}
   // remember last positions so the renderer can interpolate between steps
@@ -177,7 +190,7 @@ function update(dt){
     case'play':case'roundEnd':
       world(dt);
       if(G.state==='play'){
-        G.roundTime+=dt;if(G.roundTime>12&&G.R>RMIN)G.R=Math.max(RMIN,G.R-5.5*dt);
+        G.roundTime+=dt;if(G.roundTime>12&&G.R>RMIN)G.R=Math.max(RMIN,G.R-theme().shrink*dt);
         if(G.players.filter(p=>p.alive).length<=1)endRound();
       }else{G.timer-=dt;if(G.timer<=0){if(G.demo)startRound();else if(G.round>=G.maxRounds)gameOver();else openShop()}}
       break;
@@ -200,9 +213,9 @@ function cosmetics(dt){
     if(p.inLava&&G.state==='play'&&Math.random()<dt*30)part({x:p.x+rand(-12,12),y:p.y+rand(-6,6),z:rand(0,20),vz:rand(40,90),size:rand(3,6),col:Math.random()<.5?'#ff8a1a':'#ffd24a',life:.5});
     if(hyp(p.kx,p.ky)>230&&Math.random()<dt*45)part({x:p.x+rand(-8,8),y:p.y+rand(-5,5),z:2,vz:rand(10,30),size:rand(4,8),col:'rgba(70,60,50,.45)',add:false,shrink:false,life:rand(.4,.7)});
   }
-  if(G.state==='play'&&G.roundTime>12&&G.R>RMIN&&Math.random()<dt*14){const a=rand(0,TAU);
-    part({x:Math.cos(a)*G.R,y:Math.sin(a)*G.R,z:2,vx:Math.cos(a)*30,vy:Math.sin(a)*30,vz:40,g:160,size:rand(3,6),col:'#3a2e24',add:false,life:.8,shrink:false});
-    part({x:Math.cos(a)*(G.R+6),y:Math.sin(a)*(G.R+6),size:5,col:'#ffcf5a',life:.6,bubble:1})}
+  if(G.state==='play'&&G.roundTime>12&&G.R>RMIN&&Math.random()<dt*14){const[ex,ey]=edgeSample(),[nx,ny]=edgeNormal(ex,ey);
+    part({x:ex,y:ey,z:2,vx:nx*30,vy:ny*30,vz:40,g:160,size:rand(3,6),col:'#3a2e24',add:false,life:.8,shrink:false});
+    part({x:ex+nx*6,y:ey+ny*6,size:5,col:'#ffcf5a',life:.6,bubble:1})}
 }
 
 function melee(p,dt){
@@ -246,17 +259,17 @@ function world(dt){
       // Walking: ease toward the wanted velocity so starts and stops feel smooth, and slow down near the target.
       let wx=0,wy=0;
       if(p.tx!=null){const dx=p.tx-p.x,dy=p.ty-p.y,d=hyp(dx,dy);if(d<2.5){p.tx=null}else{const k=Math.min(1,d/16);wx=dx/d*k;wy=dy/d*k}}
-      const ease=1-Math.exp(-dt*20);const spd=SPEED*charOf(p).speed*(p.sheep>0?.75:1);p.wvx+=(wx*spd-p.wvx)*ease;p.wvy+=(wy*spd-p.wvy)*ease;
+      const ease=1-Math.exp(-dt*20);const spd=SPEED*charOf(p).speed*(p.sheep>0?.75:1)*(p.inLava?theme().slow:1);p.wvx+=(wx*spd-p.wvx)*ease;p.wvy+=(wy*spd-p.wvy)*ease;
       const km=hyp(p.kx,p.ky),ctrl=clamp(1-km/340,.2,1);
       p.x+=(p.wvx*ctrl+p.kx)*dt;p.y+=(p.wvy*ctrl+p.ky)*dt;
       p.moving=hyp(p.wvx,p.wvy)>30;if(Math.abs(p.wvx)>25&&p.cast<=0)p.face=p.wvx>0?1:-1;
     }
-    const dec=Math.exp(-KNOCK_FRICTION*dt);p.kx*=dec;p.ky*=dec;
+    const dec=Math.exp(-KNOCK_FRICTION*theme().friction*dt);p.kx*=dec;p.ky*=dec;
     const r=hyp(p.x,p.y);if(r>R0+240){p.x*=(R0+240)/r;p.y*=(R0+240)/r;p.kx*=.5;p.ky*=.5}
-    p.inLava=r>G.R-4&&!p.leap;
+    p.inLava=sdArena(p.x,p.y)<-4&&!p.leap;
     const ch=charOf(p);
     if(!p.inLava&&playing&&ch.regen&&p.hp<p.maxhp)p.hp=Math.min(p.maxhp,p.hp+ch.regen*dt);
-    if(p.inLava&&playing){const ld=LAVA_DPS*(ch.lavaMul||1)*dt;p.hp-=ld;p.lavaAcc+=ld;
+    if(p.inLava&&playing){const ld=theme().dps*(ch.lavaMul||1)*dt;p.hp-=ld;p.lavaAcc+=ld;
       if(p.lavaAcc>=4){E('lava',R1(p.x),R1(p.y),R1(p.lavaAcc));p.lavaAcc=0;if(p===G.me)sfx('lava')}
       if(p.hp<=0)kill(p)}
     p.vx=(p.x-ox)/dt;p.vy=(p.y-oy)/dt;
@@ -318,7 +331,7 @@ function world(dt){
   // whoopee cushions: armed after a moment, launch whoever steps on them
   for(let i=G.traps.length-1;i>=0;i--){const tr=G.traps[i];if(tr.arm>0){tr.arm-=dt;continue}
     for(const q of G.players){if(!q.alive||q===tr.owner||q.leap)continue;if(hyp(q.x-tr.x,q.y-tr.y)>q.r+13)continue;
-      const r=hyp(q.x,q.y)||1;let nx=(q.x-tr.x)*.04+q.x/r,ny=(q.y-tr.y)*.04+q.y/r;const nl=hyp(nx,ny)||1;
+      const[ox,oy]=edgeNormal(q.x,q.y);let nx=(q.x-tr.x)*.04+ox,ny=(q.y-tr.y)*.04+oy;const nl=hyp(nx,ny)||1;
       damage(q,tr.owner,tr.dmg,nx/nl,ny/nl,tr.knock);E('fart',R1(tr.x),R1(tr.y));E('shake',8);G.traps.splice(i,1);break}}
   // meteors
   for(let i=G.meteors.length-1;i>=0;i--){const m=G.meteors[i];m.t-=dt;if(m.t>0)continue;

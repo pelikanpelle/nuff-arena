@@ -39,10 +39,10 @@ const FX={
   fart(x,y){for(let i=0;i<22;i++)part({x:x+rand(-10,10),y:y+rand(-6,6),z:rand(2,20),vx:rand(-60,60),vy:rand(-40,40),vz:rand(20,70),size:rand(9,16),col:'rgba(150,190,90,.55)',add:false,shrink:false,life:rand(.8,1.4)});
     burst(x,y,6,20,['#ff7ad1','#ffb0e0'],220,4,.5);flash(x,y,'#ff7ad1',120,.4);sfx('fart')},
   sfx(n){sfx(n)},
-  ann(k,a){
+  ann(k,a,b){
     if(G.demo)return;
     switch(k){
-      case'round':announce(t('roundAnn',a));break;
+      case'round':announce(t('roundAnn',a)+(b!=null&&THEME_ORDER[b]?' – '+themeName(THEME_ORDER[b]):''));break;
       case'count':announce(String(a));break;
       case'go':announce(t('go'));break;
       case'win':{const w=byId(a);announce(w===G.me?t('youWin'):t('otherWin',w?w.name:'?'));sfx(w===G.me?'win':'go');break}
@@ -52,8 +52,8 @@ const FX={
   },
   log(k,a,b){
     const A=byId(a),B=byId(b);if(!A)return;
-    if(k==='kill'&&B)logLine(t('logKill',tag(A),tag(B)));
-    else if(k==='lava')logLine(t('logLava',tag(A)));
+    if(k==='kill'&&B)logLine(t('logKill',tag(A),tag(B),hazName()));
+    else if(k==='lava')logLine(t('logLava',tag(A),hazName()));
     else if(k==='win')logLine(`${t('logWin',tag(A),b)} <span style="color:#ffd54a">${t('pts')}</span>`);
     else if(k==='left')logLine(t('logLeft',tag(A)));
   }

@@ -174,3 +174,6 @@ table.final td:first-child,table.final th:first-child{text-align:left}
 .title{font-weight:900}
 #announce{font-weight:700}
 .wc-btn{font-weight:700}
+
+.cbtn .pips{gap:1px}.cbtn .pips i{width:4px;height:4px}
+.lv i{width:7px;height:7px}

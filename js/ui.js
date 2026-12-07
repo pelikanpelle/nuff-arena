@@ -26,12 +26,13 @@ function buildCard(){
       cardBtns[id]={el:b,cd:b.querySelector('.cd'),pips:b.querySelector('.pips'),lv:-1,cdKey:''}}
     card.appendChild(b)});
 }
+const fmt=v=>v>=10?Math.round(v):Math.round(v*10)/10;
 function statLine(id,l){const S=SPELLS[id],L=t('st'),o=[];
   if(S.uniq){o.push(t('uniqOnce'));if(S.dmg)o.push(`${L.dmg} ${S.dmg}`);if(S.knock)o.push(`${L.knock} ${S.knock}`);if(S.radius)o.push(`${L.radius} ${S.radius}`);
     if(S.range)o.push(`${L.range} ${S.range}`);if(S.dur)o.push(`${L.dur} ${S.dur} ${L.s}`);if(S.pecks)o.push(`${L.pecks} ${S.pecks}`);return o.join(' · ')}
-  o.push(`${L.cd} ${svl(id,'cd',l)} ${L.s}`);if(S.dmg)o.push(`${L.dmg} ${svl(id,'dmg',l)}`);if(S.knock)o.push(`${L.knock} ${svl(id,'knock',l)}`);
-  if(S.range&&id!=='fireball')o.push(`${L.range} ${svl(id,'range',l)}`);if(S.radius&&id==='meteor')o.push(`${L.radius} ${svl(id,'radius',l)}`);
-  if(S.dur)o.push(`${L.dur} ${svl(id,'dur',l)} ${L.s}`);if(S.pull)o.push(`${L.pull} ${svl(id,'pull',l)}`);return o.join(' · ')}
+  o.push(`${L.cd} ${fmt(svl(id,'cd',l))} ${L.s}`);if(S.dmg)o.push(`${L.dmg} ${fmt(svl(id,'dmg',l))}`);if(S.knock)o.push(`${L.knock} ${fmt(svl(id,'knock',l))}`);
+  if(S.range&&id!=='fireball')o.push(`${L.range} ${fmt(svl(id,'range',l))}`);if(S.radius&&id==='meteor')o.push(`${L.radius} ${fmt(svl(id,'radius',l))}`);
+  if(S.dur)o.push(`${L.dur} ${fmt(svl(id,'dur',l))} ${L.s}`);if(S.pull)o.push(`${L.pull} ${fmt(svl(id,'pull',l))}`);return o.join(' · ')}
 function showTip(id){if(!G.me)return;const S=SPELLS[id],l=G.me.spells[id],tip=$('tip');
   tip.innerHTML=`<div class="t">${spellName(id)} <span>(${S.key})</span> ${S.uniq?`– ${t('uniqTag')}`:l?`– ${t('level')} ${l}`:''}</div><div>${spellDesc(id)}</div><div class="s">${statLine(id,Math.max(1,l))}</div>${l?'':`<div style="color:#ff8a5a;margin-top:4px">${t('notLearnedTip')}</div>`}`;
   tip.classList.remove('hidden')}
@@ -42,11 +43,11 @@ function renderShop(){
   $('shopList').innerHTML=`<div class="srow uniqrow"><canvas data-icon="${u}" width="96" height="96"></canvas><div class="sinfo">
       <div class="sname">${spellName(u)} <span class="hk">[G]</span> <span class="utag">${t('uniqTag')} · ${esc(charName(me.char))}</span></div>
       <div class="sdesc">${spellDesc(u)}</div><div class="sstat">${statLine(u,1)}</div></div>
-      <div class="ustate">${me.uniqUsed?t('uniqSpent'):t('uniqReady')}</div></div>`+ORDER.map(id=>{const S=SPELLS[id],l=me.spells[id],pr=l<3?price(id,l):null,can=pr!==null&&me.gold>=pr;
+      <div class="ustate">${me.uniqUsed?t('uniqSpent'):t('uniqReady')}</div></div>`+ORDER.map(id=>{const S=SPELLS[id],l=me.spells[id],pr=l<MAX_LVL?price(id,l):null,can=pr!==null&&me.gold>=pr;
     return`<div class="srow ${l?'':'unl'}"><canvas data-icon="${id}" width="96" height="96"></canvas><div class="sinfo">
-      <div class="sname">${spellName(id)} <span class="hk">[${S.key}]</span><span class="lv">${[1,2,3].map(i=>`<i class="${i<=l?'on':''}"></i>`).join('')}</span></div>
-      <div class="sdesc">${spellDesc(id)}</div><div class="sstat">${l&&l<3?t('next'):''}${statLine(id,Math.min(3,Math.max(1,l<3?l+1:l)))}</div></div>
-      <button class="wc-btn" data-buy="${id}" ${can?'':'disabled'}>${l===0?t('learn',pr):l<3?t('upgrade',pr):t('maxed')}</button></div>`}).join('');
+      <div class="sname">${spellName(id)} <span class="hk">[${S.key}]</span><span class="lv">${Array.from({length:MAX_LVL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span></div>
+      <div class="sdesc">${spellDesc(id)}</div><div class="sstat">${l&&l<MAX_LVL?t('next'):''}${statLine(id,Math.min(MAX_LVL,Math.max(1,l<MAX_LVL?l+1:l)))}</div></div>
+      <button class="wc-btn" data-buy="${id}" ${can?'':'disabled'}>${l===0?t('learn',pr):l<MAX_LVL?t('upgrade',pr):t('maxed')}</button></div>`}).join('');
   $('shopList').querySelectorAll('canvas[data-icon]').forEach(c=>drawIcon(c.getContext('2d'),c.dataset.icon,96));
   $('shopList').querySelectorAll('button[data-buy]').forEach(b=>b.onclick=()=>{const id=b.dataset.buy;
     if(isClient()){netSend({t:'buy',id});return}
@@ -80,7 +81,7 @@ function hud(dt){
   setHTML($('info'),`<div class="nm" style="color:${me.color}">${esc(me.name)}</div><div class="cls">${t('cls',charName(me.char),rk[Math.min(rk.length-1,Math.max(0,lvl-3))])}</div>
     <div class="row"><span>${t('knock')}</span><b>${mult}%</b></div><div class="row"><span>${t('kd')}</span><b>${me.kills} / ${me.deaths}</b></div>
     <div class="row"><span>${t('wins')}</span><b>${me.wins}</b></div><div class="row"><span>${t('points')}</span><b>${me.points}</b></div>
-    ${!me.alive&&G.state==='play'?`<div class="warn">${t('dead')}</div>`:me.inLava&&me.alive&&G.state==='play'?`<div class="warn">${t('burning')}</div>`:''}`);
+    ${!me.alive&&G.state==='play'?`<div class="warn">${t('dead')}</div>`:me.inLava&&me.alive&&G.state==='play'?`<div class="warn">${t('burning',hazName())}</div>`:''}`);
   const list=[...G.players].sort((a,b)=>b.points-a.points||b.wins-a.wins);
   setHTML($('boardT'),`<tr><th>${t('thPlayer')}</th><th>${t('thP')}</th><th>${t('thW')}</th><th>${t('thK')}</th><th>${t('thHP')}</th></tr>`+
     list.map(p=>`<tr class="${p.alive?'':'dead'}"><td style="color:${p.color}">${esc(p.name)}</td><td>${p.points}</td><td>${p.wins}</td><td>${p.kills}</td><td>${p.alive?Math.ceil(p.hp):'–'}</td></tr>`).join(''));
@@ -88,8 +89,8 @@ function hud(dt){
 }
 function drawMini(){
   const c=$('mini').getContext('2d'),S=146,m=(S/2-6)/(R0+40);
-  const g=c.createRadialGradient(S/2,S/2,0,S/2,S/2,S*.7);g.addColorStop(0,'#a83000');g.addColorStop(1,'#300400');c.fillStyle=g;c.fillRect(0,0,S,S);
-  c.fillStyle='#3d342a';c.beginPath();c.arc(S/2,S/2,G.R*m,0,TAU);c.fill();c.strokeStyle='#ffb347';c.lineWidth=1;c.stroke();
+  const TH=theme(),g=c.createRadialGradient(S/2,S/2,0,S/2,S/2,S*.7);g.addColorStop(0,shade(TH.glow,-.3));g.addColorStop(1,shade(TH.glow,-.85));c.fillStyle=g;c.fillRect(0,0,S,S);
+  const F=TH.floor;c.fillStyle=`hsl(${F.h[0]},${F.s[1]}%,${F.l[1]}%)`;c.save();c.translate(S/2,S/2);c.scale(m,m);arenaPath(c);c.fill('evenodd');c.strokeStyle=TH.rim;c.lineWidth=1/m;c.stroke();c.restore();
   for(const pr of G.projs){c.fillStyle=pr.type==='grav'?'#a070ff':'#ffd060';c.fillRect(S/2+pr.x*m-1,S/2+pr.y*m-1,2,2)}
   for(const mt of G.meteors){c.strokeStyle='#ff5a1a';c.beginPath();c.arc(S/2+mt.x*m,S/2+mt.y*m,mt.r*m,0,TAU);c.stroke()}
   for(const p of G.players){if(!p.alive)continue;c.fillStyle=p.color;c.fillRect(S/2+p.x*m-3,S/2+p.y*m-3,6,6);if(p===G.me){c.strokeStyle='#fff';c.strokeRect(S/2+p.x*m-4,S/2+p.y*m-4,8,8)}}
