@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nuff Arena</title>
+<meta name="description" content="Nuff Arena – shove your foes into the lava. A free browser arena game.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <canvas id="game"></canvas>
 
 <div id="topbar">
-  <div class="grp"><button class="wc-btn" id="btnMenu">Meny (F10)</button><button class="wc-btn" id="btnSound">Ljud: På</button></div>
+  <div class="grp"><button class="wc-btn" id="btnMenu" data-i18n="menu"></button><button class="wc-btn" id="btnSound"></button></div>
   <div id="roundInfo">Nuff Arena</div>
   <div class="grp res"><span class="coin"></span><span id="goldTxt">0</span><span class="hourglass">⧗</span><span id="timeTxt">0:00</span></div>
 </div>
 
-<div id="board" class="panel"><div class="bh">Ställning</div><table id="boardT"></table></div>
+<div id="board" class="panel"><div class="bh" data-i18n="board"></div><table id="boardT"></table></div>
 <div id="log"></div>
 <div id="announce"></div>
 <div id="err"></div>
@@ -31,62 +32,62 @@
 <!-- Start menu -->
 <div id="menu" class="overlay">
   <div class="panel dlg">
-    <h1 class="title">NUFF<br>ARENA</h1>
-    <div class="sub">Slå ner dina motståndare i lavan. Den sista som står kvar vinner rundan.</div>
+    <div class="langsw"><button class="wc-btn" data-lang="sv">Svenska</button><button class="wc-btn" data-lang="en">English</button></div>
+    <h1 class="title" data-i18n="title"></h1>
+    <div class="sub" data-i18n="tagline"></div>
     <div class="form">
-      <label for="inName">Ditt namn</label><input id="inName" type="text" maxlength="14" value="Spelare">
-      <label for="inBots">Motståndare</label>
+      <label for="inName" data-i18n="name"></label><input id="inName" type="text" maxlength="18">
+      <label for="inBots" data-i18n="bots"></label>
       <select id="inBots"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
-      <label for="inDiff">Svårighet</label>
-      <select id="inDiff"><option value="0">Lätt</option><option value="1" selected>Normal</option><option value="2">Svår</option></select>
-      <label for="inRounds">Antal rundor</label>
+      <label for="inDiff" data-i18n="diff"></label>
+      <select id="inDiff"><option value="0"></option><option value="1" selected></option><option value="2"></option></select>
+      <label for="inRounds" data-i18n="rounds"></label>
       <select id="inRounds"><option>3</option><option>5</option><option selected>7</option><option>10</option></select>
-      <label for="inQuick">Snabbkast</label>
-      <label style="color:#bfae86;font-size:13px"><input id="inQuick" type="checkbox" checked> kasta direkt mot muspekaren</label>
+      <label for="inQuick" data-i18n="quick"></label>
+      <label class="chk"><input id="inQuick" type="checkbox" checked> <span data-i18n="quickTxt"></span></label>
     </div>
-    <div class="center"><button class="wc-btn big" id="btnStart">Starta spelet</button></div>
-    <div class="help">
-      <b>Högerklick</b> gå &nbsp;·&nbsp; <b>Q</b> <b>W</b> <b>E</b> <b>R</b> <b>A</b> <b>S</b> <b>D</b> <b>F</b> besvärjelser &nbsp;·&nbsp; <b>Esc</b> avbryt sikte &nbsp;·&nbsp; <b>P</b> paus<br>
-      Utan snabbkast: tryck tangenten och vänsterklicka sedan där du vill sikta.<br>
-      Ju mer skadad du är, desto längre flyger du när du träffas. Lavan bränner, och arenan krymper.
-    </div>
+    <div class="center"><button class="wc-btn big" id="btnStart" data-i18n="start"></button></div>
+    <div class="help" data-i18n="help"></div>
   </div>
 </div>
 
 <!-- Shop -->
 <div id="shop" class="overlay hidden">
-  <div class="panel dlg" style="width:640px">
-    <h2 class="dt">Arkanisk handel</h2>
-    <div class="shophead"><span><span class="coin"></span><span id="shopGold">0</span> guld</span><span id="shopRound" style="color:#c9ad6a"></span><span>Rundan börjar om <b id="shopTime" style="color:#ffd54a;font-weight:normal">20</b> s</span></div>
+  <div class="panel dlg" style="width:660px">
+    <h2 class="dt" data-i18n="shopTitle"></h2>
+    <div class="shophead"><span><span class="coin"></span><span id="shopGold">0</span> <span data-i18n="gold"></span></span><span id="shopRound" class="muted"></span><span><span data-i18n="shopStarts"></span> <b id="shopTime" class="hl">20</b> s</span></div>
     <div id="shopList"></div>
-    <div class="center" style="margin-top:16px"><button class="wc-btn big" id="btnReady">Redo!</button></div>
+    <div class="center" style="margin-top:16px"><button class="wc-btn big" id="btnReady" data-i18n="ready"></button></div>
   </div>
 </div>
 
 <!-- Pause -->
 <div id="pause" class="overlay hidden">
   <div class="panel dlg center">
-    <h2 class="dt">Spelet är pausat</h2>
-    <p style="color:#bfae86">Tryck P eller Fortsätt för att spela vidare.</p>
-    <button class="wc-btn big" id="btnResume">Fortsätt</button><br><br>
-    <button class="wc-btn" id="btnQuit">Avsluta till huvudmenyn</button>
+    <h2 class="dt" data-i18n="pauseTitle"></h2>
+    <p class="muted" data-i18n="pauseTxt"></p>
+    <button class="wc-btn big" id="btnResume" data-i18n="resume"></button><br><br>
+    <button class="wc-btn" id="btnQuit" data-i18n="quit"></button>
   </div>
 </div>
 
 <!-- Game over -->
 <div id="over" class="overlay hidden">
   <div class="panel dlg center">
-    <h2 class="dt" id="overTitle">Spelet är slut</h2>
+    <h2 class="dt" id="overTitle"></h2>
     <table class="final" id="overT"></table>
-    <button class="wc-btn big" id="btnAgain">Spela igen</button>
+    <button class="wc-btn big" id="btnAgain" data-i18n="again"></button>
   </div>
 </div>
 
+<!-- Scripts load in order; no build step, so the game also runs by opening this file directly. -->
+<script src="js/lang.js"></script>
 <script src="js/config.js"></script>
 <script src="js/state.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/render.js"></script>
+<script src="js/textures.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/game.js"></script>

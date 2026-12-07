@@ -1,0 +1,106 @@
+'use strict';
+/* Nuff Arena – Språk / Languages. All text in the game lives here.
+   Add a new language by copying the `en` block and translating it. */
+
+const LANG={
+sv:{
+  code:'sv',
+  title:'NUFF<br>ARENA',
+  tagline:'Knuffa dina fiender ner i den glödande lavan, du ädle trollkarl! Den som står kvar sist tar hem rundan och äran.',
+  name:'Ditt namn', defName:'Namnlös Trollkarl', language:'Språk',
+  bots:'Motståndare', diff:'Svårighet', diffs:['Mjuk som en gröt','Lagom farlig','Djävulskt svår'],
+  rounds:'Antal rundor', quick:'Snabbkast', quickTxt:'kasta direkt mot muspekaren',
+  start:'Till strid!',
+  help:'<b>Högerklick</b> gå &nbsp;·&nbsp; <b>Q</b> <b>W</b> <b>E</b> <b>R</b> <b>A</b> <b>S</b> <b>D</b> <b>F</b> trollformler &nbsp;·&nbsp; <b>Esc</b> ångra sikte &nbsp;·&nbsp; <b>P</b> paus<br>'+
+       'Utan snabbkast: tryck tangenten och vänsterklicka där du vill sikta.<br>'+
+       'Ju mer stryk du fått, desto längre flyger du. Lavan bränner, och arenan krymper. Ve den som snubblar!',
+  menu:'Meny (F10)', sound:'Ljud', on:'På', off:'Av',
+  board:'Ställningen', thPlayer:'Trollkarl', thP:'P', thW:'V', thK:'K', thHP:'Liv',
+  shopTitle:'Gudruns Trolldomsbod', gold:'guld', roundOf:(r,m)=>`Runda ${r} av ${m}`,
+  shopStarts:'Striden börjar om', ready:'Jag är redo!',
+  learn:p=>`Lär dig (${p} guld)`, upgrade:p=>`Vässa (${p} guld)`, maxed:'Fullärd', next:'Nästa nivå: ',
+  pauseTitle:'Spelet vilar', pauseTxt:'Tryck P eller Fortsätt för att kämpa vidare.', resume:'Fortsätt', quit:'Fly till huvudmenyn',
+  overWin:'Seger! Du är arenans härskare', overOther:n=>`${n} är arenans härskare`, again:'En gång till!',
+  thPoints:'Poäng', thWins:'Vinster', thKills:'Knuffat', thDeaths:'Brunnit', you:'(du)',
+  roundAnn:n=>`Runda ${n}`, go:'TILL STRID!', youWin:'Du vann rundan!', otherWin:n=>`${n} vinner rundan!`,
+  draw:'Oavgjort! Alla brann upp.', fallen:'Du har brunnit upp…',
+  logKill:(a,b)=>`${a} knuffade ${b} rakt ner i lavan`, logLava:a=>`${a} trillade i lavan alldeles själv`,
+  logWin:(a,r)=>`${a} vann runda ${r}`, pts:'(+2 poäng)',
+  notLearned:'Den trollformeln kan du inte än, din stackars novis.', notReady:'Trollformeln är inte redo än!',
+  notLearnedTip:'Inte inlärd. Köp den i boden mellan rundorna.', level:'nivå',
+  rank:['ynkligaste','ringa','modesta','hyggliga','ansenliga','fruktade','ärkemäktiga'], cls:r=>`Trollkarl av ${r} rang`,
+  knock:'Knuffkänslighet', kd:'Knuffat / Brunnit', wins:'Rundvinster', points:'Poäng',
+  dead:'Du är död. Beskåda eländet.', burning:'Du brinner! Ut ur lavan!', portraitDead:'Död',
+  st:{cd:'Nedkylning',dmg:'Skada',knock:'Knuff',range:'Räckvidd',radius:'Radie',dur:'Varar',pull:'Dragkraft',s:'s'},
+  spells:{
+    fireball:['Glödklump','Slungar en fräsande eldklump som smäller och skickar fienden på en lång flygtur.'],
+    lightning:['Åskans Smisk','Ett blixtsnabbt åsksmisk i rak linje. Träffar den förste stackare som står i vägen.'],
+    homing:['Vålnadsjägaren','En sur liten vålnad som jagar den fiende som står närmast din muspekare.'],
+    meteor:['Himlastenen','Kallar ner en glödande sten från skyn. Den landar efter en sekund och smäller rejält.'],
+    teleport:['Tomrumskliv','Du kliver genom tomrummet och dyker upp en bit bort. Räddar dig ur lavan.'],
+    shield:['Spegelbrynjan','En kort sköld som studsar tillbaka projektiler mot den som var dum nog att kasta dem.'],
+    thrust:['Stormbuffen','Du rusar fram som en arg tjur och buffar undan alla du krockar med.'],
+    gravity:['Svartvirveln','En svart virvel som suger in fiender. Följ upp med en Glödklump för att vara elak.']
+  },
+  botNames:['Gamle Gnistskägg','Fru Sotkjol','Baron von Brasa','Mäster Mögelhatt','Sune den Svedde','Hulda Häxkvast','Lord Lavaklump','Bengt Brännbyxa','Lille Knorr den Ringe']
+},
+en:{
+  code:'en',
+  title:'NUFF<br>ARENA',
+  tagline:'Shove thine foes into the bubbling lava, noble wizard! The last one standing taketh the round and all the glory.',
+  name:'Thy name', defName:'Nameless Wizard', language:'Language',
+  bots:'Opponents', diff:'Difficulty', diffs:['Soft as porridge','Moderately perilous','Devilishly hard'],
+  rounds:'Rounds', quick:'Quick cast', quickTxt:'cast straight at the cursor',
+  start:'To battle!',
+  help:'<b>Right-click</b> move &nbsp;·&nbsp; <b>Q</b> <b>W</b> <b>E</b> <b>R</b> <b>A</b> <b>S</b> <b>D</b> <b>F</b> spells &nbsp;·&nbsp; <b>Esc</b> cancel aim &nbsp;·&nbsp; <b>P</b> pause<br>'+
+       'Without quick cast: press the key, then left-click where thou wilt aim.<br>'+
+       'The more beaten thou art, the farther thou flyest. The lava burns and the arena shrinks. Woe to the clumsy!',
+  menu:'Menu (F10)', sound:'Sound', on:'On', off:'Off',
+  board:'The Standings', thPlayer:'Wizard', thP:'P', thW:'W', thK:'K', thHP:'HP',
+  shopTitle:'Gudrun\'s Sorcery Shack', gold:'gold', roundOf:(r,m)=>`Round ${r} of ${m}`,
+  shopStarts:'Battle begins in', ready:'I am ready!',
+  learn:p=>`Learn (${p} gold)`, upgrade:p=>`Sharpen (${p} gold)`, maxed:'Mastered', next:'Next level: ',
+  pauseTitle:'The game resteth', pauseTxt:'Press P or Continue to fight on.', resume:'Continue', quit:'Flee to the main menu',
+  overWin:'Victory! Thou art lord of the arena', overOther:n=>`${n} is lord of the arena`, again:'Once more!',
+  thPoints:'Points', thWins:'Wins', thKills:'Shoved', thDeaths:'Burned', you:'(thee)',
+  roundAnn:n=>`Round ${n}`, go:'TO BATTLE!', youWin:'Thou hast won the round!', otherWin:n=>`${n} wins the round!`,
+  draw:'A draw! Everyone burned.', fallen:'Thou hast been roasted…',
+  logKill:(a,b)=>`${a} shoved ${b} straight into the lava`, logLava:a=>`${a} tumbled into the lava all by themself`,
+  logWin:(a,r)=>`${a} won round ${r}`, pts:'(+2 points)',
+  notLearned:'Thou knowest not that spell yet, poor novice.', notReady:'That spell is not ready yet!',
+  notLearnedTip:'Not learned. Buy it in the shack between rounds.', level:'level',
+  rank:['most pitiful','lowly','modest','decent','considerable','dreaded','archmighty'], cls:r=>`Wizard of ${r} rank`,
+  knock:'Shove-ability', kd:'Shoved / Burned', wins:'Rounds won', points:'Points',
+  dead:'Thou art dead. Behold the misery.', burning:'Thou burnest! Out of the lava!', portraitDead:'Dead',
+  st:{cd:'Cooldown',dmg:'Damage',knock:'Shove',range:'Range',radius:'Radius',dur:'Lasts',pull:'Pull',s:'s'},
+  spells:{
+    fireball:['Blazing Nuffball','Hurls a sizzling lump of fire that goes bang and sends thy foe on a long flight.'],
+    lightning:['Thunder Slap','A lightning-quick slap of thunder in a straight line. Hits the first poor soul in the way.'],
+    homing:['Wraith Seeker','A grumpy little wraith that hunts the foe standing nearest thy cursor.'],
+    meteor:['Doomrock','Calls a glowing rock down from the heavens. It lands after a second and hits mighty hard.'],
+    teleport:['Void Hop','Thou steppest through the void and poppest up a bit away. Saves thee from the lava.'],
+    shield:['Mirror Mail','A brief ward that bounces missiles back at whoever was foolish enough to throw them.'],
+    thrust:['Gale Shove','Thou chargest forth like an angry bull and shovest aside all thou crashest into.'],
+    gravity:['Abyss Swirl','A black swirl that sucks foes in. Follow up with a Nuffball to be truly wicked.']
+  },
+  botNames:['Old Sparkbeard','Dame Sootskirt','Baron von Blaze','Master Mouldhat','Sune the Singed','Hilda Hagbroom','Lord Lavalump','Bengt Burnbritches','Wee Knorr the Lesser']
+}
+};
+
+let CUR=(()=>{try{const s=localStorage.getItem('nuff_lang');if(s&&LANG[s])return s}catch(e){}
+  return /^sv|^nb|^nn|^da/i.test(navigator.language||'')?'sv':'en'})();
+function t(k,...a){const v=LANG[CUR][k]!==undefined?LANG[CUR][k]:LANG.sv[k];return typeof v==='function'?v(...a):v}
+const spellName=id=>LANG[CUR].spells[id][0];
+const spellDesc=id=>LANG[CUR].spells[id][1];
+
+/* Fill every element marked with data-i18n (text may contain markup we wrote ourselves). */
+function applyLang(){
+  document.documentElement.lang=CUR;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.innerHTML=t(el.dataset.i18n)});
+  const diff=document.getElementById('inDiff');
+  if(diff)[...diff.options].forEach((o,i)=>o.textContent=t('diffs')[i]);
+  const nm=document.getElementById('inName');
+  if(nm&&(!nm.value||Object.values(LANG).some(L=>L.defName===nm.value)))nm.value=t('defName');
+  if(typeof refreshLangUI==='function')refreshLangUI();
+}
+function setLang(code){if(!LANG[code])return;CUR=code;try{localStorage.setItem('nuff_lang',code)}catch(e){}applyLang()}
