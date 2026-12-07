@@ -153,7 +153,7 @@ function render(fdt=1/60){
   const ce=1-Math.exp(-fdt*3);CAM.fx+=(tfx-CAM.fx)*ce;CAM.fy+=(tfy-CAM.fy)*ce;
   CAM.cx=CAM.ox-CAM.fx*s;CAM.cy=CAM.oy-CAM.fy*s*P;
   // smooth (not jittery) screen shake
-  shakeT+=fdt;const sh=G.shake;
+  shakeT+=fdt;const sh=G.demo?0:G.shake; // calm start page: no shake behind the menu
   const shx=(Math.sin(shakeT*61)*.6+Math.sin(shakeT*97+1.3)*.4)*sh,shy=(Math.sin(shakeT*73+2.1)*.6+Math.sin(shakeT*89+.4)*.4)*sh;
   CX=CAM.cx+shx;CY=CAM.cy+shy;
   // ---- lava, fixed to the world so it moves with the camera ----

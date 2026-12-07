@@ -118,7 +118,7 @@ function damage(q,src,dmg,dx,dy,knock){
   if(src&&src!==q&&src.rs){src.rs.dmg+=dmg;src.dmgTotal+=dmg;src.rs.maxHit=Math.max(src.rs.maxHit,dmg)}
   const mult=1+(1-Math.max(0,q.hp)/q.maxhp)*.9;
   const w=charOf(q).knock*(q.sheep>0?1.5:1)*KNOCK_SCALE*(1-itemBonus(q,'apron','heavy'))*(src&&src!==q?1+itemBonus(src,'gloves','power'):1);q.kx+=dx*knock*mult*w;q.ky+=dy*knock*mult*w;
-  if(knock*mult*w>300)G.hitstop=Math.max(G.hitstop||0,.055); // a tiny freeze sells heavy hits
+  if(knock*mult*w>300&&!G.demo)G.hitstop=Math.max(G.hitstop||0,.055); // a tiny freeze sells heavy hits
   const km=hyp(q.kx,q.ky);if(km>1300){q.kx*=1300/km;q.ky*=1300/km}
   if(src&&src!==q){q.lastHitBy=src;q.lastHitTime=G.time}
   E('dmg',q.id,R1(q.x),R1(q.y),R1(dmg));
