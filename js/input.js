@@ -74,7 +74,7 @@ $('btnQuit').onclick=toMenu;
 $('btnSound').onclick=()=>{setMuted(!muted);refreshLangUI()};
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 $('in3d').checked=G.use3d;$('in3d').onchange=()=>{G.use3d=$('in3d').checked;try{localStorage.setItem('nuff_3d',G.use3d?'1':'0')}catch(e){}buildCharPicker()};
-$('btnStart').onclick=()=>{audio();const name=readSettings();hideMenu();newGame([{name,char:G.myChar}],Math.max(1,+$('inBots').value))};
+$('btnStart').onclick=()=>{audio();const name=readSettings();hideMenu();newGame([{name,char:G.myChar}],Math.max(1,+$('inBots').value),{allRandom:G.allRandom})};
 $('btnReady').onclick=()=>{
   if(G.state!=='shop')return;
   if(isClient()){netSend({t:'ready'});NET.readySent=true}else readyUp(G.me);
@@ -88,7 +88,7 @@ function toMenu(){
 }
 
 /* Remember the menu choices between visits. */
-try{const o=JSON.parse(localStorage.getItem('nuff_opts')||'null');if(o){$('inName').value=o.name;$('inBots').value=o.n;$('inDiff').value=o.d;$('inRounds').value=o.r;$('inQuick').checked=!!o.q2}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('nuff_opts')||'null');if(o){$('inName').value=o.name;$('inBots').value=o.n;$('inDiff').value=o.d;$('inRounds').value=o.r;$('inQuick').checked=!!o.q2;$('inAllRandom').checked=!!o.ar}}catch(e){}
 
 /* Your chosen character, remembered between visits. */
 G.myChar=(()=>{try{const c=localStorage.getItem('nuff_char');if(CHARS[c]||c==='random')return c}catch(e){}return 'random'})();

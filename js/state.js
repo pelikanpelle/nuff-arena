@@ -13,5 +13,5 @@ function makePlayer(i,name,isBot,char){
   const spells={};ORDER.forEach(id=>spells[id]=SPELLS[id].base?1:0);spells[UNIQ[char]]=1;
   return{id:i,name,color:COLORS[i%COLORS.length][1],isBot,remote:false,conn:null,x:0,y:0,vx:0,vy:0,kx:0,ky:0,tx:null,ty:null,char,r:Math.round(PR*C.size),hp:C.hp,maxhp:C.hp,alive:true,face:1,
     spells,cds:{},gold:12,kills:0,wins:0,deaths:0,points:0,shield:0,hitFlash:0,cast:0,dash:null,lastHitBy:null,lastHitTime:-99,
-    inLava:false,lavaAcc:0,moving:false,wvx:0,wvy:0,fs:1,px:0,py:0,nx:0,ny:0,ready:false,sheep:0,leap:null,air:0,uniqUsed:false,ai:{t:rand(0,.5),wt:0,tgt:null}};
+    inLava:false,lavaAcc:0,moving:false,wvx:0,wvy:0,fs:1,px:0,py:0,nx:0,ny:0,ready:false,sheep:0,leap:null,air:0,uniqUsed:false,items:[],ai:{t:rand(0,.5),wt:0,tgt:null}};
 }

@@ -70,7 +70,7 @@ const CHARS={
 };
 const CHAR_ORDER=Object.keys(CHARS);
 const charOf=p=>CHARS[p.char]||CHARS.wizard;
-function cdMul(p,id){const c=charOf(p);let m=c.cdMul||1;if(id==='thrust'&&c.thrustCd)m*=c.thrustCd;if(id==='teleport'&&c.teleCd)m*=c.teleCd;return m}
+function cdMul(p,id){const c=charOf(p);let m=(c.cdMul||1)*(1-itemBonus(p,'hat','cdr'));if(id==='thrust'&&c.thrustCd)m*=c.thrustCd;if(id==='teleport'&&c.teleCd)m*=c.teleCd;return m}
 
 /* ---------------- Unika trollformler / Unique spells (key G) ----------------
    One per character, usable ONCE per round (set UNIQ_PER to 'game' for once per game).
@@ -93,3 +93,20 @@ const spellsOf=p=>[...ORDER,uniqOf(p)];
 KEYMAP.KeyG='__uniq';KEYMAP.KeyX='melee';
 Object.assign(AIMZ,{sheep:16,swap:18});
 Object.assign(SPELLCOL,{sheep:'#ffffff',whirl:'#e6edf3',barrel:'#c08040',flop:'#a9b47e',gust:'#cfe8ff',swap:'#ffe27a',cushion:'#ff7ad1',chicken:'#ffcf5a'});
+
+/* ---------------- Föremål / Items ----------------
+   Bought in the shop between rounds, 6 slots like WC3. Owning several of the same item
+   stacks, up to the cap. Sell an item back for half its price. */
+const ITEMS={
+  vamp:  {cost:14,steal:.2},              // heal 20% of the damage you deal
+  boots: {cost:10,speed:.15,cap:.45},     // +15% walking speed
+  apron: {cost:14,heavy:.15,cap:.5},      // knocked 15% shorter
+  scale: {cost:10,hazard:.35,cap:.7},     // 35% less hazard damage
+  hat:   {cost:14,cdr:.12,cap:.4},        // 12% shorter cooldowns
+  gloves:{cost:16,power:.15,cap:.6},      // your spells push 15% harder
+  heart: {cost:12,hp:20,regen:1}          // +20 health and slow healing on stone
+};
+const ITEM_ORDER=Object.keys(ITEMS),ITEM_SLOTS=6;
+const nItem=(p,id)=>p.items?p.items.filter(x=>x===id).length:0;
+const itemBonus=(p,id,f)=>{const I=ITEMS[id];return Math.min(I.cap||9,(I[f]||0)*nItem(p,id))};
+const maxHpOf=p=>charOf(p).hp+ITEMS.heart.hp*nItem(p,'heart');

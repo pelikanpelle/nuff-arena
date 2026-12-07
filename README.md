@@ -7,7 +7,7 @@ A browser arena game: knock your opponents into the lava with spells. The last o
 Open `index.html` in a browser. The whole game is that single file, with no build step and no dependencies.
 
 ## Characters
-Pick a champion in the menu, or **Random** to let fate decide each game. Each has its own size, speed, weight and health, a small passive bonus, and one **unique spell on the G key that can be used once per round** (switch `UNIQ_PER` in `js/config.js` to `'game'` for once per game).
+Pick a champion in the menu, or **Random** to let fate decide each game. No two players get the same champion (until there are more players than champions), and **All random** rolls everyone. Each has its own size, speed, weight and health, a small passive bonus, and one **unique spell on the G key that can be used once per round** (switch `UNIQ_PER` in `js/config.js` to `'game'` for once per game).
 
 | Character | Strengths | Unique spell (G) |
 |---|---|---|
@@ -24,6 +24,11 @@ All characters are drawn in code (`js/chars.js`), no image files.
 
 ## 3D champions (prototype)
 Tick **3D champions** in the main menu to see the Wizard, Dwarf and Giant as real 3D models (like Heroes III: rendered in code into sprites with 8 facing directions and walk/cast frames, `js/models3d.js`). The other champions still use the drawn style.
+
+## Items
+Buy items in the shop (Items tab), 6 slots like WC3; click an owned item in the shop to sell it for half price.
+Vampire Fang (lifesteal), Seven-League Boots (speed), Lead Apron (shoved less), Dragonscale Coat (less hazard damage),
+Hat of Haste (shorter cooldowns), Berserker Gloves (spells push harder), Troll Heart (+health and regeneration).
 
 ## Maps
 Every round gets a new map: a random **theme** and **shape** (round 1 is always the Lava Pit).

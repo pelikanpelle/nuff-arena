@@ -115,6 +115,8 @@ function hostOnData(conn,d){
     if(d.k==='move'&&ok){p.tx=clamp(x,-R0-300,R0+300);p.ty=clamp(y,-R0-300,R0+300)}
     else if(d.k==='cast'&&(ORDER.includes(d.id)||d.id===uniqOf(p)||d.id==='melee')){if(d.id==='melee'||SPELLS[d.id].self)cast(p,d.id);else if(ok)cast(p,d.id,x,y)}
   }else if(d.t==='buy')buy(p,d.id);
+  else if(d.t==='buyItem')buyItem(p,d.id);
+  else if(d.t==='sellItem')sellItem(p,+d.slot);
   else if(d.t==='ready')readyUp(p);
 }
 function hostOnClose(conn){
@@ -130,7 +132,7 @@ function hostStart(){
   const bots=Math.min(+$('inBots').value,MAX_PLAYERS-humans.length);
   if(humans.length+bots<2){status('hostStatus',t('needTwo'));return}
   NET.inGame=true;NET.ev=[];NET.acc=0;
-  hideMenu();newGame(humans,bots);
+  hideMenu();newGame(humans,bots,{allRandom:G.allRandom});
   const roster=G.players.map(q=>[q.id,q.name,q.color,q.isBot?1:0,q.char]);
   for(const p of G.players)if(p.conn)safeSend(p.conn,{t:'start',you:p.id,mr:G.maxRounds,roster});
   sendSnap();
@@ -140,7 +142,7 @@ function snapshot(){
     p:G.players.map(p=>[p.id,R1(p.x),R1(p.y),Math.round(p.hp*10)/10,p.alive?1:0,p.face,p.cast>0?+p.cast.toFixed(2):0,p.shield>0?+p.shield.toFixed(2):0,
       p.dash?1:0,p.moving?1:0,p.inLava?1:0,p.hitFlash>0?1:0,p.kills,p.wins,p.deaths,p.points,p.gold,
       spellsOf(p).map(id=>p.spells[id]),ORDER.map(id=>p.cds[id]>0?+p.cds[id].toFixed(2):0),G.ready.has(p.id)?1:0,p.isBot?1:0,R1(p.kx),R1(p.ky),
-      p.sheep>0?+p.sheep.toFixed(2):0,R1(p.air),p.uniqUsed?1:0,+(p.ang||0).toFixed(2),p.swing?+p.swingT.toFixed(2):0,p.meleeCd>0?+p.meleeCd.toFixed(2):0]),
+      p.sheep>0?+p.sheep.toFixed(2):0,R1(p.air),p.uniqUsed?1:0,+(p.ang||0).toFixed(2),p.swing?+p.swingT.toFixed(2):0,p.meleeCd>0?+p.meleeCd.toFixed(2):0,p.items.map(id=>ITEM_ORDER.indexOf(id)),p.maxhp]),
     pr:G.projs.map(q=>[PT.indexOf(q.type),R1(q.x),R1(q.y),R1(q.vx),R1(q.vy),q.r,q.rad||0]),
     tr:G.traps.map(q=>[R1(q.x),R1(q.y),q.arm>0?0:1]),
     m:G.meteors.map(m=>[R1(m.x),R1(m.y),+m.t.toFixed(2),m.d,m.r,+m.ang.toFixed(2)]),
@@ -183,7 +185,7 @@ function clientStart(d){
   G.players=d.roster.map(([id,name,color,bot,ch])=>{const p=makePlayer(id,cleanName(name),!!bot,cleanChar(ch));p.color=/^#[0-9a-f]{6}$/i.test(color)?color:'#888888';return p});
   G.me=byId(d.you);G.state='wait';NET.inGame=true;NET.shopKey='';
   hideMenu();$('log').innerHTML='';showGameUI();buildCard();
-  if(G.myChar==='random'&&G.me)logLine(t('fateGave',`<span style="color:#ff9ad8">${esc(charName(G.me.char))}</span>`));
+  if(G.me&&G.me.char!==G.myChar)logLine(t('fateGave',`<span style="color:#ff9ad8">${esc(charName(G.me.char))}</span>`));
 }
 function applySnap(s){
   const prev=G.state,me=G.me,prevGold=me?me.gold:0;
@@ -198,7 +200,7 @@ function applySnap(s){
     if(a[11])p.hitFlash=Math.max(p.hitFlash,.12);
     p.kills=a[12];p.wins=a[13];p.deaths=a[14];p.points=a[15];p.gold=a[16];
     ORDER.forEach((id,i)=>{p.spells[id]=a[17][i];p.cds[id]=a[18][i]});p.spells[uniqOf(p)]=a[17][8];p.ready=!!a[19];p.isBot=!!a[20];p.kx=a[21];p.ky=a[22];
-    p.sheep=a[23];p.air=a[24];p.uniqUsed=!!a[25];p.ang=a[26];p.swingT=a[27]||0;p.meleeCd=a[28]||0;
+    p.sheep=a[23];p.air=a[24];p.uniqUsed=!!a[25];p.ang=a[26];p.swingT=a[27]||0;p.meleeCd=a[28]||0;p.items=(a[29]||[]).map(i=>ITEM_ORDER[i]).filter(Boolean);p.maxhp=a[30]||p.maxhp;
   }
   // missiles: replace and keep moving them locally between snapshots
   G.projs=s.pr.map(q=>({type:PT[q[0]],x:q[1],y:q[2],px:q[1],py:q[2],vx:q[3],vy:q[4],r:q[5],rad:q[6],col:PCOL[PT[q[0]]]||'#ff8a1a'}));
@@ -209,7 +211,7 @@ function applySnap(s){
   if(G.state==='shop'){
     if(prev!=='shop'){NET.readySent=false;NET.shopKey='';showShop()}
     if(me&&me.gold<prevGold&&prev==='shop')sfx('coin');
-    const key=me?me.gold+'|'+ORDER.map(id=>me.spells[id]).join(''):'';
+    const key=me?me.gold+'|'+ORDER.map(id=>me.spells[id]).join('')+'|'+me.items.join(','):'';
     if(key!==NET.shopKey){NET.shopKey=key;renderShop()}
   }else if(prev==='shop')hideShop();
   if(G.state==='over'&&prev!=='over')gameOver();

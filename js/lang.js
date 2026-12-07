@@ -61,6 +61,12 @@ sv:{
     jester:['Gycklare','Kvick och hoppig: Tomrumskliv laddas om nästan dubbelt så fort. Bjällrorna skvallrar.'],
     peasant:['Bonde','Seg och envis, med lite extra liv. Har med sig en höna. Hönan är arg.']
   },
+  allRandom:'Alla slumpas', allRandomTxt:'alla får en slumpad kämpe (aldrig två likadana)',
+  spellsTitle:'Trollformler', itemsTitle:'Föremål', sellHint:'klicka på ett föremål du har för att sälja det för halva priset', buy:p=>`Köp (${p} guld)`,
+  items:{vamp:['Vampyrtand','Du läker 20 % av all skada du gör. Lite äckligt, väldigt effektivt.'],boots:['Sjumilastövlar','Du går 15 % snabbare. Luktar fötter.'],
+    apron:['Blyförkläde','Du knuffas 15 % kortare. Tungt, men det är ju poängen.'],scale:['Drakfjällsrock','35 % mindre skada från lava, isvatten, träsk och allt annat otäckt.'],
+    hat:['Brådskans hatt','Alla trollformler laddas om 12 % snabbare. Tickar lite.'],gloves:['Bärsärkarhandskar','Dina trollformler knuffar 15 % hårdare.'],
+    heart:['Trollhjärta','+20 liv och sakta läkning när du står på sten. Det slår fortfarande.']},
   spells:{
     fireball:['Glödklump','Slungar en fräsande eldklump som smäller och skickar fienden på en lång flygtur.'],
     lightning:['Åskans Smisk','Ett blixtsnabbt åsksmisk i rak linje. Träffar den förste stackare som står i vägen.'],
@@ -139,6 +145,12 @@ en:{
     jester:['Jester','Quick and hoppy: Void Hop recharges almost twice as fast. The bells give him away.'],
     peasant:['Peasant','Stubborn and tough, with a bit of extra health. Brought a hen. The hen is angry.']
   },
+  allRandom:'All random', allRandomTxt:'everyone gets a random champion (never two alike)',
+  spellsTitle:'Spells', itemsTitle:'Items', sellHint:'click an item thou ownest to sell it for half its price', buy:p=>`Buy (${p} gold)`,
+  items:{vamp:['Vampire Fang','Heal 20% of all damage thou dealest. A bit gross, very effective.'],boots:['Seven-League Boots','Walk 15% faster. Smells of feet.'],
+    apron:['Lead Apron','Thou art shoved 15% shorter. Heavy, but that is the point.'],scale:['Dragonscale Coat','35% less damage from lava, icy water, bogs and all things nasty.'],
+    hat:['Hat of Haste','All spells recharge 12% faster. Ticks a little.'],gloves:['Berserker Gloves','Thy spells shove 15% harder.'],
+    heart:['Troll Heart','+20 health and slow healing while on stone. It still beats.']},
   spells:{
     fireball:['Blazing Nuffball','Hurls a sizzling lump of fire that goes bang and sends thy foe on a long flight.'],
     lightning:['Thunder Slap','A lightning-quick slap of thunder in a straight line. Hits the first poor soul in the way.'],
@@ -168,6 +180,8 @@ const spellName=id=>LANG[CUR].spells[id][0];
 const spellDesc=id=>LANG[CUR].spells[id][1];
 const themeName=th=>(LANG[CUR].themes[th]||LANG[CUR].themes.lava)[0];
 const hazName=()=>(LANG[CUR].themes[(typeof G!=='undefined'&&G.map&&G.map.theme)||'lava']||LANG[CUR].themes.lava)[1];
+const itemName=id=>LANG[CUR].items[id][0];
+const itemDesc=id=>LANG[CUR].items[id][1];
 const charName=ch=>(LANG[CUR].chars[ch]||LANG[CUR].chars.wizard)[0];
 const charDesc=ch=>(LANG[CUR].chars[ch]||LANG[CUR].chars.wizard)[1];
 

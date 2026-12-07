@@ -41,8 +41,9 @@ function showTip(id){if(!G.me)return;
 const pipsH=l=>Array.from({length:l},()=>'<i></i>').join('');
 function renderShop(){
   const me=G.me;$('shopGold').textContent=me.gold;$('shopRound').textContent=t('roundOf',G.round,G.maxRounds);
-  const u=uniqOf(me);
-  $('shopList').innerHTML=`<div class="srow uniqrow"><canvas data-icon="${u}" width="96" height="96"></canvas><div class="sinfo">
+  const u=uniqOf(me),tab=G.shopTab||'spells';
+  document.querySelectorAll('[data-shoptab]').forEach(b=>b.classList.toggle('on',b.dataset.shoptab===tab));
+  $('shopList').innerHTML=tab!=='spells'?'':`<div class="srow uniqrow"><canvas data-icon="${u}" width="96" height="96"></canvas><div class="sinfo">
       <div class="sname">${spellName(u)} <span class="hk">[G]</span> <span class="utag">${t('uniqTag')} · ${esc(charName(me.char))}</span></div>
       <div class="sdesc">${spellDesc(u)}</div><div class="sstat">${statLine(u,1)}</div></div>
       <div class="ustate">${me.uniqUsed?t('uniqSpent'):t('uniqReady')}</div></div>`+ORDER.map(id=>{const S=SPELLS[id],l=me.spells[id],pr=l<MAX_LVL?price(id,l):null,can=pr!==null&&me.gold>=pr;
@@ -50,7 +51,18 @@ function renderShop(){
       <div class="sname">${spellName(id)} <span class="hk">[${S.key}]</span><span class="lv">${Array.from({length:MAX_LVL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span></div>
       <div class="sdesc">${spellDesc(id)}</div><div class="sstat">${l&&l<MAX_LVL?t('next'):''}${statLine(id,Math.min(MAX_LVL,Math.max(1,l<MAX_LVL?l+1:l)))}</div></div>
       <button class="wc-btn" data-buy="${id}" ${can?'':'disabled'}>${l===0?t('learn',pr):l<MAX_LVL?t('upgrade',pr):t('maxed')}</button></div>`}).join('');
+  if(tab!=='spells')$('shopList').innerHTML='';
+  if(tab==='items')$('shopList').insertAdjacentHTML('beforeend',`<div class="shopsec">${t('itemsTitle')} <span class="muted">(${me.items.length}/${ITEM_SLOTS})</span> <span class="hint">${t('sellHint')}</span></div>
+    <div class="invrow">${Array.from({length:ITEM_SLOTS},(_,i)=>me.items[i]?`<canvas class="islot" data-sell="${i}" data-item="${me.items[i]}" width="80" height="80" title="${esc(itemName(me.items[i]))}"></canvas>`:'<div class="islot empty"></div>').join('')}</div>`+
+    ITEM_ORDER.map(id=>{const I=ITEMS[id],can=me.items.length<ITEM_SLOTS&&me.gold>=I.cost,n=nItem(me,id);
+      return`<div class="srow"><canvas data-itemicon="${id}" width="96" height="96"></canvas><div class="sinfo"><div class="sname">${esc(itemName(id))}${n?` <span class="hk">×${n}</span>`:''}</div><div class="sdesc">${esc(itemDesc(id))}</div></div>
+      <button class="wc-btn" data-buyitem="${id}" ${can?'':'disabled'}>${t('buy',I.cost)}</button></div>`}).join(''));
   $('shopList').querySelectorAll('canvas[data-icon]').forEach(c=>drawIcon(c.getContext('2d'),c.dataset.icon,96));
+  $('shopList').querySelectorAll('canvas[data-itemicon]').forEach(c=>drawItemIcon(c.getContext('2d'),c.dataset.itemicon,96));
+  $('shopList').querySelectorAll('canvas[data-sell]').forEach(c=>{drawItemIcon(c.getContext('2d'),c.dataset.item,80);c.onclick=()=>{const slot=+c.dataset.sell;
+    if(isClient()){netSend({t:'sellItem',slot});return}if(sellItem(me,slot)){sfx('coin');renderShop()}}});
+  $('shopList').querySelectorAll('button[data-buyitem]').forEach(b=>b.onclick=()=>{const id=b.dataset.buyitem;
+    if(isClient()){netSend({t:'buyItem',id});return}if(buyItem(me,id)){sfx('coin');renderShop()}});
   $('shopList').querySelectorAll('button[data-buy]').forEach(b=>b.onclick=()=>{const id=b.dataset.buy;
     if(isClient()){netSend({t:'buy',id});return}
     if(buy(me,id)){sfx('coin');renderShop()}});
@@ -89,8 +101,15 @@ function hud(dt){
   const list=[...G.players].sort((a,b)=>b.points-a.points||b.wins-a.wins);
   setHTML($('boardT'),`<tr><th>${t('thPlayer')}</th><th>${t('thP')}</th><th>${t('thW')}</th><th>${t('thK')}</th><th>${t('thHP')}</th></tr>`+
     list.map(p=>`<tr class="${p.alive?'':'dead'}"><td style="color:${p.color}">${esc(p.name)}</td><td>${p.points}</td><td>${p.wins}</td><td>${p.kills}</td><td>${p.alive?Math.ceil(p.hp):'–'}</td></tr>`).join(''));
-  drawMini();drawPortrait();
+  drawMini();drawPortrait();drawInv();
 }
+let _invKey='';
+function drawInv(){const me=G.me,key=me.items.join(',')+CUR;if(key===_invKey)return;_invKey=key;
+  const box=$('invp');box.innerHTML='';
+  for(let i=0;i<ITEM_SLOTS;i++){const id=me.items[i];if(!id){box.insertAdjacentHTML('beforeend','<div class="islot empty"></div>');continue}
+    const c=document.createElement('canvas');c.width=c.height=72;c.className='islot';drawItemIcon(c.getContext('2d'),id,72);
+    c.onmouseenter=()=>{const tip=$('tip');tip.innerHTML=`<div class="t">${esc(itemName(id))}</div><div>${esc(itemDesc(id))}</div>`;tip.classList.remove('hidden')};c.onmouseleave=()=>$('tip').classList.add('hidden');
+    box.appendChild(c)}}
 function drawMini(){
   const c=$('mini').getContext('2d'),S=146,m=(S/2-6)/(R0+40);
   const TH=theme(),g=c.createRadialGradient(S/2,S/2,0,S/2,S/2,S*.7);g.addColorStop(0,shade(TH.glow,-.3));g.addColorStop(1,shade(TH.glow,-.85));c.fillStyle=g;c.fillRect(0,0,S,S);
@@ -137,3 +156,5 @@ function showCharInfo(ch){
 function pickChar(ch){G.myChar=ch;try{localStorage.setItem('nuff_char',ch)}catch(e){}
   document.querySelectorAll('.chcard').forEach(b=>b.classList.toggle('on',b.dataset.char===ch));showCharInfo(ch);
   if(typeof lobbyChanged==='function')lobbyChanged()}
+
+document.querySelectorAll('[data-shoptab]').forEach(b=>b.onclick=()=>{G.shopTab=b.dataset.shoptab;$('shopList').scrollTop=0;if(G.me)renderShop()});

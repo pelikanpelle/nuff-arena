@@ -28,6 +28,7 @@
   <div class="panel mm"><canvas id="mini" width="146" height="146"></canvas></div>
   <div class="panel portrait"><canvas id="port" width="104" height="110"></canvas><div class="hpline"><div id="hpFill"></div><span id="hpTxt"></span></div></div>
   <div class="panel info" id="info"></div>
+  <div class="panel invp" id="invp"></div>
   <div class="panel card" id="card"></div>
 </div>
 <div id="tip" class="panel hidden"></div>
@@ -50,6 +51,8 @@
       <select id="inDiff" class="opt"><option value="0"></option><option value="1" selected></option><option value="2"></option></select>
       <label for="inRounds" class="opt" data-i18n="rounds"></label>
       <select id="inRounds" class="opt"><option>3</option><option>5</option><option selected>7</option><option>10</option></select>
+      <label for="inAllRandom" class="opt" data-i18n="allRandom"></label>
+      <label class="chk opt"><input id="inAllRandom" type="checkbox"> <span data-i18n="allRandomTxt"></span></label>
       <label for="inQuick" data-i18n="quick"></label>
       <label class="chk"><input id="inQuick" type="checkbox"> <span data-i18n="quickTxt"></span></label>
       <label for="in3d" data-i18n="proto3d"></label>
@@ -82,6 +85,7 @@
   <div class="panel dlg shopdlg">
     <h2 class="dt" data-i18n="shopTitle"></h2>
     <div class="shophead"><span><span class="coin"></span><span id="shopGold">0</span> <span data-i18n="gold"></span></span><span id="shopRound" class="muted"></span><span><span data-i18n="shopStarts"></span> <b id="shopTime" class="hl">20</b> s</span></div>
+    <div class="shoptabs"><button class="wc-btn tab on" data-shoptab="spells" data-i18n="spellsTitle"></button><button class="wc-btn tab" data-shoptab="items" data-i18n="itemsTitle"></button></div>
     <div id="shopList"></div>
     <div class="shopfoot"><div id="shopReady" class="muted"></div><button class="wc-btn big ready" id="btnReady" data-i18n="ready"></button></div>
   </div>

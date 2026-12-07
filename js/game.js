@@ -11,7 +11,8 @@ function shuffled(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random(
 function readSettings(){
   const name=($('inName').value.trim()||t('defName')).slice(0,18);
   G.diff=+$('inDiff').value;G.maxRounds=+$('inRounds').value;G.quick=$('inQuick').checked;
-  try{localStorage.setItem('nuff_opts',JSON.stringify({name,n:+$('inBots').value,d:G.diff,r:G.maxRounds,q2:G.quick}))}catch(e){}
+  G.allRandom=$('inAllRandom').checked;
+  try{localStorage.setItem('nuff_opts',JSON.stringify({name,n:+$('inBots').value,d:G.diff,r:G.maxRounds,q2:G.quick,ar:G.allRandom}))}catch(e){}
   return name;
 }
 /* Atmosphere per theme: embers, snow, fireflies, star sparkles or blowing sand. */
@@ -27,12 +28,18 @@ function ambient(dt,TH,vx0,vx1,vy0,vy1){
 }
 function clearArena(){G.projs=[];G.meteors=[];G.traps=[];G.corpses=[];G.bolts=[];G.flashes=[];G.scorch=[];G.texts=[];G.R=R0;G.roundTime=0;G.targeting=null;G.moveMark=null}
 /* humans: [{name, conn?}] – the first one is you. */
-function newGame(humans,bots){
+/* Every champion appears at most once (until there are more players than champions).
+   Players who picked one keep it if it is still free; everyone else gets a random free one.
+   With allRandom, everybody is rolled. */
+function newGame(humans,bots,opts={}){
   G.demo=false;G.players=[];
-  humans.forEach((h,i)=>{const p=makePlayer(i,h.name,false,CHARS[h.char]?h.char:randChar());p.rolled=!CHARS[h.char];p.conn=h.conn||null;p.remote=!!h.conn;G.players.push(p)});
+  const taken=new Set(),pool=shuffled(CHAR_ORDER);
+  const free=()=>{const c=pool.find(x=>!taken.has(x))||randChar();taken.add(c);return c};
+  const chars=humans.map(h=>(!opts.allRandom&&CHARS[h.char]&&!taken.has(h.char))?(taken.add(h.char),h.char):null);
+  humans.forEach((h,i)=>{const c=chars[i]||free();const p=makePlayer(i,h.name,false,c);p.rolled=c!==h.char;p.conn=h.conn||null;p.remote=!!h.conn;G.players.push(p)});
   G.me=G.players[0];
   const names=shuffled(t('botNames'));
-  for(let i=0;i<bots&&G.players.length<COLORS.length;i++)G.players.push(makePlayer(G.players.length,names[i%names.length],true,randChar()));
+  for(let i=0;i<bots&&G.players.length<COLORS.length;i++)G.players.push(makePlayer(G.players.length,names[i%names.length],true,free()));
   G.round=0;G.parts=[];clearArena();
   $('log').innerHTML='';showGameUI();buildCard();openShop();
   if(G.me.rolled)logLine(t('fateGave',`<span style="color:#ff9ad8">${esc(charName(G.me.char))}</span>`));
@@ -54,6 +61,14 @@ function buy(p,id){
   const l=p.spells[id];if(l>=MAX_LVL)return false;const pr=price(id,l);if(p.gold<pr)return false;
   p.gold-=pr;p.spells[id]++;return true;
 }
+function buyItem(p,id){
+  if(G.state!=='shop'||!ITEM_ORDER.includes(id)||p.items.length>=ITEM_SLOTS||p.gold<ITEMS[id].cost)return false;
+  p.gold-=ITEMS[id].cost;p.items.push(id);p.maxhp=maxHpOf(p);p.hp=p.maxhp;return true;
+}
+function sellItem(p,slot){
+  if(G.state!=='shop'||!(slot>=0&&slot<p.items.length))return false;
+  const id=p.items.splice(slot,1)[0];p.gold+=Math.floor(ITEMS[id].cost/2);p.maxhp=maxHpOf(p);p.hp=p.maxhp;return true;
+}
 function readyUp(p){if(G.state!=='shop')return;G.ready.add(p.id);checkReady()}
 function checkReady(){if(G.state==='shop'&&G.players.every(q=>q.isBot||G.ready.has(q.id)))startRound()}
 function startRound(){
@@ -61,7 +76,7 @@ function startRound(){
   if(!G.demo)G.map=pickMap(G.round);else G.map={theme:THEME_ORDER[Math.random()*THEME_ORDER.length|0],shape:SHAPES[Math.random()*SHAPES.length|0]};
   G.R=R0;themeAssets(G.map.theme);
   const n=G.players.length,off=rand(0,TAU);
-  G.players.forEach((p,i)=>{const a=off+i/n*TAU,[sx,sy]=spawnPoint(a);Object.assign(p,{x:sx,y:sy,kx:0,ky:0,vx:0,vy:0,tx:null,ty:null,hp:p.maxhp,alive:true,
+  G.players.forEach((p,i)=>{const a=off+i/n*TAU,[sx,sy]=spawnPoint(a);p.maxhp=maxHpOf(p);Object.assign(p,{x:sx,y:sy,kx:0,ky:0,vx:0,vy:0,tx:null,ty:null,hp:p.maxhp,alive:true,
     wvx:0,wvy:0,px:undefined,py:undefined,cds:{},shield:0,dash:null,lastHitBy:null,lastHitTime:-99,cast:0,hitFlash:0,lavaAcc:0,sheep:0,leap:null,air:0,swing:null,swingT:0,meleeCd:0,face:Math.cos(a)>0?-1:1});if(UNIQ_PER==='round')p.uniqUsed=false;p.fs=p.face;p.ai.tgt=null;p.ai.wt=0});
   if(G.demo){G.state='play';return}
   G.state='countdown';G.timer=3.99;E('ann','round',G.round,THEME_ORDER.indexOf(G.map.theme));E('sfx','tick');
@@ -82,6 +97,7 @@ function gameOver(){
   $('over').classList.remove('hidden');if(list[0]===G.me)sfx('win');
 }
 function botBuy(p){
+  if(p.items.length<ITEM_SLOTS&&Math.random()<.5){const id=ITEM_ORDER[Math.random()*ITEM_ORDER.length|0];if(ITEMS[id].cost<=p.gold-2)buyItem(p,id)}
   for(let k=0;k<10;k++){
     const opts=ORDER.filter(id=>p.spells[id]<MAX_LVL&&price(id,p.spells[id])<=p.gold);if(!opts.length)break;
     const w=opts.map(id=>p.spells[id]===0?3:(id==='fireball'?2.2:1));let r=Math.random()*w.reduce((a,b)=>a+b),i=0;while(r>w[i]){r-=w[i];i++}
@@ -94,11 +110,12 @@ function damage(q,src,dmg,dx,dy,knock){
   if(!q.alive||q.leap)return;
   q.hp-=dmg;q.hitFlash=.16;
   const mult=1+(1-Math.max(0,q.hp)/q.maxhp)*.9;
-  const w=charOf(q).knock*(q.sheep>0?1.5:1)*KNOCK_SCALE;q.kx+=dx*knock*mult*w;q.ky+=dy*knock*mult*w;
+  const w=charOf(q).knock*(q.sheep>0?1.5:1)*KNOCK_SCALE*(1-itemBonus(q,'apron','heavy'))*(src&&src!==q?1+itemBonus(src,'gloves','power'):1);q.kx+=dx*knock*mult*w;q.ky+=dy*knock*mult*w;
   if(knock*mult*w>300)G.hitstop=Math.max(G.hitstop||0,.055); // a tiny freeze sells heavy hits
   const km=hyp(q.kx,q.ky);if(km>1300){q.kx*=1300/km;q.ky*=1300/km}
   if(src&&src!==q){q.lastHitBy=src;q.lastHitTime=G.time}
   E('dmg',q.id,R1(q.x),R1(q.y),R1(dmg));
+  if(src&&src!==q&&src.alive&&nItem(src,'vamp')){src.hp=Math.min(src.maxhp,src.hp+dmg*ITEMS.vamp.steal*nItem(src,'vamp'))}
   if(q.hp<=0)kill(q);
 }
 function kill(p){
@@ -261,7 +278,7 @@ function world(dt){
       // Walking: ease toward the wanted velocity so starts and stops feel smooth, and slow down near the target.
       let wx=0,wy=0;
       if(p.tx!=null){const dx=p.tx-p.x,dy=p.ty-p.y,d=hyp(dx,dy);if(d<2.5){p.tx=null}else{const k=Math.min(1,d/16);wx=dx/d*k;wy=dy/d*k}}
-      const ease=1-Math.exp(-dt*20);const spd=SPEED*charOf(p).speed*(p.sheep>0?.75:1)*(p.inLava?theme().slow:1);p.wvx+=(wx*spd-p.wvx)*ease;p.wvy+=(wy*spd-p.wvy)*ease;
+      const ease=1-Math.exp(-dt*20);const spd=SPEED*charOf(p).speed*(1+itemBonus(p,'boots','speed'))*(p.sheep>0?.75:1)*(p.inLava?theme().slow:1);p.wvx+=(wx*spd-p.wvx)*ease;p.wvy+=(wy*spd-p.wvy)*ease;
       const km=hyp(p.kx,p.ky),ctrl=clamp(1-km/340,.2,1);
       p.x+=(p.wvx*ctrl+p.kx)*dt;p.y+=(p.wvy*ctrl+p.ky)*dt;
       p.moving=hyp(p.wvx,p.wvy)>30;if(Math.abs(p.wvx)>25&&p.cast<=0)p.face=p.wvx>0?1:-1;
@@ -271,8 +288,8 @@ function world(dt){
     const r=hyp(p.x,p.y);if(r>R0+240){p.x*=(R0+240)/r;p.y*=(R0+240)/r;p.kx*=.5;p.ky*=.5}
     p.inLava=sdArena(p.x,p.y)<-4&&!p.leap;
     const ch=charOf(p);
-    if(!p.inLava&&playing&&ch.regen&&p.hp<p.maxhp)p.hp=Math.min(p.maxhp,p.hp+ch.regen*dt);
-    if(p.inLava&&playing){const ld=theme().dps*(ch.lavaMul||1)*dt;p.hp-=ld;p.lavaAcc+=ld;
+    const rg=(ch.regen||0)+ITEMS.heart.regen*nItem(p,'heart');if(!p.inLava&&playing&&rg&&p.hp<p.maxhp)p.hp=Math.min(p.maxhp,p.hp+rg*dt);
+    if(p.inLava&&playing){const ld=theme().dps*(ch.lavaMul||1)*(1-itemBonus(p,'scale','hazard'))*dt;p.hp-=ld;p.lavaAcc+=ld;
       if(p.lavaAcc>=4){E('lava',R1(p.x),R1(p.y),R1(p.lavaAcc));p.lavaAcc=0;if(p===G.me)sfx('lava')}
       if(p.hp<=0)kill(p)}
     p.vx=(p.x-ox)/dt;p.vy=(p.y-oy)/dt;
