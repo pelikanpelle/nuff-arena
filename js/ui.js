@@ -1,6 +1,11 @@
 'use strict';
 /* Nuff Arena – Gränssnitt: konsol, butik och ställning */
 
+function showGameUI(){$('console').classList.remove('hidden');$('board').classList.remove('hidden')}
+function hideMenu(){$('menu').classList.add('hidden')}
+function showShop(){$('shop').classList.remove('hidden');renderShop()}
+function hideShop(){$('shop').classList.add('hidden')}
+
 /* Only touch the DOM when a value actually changes: keeps the frame rate smooth. */
 const _ui=new Map();
 function setText(el,v){if(_ui.get(el)!==v){_ui.set(el,v);el.textContent=v}}
@@ -35,15 +40,22 @@ function renderShop(){
       <div class="sdesc">${spellDesc(id)}</div><div class="sstat">${l&&l<3?t('next'):''}${statLine(id,Math.min(3,Math.max(1,l<3?l+1:l)))}</div></div>
       <button class="wc-btn" data-buy="${id}" ${can?'':'disabled'}>${l===0?t('learn',pr):l<3?t('upgrade',pr):t('maxed')}</button></div>`}).join('');
   $('shopList').querySelectorAll('canvas[data-icon]').forEach(c=>drawIcon(c.getContext('2d'),c.dataset.icon,96));
-  $('shopList').querySelectorAll('button[data-buy]').forEach(b=>b.onclick=()=>{const id=b.dataset.buy,l=me.spells[id];if(l>=3)return;const pr=price(id,l);if(me.gold<pr)return;
-    me.gold-=pr;me.spells[id]++;sfx('coin');renderShop()});
+  $('shopList').querySelectorAll('button[data-buy]').forEach(b=>b.onclick=()=>{const id=b.dataset.buy;
+    if(isClient()){netSend({t:'buy',id});return}
+    if(buy(me,id)){sfx('coin');renderShop()}});
 }
 let hudT=0;
 function hud(dt){
   const me=G.me;
   setText($('roundInfo'),G.demo?'Nuff Arena':t('roundOf',G.round,G.maxRounds));
   if(!me)return;
-  if(G.state==='shop')setText($('shopTime'),String(Math.ceil(Math.max(0,G.timer))));
+  if(G.state==='shop'){
+    setText($('shopTime'),String(Math.ceil(Math.max(0,G.timer))));
+    const humans=G.players.filter(p=>!p.isBot),isReady=p=>isClient()?p.ready:G.ready.has(p.id);
+    const mine=isClient()?(me.ready||NET.readySent):G.ready.has(me.id);
+    setText($('btnReady'),mine?t('waitOthers'):t('ready'));$('btnReady').disabled=mine;
+    setText($('shopReady'),humans.length>1?t('readyCount',humans.filter(isReady).length,humans.length):'');
+  }
   setText($('goldTxt'),String(me.gold));
   const rt=G.roundTime|0;setText($('timeTxt'),`${rt/60|0}:${String(rt%60).padStart(2,'0')}`);
   for(const id of ORDER){const b=cardBtns[id];if(!b)continue;const l=me.spells[id],cd=me.cds[id]||0;

@@ -1,30 +1,43 @@
 'use strict';
-/* Nuff Arena – Mus, tangentbord och menyer */
+/* Nuff Arena – Mus, tangentbord och menyer.
+   In an online game as a guest, your actions are sent to the host instead of being run here. */
 
 /* Where the player is aiming for a given spell. Missiles fly above the ground,
    so we aim at their flight height: the missile then passes right through the cursor. */
 function aimPoint(id){const z=AIMZ[id]||0;return toWorld(G.mx,G.my+z*CAM.s)}
 
+function doCast(id,x,y){
+  const me=G.me;
+  if(isClient()){netSend(x==null?{t:'in',k:'cast',id}:{t:'in',k:'cast',id,x:R1(x),y:R1(y)});me.cast=.28;return true}
+  return cast(me,id,x,y);
+}
+function doMove(x,y){
+  const me=G.me;
+  if(isClient()){netSend({t:'in',k:'move',x:R1(x),y:R1(y)});return}
+  me.tx=x;me.ty=y;
+}
 function trySpell(id,fromButton){
   const me=G.me;if(!me||G.state!=='play'||G.paused)return;
   if(!me.alive)return;
   if(!me.spells[id]){errMsg(t('notLearned'));return}
   if(me.cds[id]>0){errMsg(t('notReady'));return}
-  if(SPELLS[id].self){cast(me,id);return}
-  if(G.quick&&!fromButton){const[wx,wy]=aimPoint(id);cast(me,id,wx,wy);G.targeting=null}
+  if(SPELLS[id].self){doCast(id);return}
+  if(G.quick&&!fromButton){const[wx,wy]=aimPoint(id);doCast(id,wx,wy);G.targeting=null}
   else G.targeting=id;
 }
+let lastDragSend=0;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('contextmenu',e=>{if(e.target===cv)e.preventDefault()});
 cv.addEventListener('mousemove',e=>{G.mx=e.clientX;G.my=e.clientY;G.mouseIn=true;
-  if(G.rmb&&G.me&&G.me.alive&&G.state==='play'){const[wx,wy]=toWorld(G.mx,G.my);G.me.tx=wx;G.me.ty=wy}});
+  if(G.rmb&&G.me&&G.me.alive&&G.state==='play'){const now=performance.now();if(!isClient()||now-lastDragSend>60){lastDragSend=now;const[wx,wy]=toWorld(G.mx,G.my);doMove(wx,wy)}}});
 cv.addEventListener('mouseleave',()=>G.mouseIn=false);
 cv.addEventListener('mousedown',e=>{
   audio();G.mx=e.clientX;G.my=e.clientY;const me=G.me;if(!me||G.paused)return;
   if(e.button===2){if(G.targeting){G.targeting=null;return}
-    if(me.alive&&(G.state==='play'||G.state==='roundEnd')){const[wx,wy]=toWorld(G.mx,G.my);me.tx=wx;me.ty=wy;G.rmb=true;G.moveMark={x:wx,y:wy,t:.6}}}
+    if(me.alive&&(G.state==='play'||G.state==='roundEnd')){const[wx,wy]=toWorld(G.mx,G.my);doMove(wx,wy);G.rmb=true;G.moveMark={x:wx,y:wy,t:.6}}}
   else if(e.button===0&&G.targeting){const id=G.targeting,[wx,wy]=aimPoint(id);
-    if(cast(me,id,wx,wy)){if(!e.shiftKey)G.targeting=null}else if(me.cds[id]>0)errMsg(t('notReady'))}
+    if(me.cds[id]>0){errMsg(t('notReady'));return}
+    if(doCast(id,wx,wy)&&!e.shiftKey)G.targeting=null}
 });
 addEventListener('mouseup',e=>{if(e.button===2)G.rmb=false});
 addEventListener('keydown',e=>{
@@ -35,21 +48,35 @@ addEventListener('keydown',e=>{
   const id=KEYMAP[e.code];if(id&&!e.repeat&&!e.ctrlKey&&!e.metaKey){e.preventDefault();trySpell(id,false)}
 });
 
-function togglePause(){G.paused=!G.paused;$('pause').classList.toggle('hidden',!G.paused)}
+/* Online games cannot be paused (the others keep playing), so the menu just opens on top. */
+function togglePause(){
+  const open=$('pause').classList.contains('hidden');
+  $('pause').classList.toggle('hidden',!open);
+  $('pauseTxt').textContent=NET.inGame?t('pauseOnline'):t('pauseTxt');
+  G.paused=open&&!NET.inGame;
+}
 function refreshLangUI(){
   $('btnSound').textContent=`${t('sound')}: ${muted?t('off'):t('on')}`;
   document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===CUR));
-  if(G.me){buildCard();if(G.state==='shop')renderShop()}
+  if(G.me&&!G.demo){buildCard();if(G.state==='shop')renderShop()}
 }
 $('btnMenu').onclick=()=>{if(!G.demo&&G.state!=='over')togglePause()};
 $('btnResume').onclick=togglePause;
-$('btnQuit').onclick=()=>{G.paused=false;$('pause').classList.add('hidden');$('shop').classList.add('hidden');toMenu()};
+$('btnQuit').onclick=toMenu;
 $('btnSound').onclick=()=>{muted=!muted;refreshLangUI()};
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
-$('btnStart').onclick=()=>{audio();$('menu').classList.add('hidden');$('console').classList.remove('hidden');$('board').classList.remove('hidden');newGame()};
-$('btnReady').onclick=()=>{if(G.state==='shop')startRound()};
-$('btnAgain').onclick=()=>{$('over').classList.add('hidden');toMenu()};
-function toMenu(){$('menu').classList.remove('hidden');$('console').classList.add('hidden');$('board').classList.add('hidden');$('tip').classList.add('hidden');$('log').innerHTML='';startDemo()}
+$('btnStart').onclick=()=>{audio();const name=readSettings();hideMenu();newGame([{name}],Math.max(1,+$('inBots').value))};
+$('btnReady').onclick=()=>{
+  if(G.state!=='shop')return;
+  if(isClient()){netSend({t:'ready'});NET.readySent=true}else readyUp(G.me);
+};
+$('btnAgain').onclick=toMenu;
+function toMenu(){
+  if(typeof netCleanup==='function')netCleanup();
+  G.paused=false;
+  ['pause','shop','over','console','board','tip'].forEach(id=>$(id).classList.add('hidden'));
+  $('menu').classList.remove('hidden');$('log').innerHTML='';startDemo();
+}
 
 /* Remember the menu choices between visits. */
 try{const o=JSON.parse(localStorage.getItem('nuff_opts')||'null');if(o){$('inName').value=o.name;$('inBots').value=o.n;$('inDiff').value=o.d;$('inRounds').value=o.r;$('inQuick').checked=o.q}}catch(e){}

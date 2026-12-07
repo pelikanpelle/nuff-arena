@@ -1,18 +1,53 @@
 'use strict';
-/* Nuff Arena – Partiklar, effekter och meddelanden */
+/* Nuff Arena – Partiklar, effekter och meddelanden
+   Effects are triggered through E(name, ...args). In an online game the host also records
+   each effect and sends it to the other players, who replay it on their screens. */
 
-/* ---------------- Partiklar & effekter ---------------- */
-function part(o){if(G.parts.length<1600)G.parts.push(Object.assign({z:0,vx:0,vy:0,vz:0,g:0,size:3,col:'#fff',add:true,shrink:true,life:.5},o,{ml:o.life||.5}))}
+function part(o){if(G.parts.length<1600)G.parts.push(Object.assign({z:0,vx:0,vy:0,vz:0,g:0,size:3,col:'#ffffff',add:true,shrink:true,life:.5},o,{ml:o.life||.5}))}
 function burst(x,y,z,n,cols,spd,size,life,g=200){for(let i=0;i<n;i++){const a=rand(0,TAU),v=rand(.2,1)*spd;part({x,y,z,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:rand(-.3,1)*spd,g,size:rand(.5,1)*size,col:cols[i%cols.length],life:rand(.5,1)*life})}}
-function ftext(x,y,txt,col){G.texts.push({x,y,z:52,txt,col,life:1.1})}
 function flash(x,y,col,r,life=.35){if(G.flashes.length<40)G.flashes.push({x,y,col,r,life,ml:life})}
 function explodeFx(x,y,col,big){flash(x,y,big?'#ff8a2a':col[0]==='#'?col:'#ff8a2a',big?220:110,big?.6:.35);burst(x,y,14,big?46:22,['#fff3a0','#ffb030',col,'#ff4a00'],big?260:170,big?7:5,.6);
   for(let i=0;i<(big?14:6);i++)part({x:x+rand(-10,10),y:y+rand(-10,10),z:10,vz:rand(20,60),size:rand(8,16),col:'rgba(60,50,45,.5)',add:false,life:rand(.6,1.1),shrink:false})}
 function jagged(x0,y0,x1,y1){const pts=[[x0,y0]],n=Math.max(4,hyp(x1-x0,y1-y0)/26|0);const nx=-(y1-y0),ny=x1-x0,l=hyp(nx,ny)||1;
-  for(let i=1;i<n;i++){const t=i/n,o=rand(-14,14);pts.push([x0+(x1-x0)*t+nx/l*o,y0+(y1-y0)*t+ny/l*o])}pts.push([x1,y1]);return pts}
+  for(let i=1;i<n;i++){const k=i/n,o=rand(-14,14);pts.push([Math.round(x0+(x1-x0)*k+nx/l*o),Math.round(y0+(y1-y0)*k+ny/l*o)])}pts.push([Math.round(x1),Math.round(y1)]);return pts}
 
 /* ---------------- Logg / meddelanden ---------------- */
 const tag=p=>`<span style="color:${p.color}">${esc(p.name)}</span>`;
-function log(html){if(G.demo)return;const d=document.createElement('div');d.innerHTML=html;$('log').appendChild(d);while($('log').children.length>6)$('log').firstChild.remove();setTimeout(()=>d.remove(),7200)}
-function announce(t,small){if(G.demo)return;const a=$('announce');a.className='';void a.offsetWidth;a.textContent=t;a.className='go'+(small?' small':'')}
-let errT=0;function errMsg(t){const e=$('err');e.textContent=t;e.className='show';clearTimeout(errT);errT=setTimeout(()=>e.className='',900);sfx('err')}
+const byId=id=>G.players.find(p=>p.id===id);
+function logLine(html){if(G.demo)return;const d=document.createElement('div');d.innerHTML=html;$('log').appendChild(d);while($('log').children.length>6)$('log').firstChild.remove();setTimeout(()=>d.remove(),7200)}
+function announce(txt,small){if(G.demo)return;const a=$('announce');a.className='';void a.offsetWidth;a.textContent=txt;a.className='go'+(small?' small':'')}
+let errT=0;function errMsg(txt){const e=$('err');e.textContent=txt;e.className='show';clearTimeout(errT);errT=setTimeout(()=>e.className='',900);sfx('err')}
+
+/* Every effect that can be shared over the network. Arguments must be plain data (numbers, strings, arrays). */
+const FX={
+  burst, flash,
+  explode:explodeFx,
+  dmg(id,x,y,amt){const p=byId(id);G.texts.push({x,y,z:52,txt:'-'+amt,col:p&&p===G.me?'#ff5a5a':'#ffd27a',life:1.1})},
+  lava(x,y,amt){G.texts.push({x,y,z:52,txt:'-'+amt,col:'#ff8a3a',life:1.1})},
+  bolt(pts){G.bolts.push({pts,life:.25,ml:.25})},
+  ring(x,y,col,r,life){G.bolts.push({ring:1,x,y,col,r,life,ml:life})},
+  scorch(x,y,r,a){G.scorch.push({x,y,r,a})},
+  killfx(x,y,col){burst(x,y,20,40,[col,'#ffb030','#ff4a00','#fff1a0'],240,7,.9);flash(x,y,'#ff7a20',160,.6);
+    for(let i=0;i<18;i++)part({x:x+rand(-14,14),y:y+rand(-8,8),z:rand(5,30),vz:rand(30,90),size:rand(10,20),col:'rgba(40,35,30,.5)',add:false,shrink:false,life:rand(.8,1.6)})},
+  shake(v){G.shake=Math.max(G.shake,v)},
+  sfx(n){sfx(n)},
+  ann(k,a){
+    if(G.demo)return;
+    switch(k){
+      case'round':announce(t('roundAnn',a));break;
+      case'count':announce(String(a));break;
+      case'go':announce(t('go'));break;
+      case'win':{const w=byId(a);announce(w===G.me?t('youWin'):t('otherWin',w?w.name:'?'));sfx(w===G.me?'win':'go');break}
+      case'draw':announce(t('draw'));sfx('go');break;
+      case'fallen':if(G.me&&G.me.id===a){G.targeting=null;announce(t('fallen'),true)}break;
+    }
+  },
+  log(k,a,b){
+    const A=byId(a),B=byId(b);if(!A)return;
+    if(k==='kill'&&B)logLine(t('logKill',tag(A),tag(B)));
+    else if(k==='lava')logLine(t('logLava',tag(A)));
+    else if(k==='win')logLine(`${t('logWin',tag(A),b)} <span style="color:#ffd54a">${t('pts')}</span>`);
+    else if(k==='left')logLine(t('logLeft',tag(A)));
+  }
+};
+function E(n,...a){FX[n](...a);if(NET.role==='host'&&NET.inGame)NET.ev.push([n,...a])}
