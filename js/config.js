@@ -11,7 +11,7 @@ const R0=480, RMIN=150, SPEED=128, PR=17, LAVA_DPS=15;
 const KNOCK_SCALE=.8, KNOCK_FRICTION=1.35, DASH_SPEED=760;
 /* The Shove (key X): every champion has it from the start. Press it, a short charge-up
    follows (a ring shows), then every foe close by is shoved away. */
-const MELEE={reach:22,windup:.4,cd:3,dmg:4,knock:240};
+const MELEE={reach:22,windup:.4,cd:5,dmg:4,knock:240};
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const hyp=Math.hypot;
