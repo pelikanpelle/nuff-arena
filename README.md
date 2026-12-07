@@ -66,7 +66,7 @@ To test online play on one computer, open the page with `?local` at the end of t
 ## Controls
 - **Right-click**: move
 - **G**: your character's unique spell (once per round)
-- **X**: The Shove, every champion has it from the start: a short charge-up (a ring shows), then it pushes away everyone nearby
+- **X**: The Shove, every champion has it from the start: a short charge-up (a ring shows, you stand frozen until shortly after), then it pushes away everyone nearby
 - **Q W E R A S D F**: spells (Blazing Nuffball, Thunder Slap, Wraith Seeker, Doomrock, Void Hop, Mirror Mail, Gale Shove, Abyss Swirl)
 - **Esc**: cancel aiming · **P / F10**: pause
 

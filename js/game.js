@@ -78,11 +78,12 @@ function startRound(){
   G.R=R0;themeAssets(G.map.theme);
   const n=G.players.length,off=rand(0,TAU);
   G.players.forEach((p,i)=>{const a=off+i/n*TAU,[sx,sy]=spawnPoint(a);p.maxhp=maxHpOf(p);p.rs=newRS();Object.assign(p,{x:sx,y:sy,kx:0,ky:0,vx:0,vy:0,tx:null,ty:null,hp:p.maxhp,alive:true,
-    wvx:0,wvy:0,px:undefined,py:undefined,cds:{},shield:0,dash:null,lastHitBy:null,lastHitTime:-99,cast:0,hitFlash:0,lavaAcc:0,sheep:0,leap:null,air:0,swing:null,swingT:0,meleeCd:0,face:Math.cos(a)>0?-1:1});if(UNIQ_PER==='round')p.uniqUsed=false;p.fs=p.face;p.ai.tgt=null;p.ai.wt=0});
+    wvx:0,wvy:0,px:undefined,py:undefined,cds:{},shield:0,dash:null,lastHitBy:null,lastHitTime:-99,cast:0,hitFlash:0,lavaAcc:0,sheep:0,leap:null,air:0,swing:null,swingT:0,meleeCd:0,frozen:0,face:Math.cos(a)>0?-1:1});if(UNIQ_PER==='round')p.uniqUsed=false;p.fs=p.face;p.ai.tgt=null;p.ai.wt=0});
   if(G.demo){G.state='play';return}
   G.state='countdown';G.timer=3.99;E('ann','round',G.round,THEME_ORDER.indexOf(G.map.theme));E('sfx','tick');
 }
 function endRound(){
+  for(const p of G.players)p.rs=p.rs||newRS();
   const alive=G.players.filter(p=>p.alive),w=alive[0]||null;G.state='roundEnd';G.timer=G.demo?2:ROUND_END_TIME;G.targeting=null;
   if(G.demo)return;
   if(w){w.wins++;w.points+=2;w.gold+=6;w.rs.win=1;w.rs.pts+=2;w.rs.place=1;E('ann','win',w.id);E('log','win',w.id,G.round)}
@@ -134,7 +135,7 @@ function kill(p){
 /* ---------------- Kasta besvärjelser ---------------- */
 function cast(p,id,tx,ty){
   if(id==='melee')return startShove(p);
-  if(!p.alive||!p.spells[id]||p.cds[id]>0||p.dash||p.leap||p.sheep>0||G.state!=='play')return false;
+  if(!p.alive||!p.spells[id]||p.cds[id]>0||p.dash||p.leap||p.sheep>0||p.swing||p.frozen>0||G.state!=='play')return false;
   const S=SPELLS[id];
   if(S.uniq){if(p.uniqUsed||uniqOf(p)!==id)return false;p.uniqUsed=true}
   else p.cds[id]=sv(p,id,'cd')*cdMul(p,id);
@@ -248,7 +249,7 @@ function melee(p,dt){
   p.meleeCd=(p.meleeCd||0)-dt;
   if(p.swing){ // charging up: a glowing ring shows it, then every foe close by gets shoved away
     const sw=p.swing;sw.t-=dt;p.swingT=Math.max(0,sw.t);
-    if(sw.t<=0){p.swing=null;p.swingT=0;p.meleeCd=MELEE.cd;
+    if(sw.t<=0){p.swing=null;p.swingT=0;p.meleeCd=MELEE.cd;p.frozen=MELEE.recover;
       if(!p.leap&&p.sheep<=0){const rad=p.r+MELEE.reach+14;let hit=0;
         for(const q of G.players){if(q===p||!q.alive||q.leap)continue;const dx=q.x-p.x,dy=q.y-p.y,d=hyp(dx,dy)||1;
           if(d<rad+q.r){damage(q,p,MELEE.dmg,dx/d,dy/d,MELEE.knock);hit++}}
@@ -258,7 +259,7 @@ function melee(p,dt){
 }
 function startShove(p){
   if(!p.alive||p.meleeCd>0||p.swing||p.dash||p.leap||p.sheep>0||G.state!=='play')return false;
-  p.swing={t:MELEE.windup};p.swingT=MELEE.windup;p.cast=MELEE.windup;E('sfx','squeak');return true;
+  p.swing={t:MELEE.windup};p.swingT=MELEE.windup;p.cast=MELEE.windup;p.tx=null;p.wvx=p.wvy=0;E('sfx','squeak');return true;
 }
 function world(dt){
   const playing=G.state==='play';
@@ -284,7 +285,9 @@ function world(dt){
     }else{
       // Walking: ease toward the wanted velocity so starts and stops feel smooth, and slow down near the target.
       let wx=0,wy=0;
-      if(p.tx!=null){const dx=p.tx-p.x,dy=p.ty-p.y,d=hyp(dx,dy);if(d<2.5){p.tx=null}else{const k=Math.min(1,d/16);wx=dx/d*k;wy=dy/d*k}}
+      if(p.frozen>0)p.frozen-=dt;
+      if(p.swing||p.frozen>0){p.wvx=p.wvy=0} // frozen by the Shove (a new move order waits until it ends)
+      else if(p.tx!=null){const dx=p.tx-p.x,dy=p.ty-p.y,d=hyp(dx,dy);if(d<2.5){p.tx=null}else{const k=Math.min(1,d/16);wx=dx/d*k;wy=dy/d*k}}
       const ease=1-Math.exp(-dt*20);const spd=SPEED*charOf(p).speed*(1+itemBonus(p,'boots','speed'))*(p.sheep>0?.75:1)*(p.inLava?theme().slow:1);p.wvx+=(wx*spd-p.wvx)*ease;p.wvy+=(wy*spd-p.wvy)*ease;
       const km=hyp(p.kx,p.ky),ctrl=clamp(1-km/340,.2,1);
       p.x+=(p.wvx*ctrl+p.kx)*dt;p.y+=(p.wvy*ctrl+p.ky)*dt;
