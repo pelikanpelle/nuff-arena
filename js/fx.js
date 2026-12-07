@@ -31,6 +31,9 @@ const FX={
     for(let i=0;i<3;i++)G.bolts.push({ring:1,x,y,col:'#ffb040',r:24+i*16,life:.5+i*.15,ml:.5+i*.15});
     for(let i=0;i<18;i++)part({x:x+rand(-14,14),y:y+rand(-8,8),z:rand(5,30),vz:rand(30,90),size:rand(10,20),col:'rgba(40,35,30,.5)',add:false,shrink:false,life:rand(.8,1.6)})},
   shake(v){G.shake=Math.max(G.shake,v)},
+  shove(x,y,r,col,hit){G.bolts.push({ring:1,x,y,col:'#ffffff',r:r*1.15,life:.3,ml:.3},{ring:1,x,y,col,r:r*.9,life:.42,ml:.42});
+    for(let i=0;i<18;i++){const a=i/18*TAU;part({x:x+Math.cos(a)*r*.5,y:y+Math.sin(a)*r*.5,z:4,vx:Math.cos(a)*220,vy:Math.sin(a)*220,vz:20,size:rand(3,5),col:'rgba(220,210,190,.6)',add:false,shrink:true,life:.35})}
+    if(hit){flash(x,y,'#ffe9a0',r*1.6,.25);G.shake=Math.max(G.shake,3)}},
   whirl(x,y,r){for(let i=0;i<3;i++)G.bolts.push({ring:1,x,y,col:'#e6edf3',r:r*(.6+i*.25),life:.3+i*.08,ml:.3+i*.08});burst(x,y,20,26,['#ffffff','#cfe8ff','#9aa0a6'],260,3,.35,0);flash(x,y,'#cfe8ff',r*1.4,.3)},
   gust(x,y,ang,range){for(let i=0;i<46;i++){const a=ang+rand(-.6,.6),v=rand(260,520);part({x:x+Math.cos(a)*20,y:y+Math.sin(a)*20,z:rand(4,30),vx:Math.cos(a)*v,vy:Math.sin(a)*v,size:rand(2,4),col:Math.random()<.5?'#e8f6ff':'#ffffff',life:range/v})}
     flash(x+Math.cos(ang)*range*.5,y+Math.sin(ang)*range*.5,'#cfe8ff',range*.6,.35)},

@@ -62,7 +62,7 @@ function startRound(){
   G.R=R0;themeAssets(G.map.theme);
   const n=G.players.length,off=rand(0,TAU);
   G.players.forEach((p,i)=>{const a=off+i/n*TAU,[sx,sy]=spawnPoint(a);Object.assign(p,{x:sx,y:sy,kx:0,ky:0,vx:0,vy:0,tx:null,ty:null,hp:p.maxhp,alive:true,
-    wvx:0,wvy:0,px:undefined,py:undefined,cds:{},shield:0,dash:null,lastHitBy:null,lastHitTime:-99,cast:0,hitFlash:0,lavaAcc:0,sheep:0,leap:null,air:0,swing:null,meleeCd:0,face:Math.cos(a)>0?-1:1});if(UNIQ_PER==='round')p.uniqUsed=false;p.fs=p.face;p.ai.tgt=null;p.ai.wt=0});
+    wvx:0,wvy:0,px:undefined,py:undefined,cds:{},shield:0,dash:null,lastHitBy:null,lastHitTime:-99,cast:0,hitFlash:0,lavaAcc:0,sheep:0,leap:null,air:0,swing:null,swingT:0,meleeCd:0,face:Math.cos(a)>0?-1:1});if(UNIQ_PER==='round')p.uniqUsed=false;p.fs=p.face;p.ai.tgt=null;p.ai.wt=0});
   if(G.demo){G.state='play';return}
   G.state='countdown';G.timer=3.99;E('ann','round',G.round,THEME_ORDER.indexOf(G.map.theme));E('sfx','tick');
 }
@@ -118,6 +118,7 @@ function cast(p,id,tx,ty){
   if(tx==null){tx=p.x+p.face;ty=p.y}
   let dx=tx-p.x,dy=ty-p.y;const dl=hyp(dx,dy)||1;dx/=dl;dy/=dl;
   if(Math.abs(dx)>.08)p.face=dx>0?1:-1;
+  p.ang=Math.atan2(dy,dx);
   switch(id){
     case'fireball':{const sp=SPELLS.fireball.speed;
       G.projs.push({type:'fire',x:p.x+dx*20,y:p.y+dy*20,vx:dx*sp,vy:dy*sp,life:SPELLS.fireball.range/sp,r:9,owner:p,dmg:sv(p,id,'dmg'),knock:sv(p,id,'knock'),col:'#ff8a1a'});E('sfx','fire');break}
@@ -220,19 +221,19 @@ function cosmetics(dt){
 
 function melee(p,dt){
   p.meleeCd=(p.meleeCd||0)-dt;
-  if(p.swing){ // winding up
-    const sw=p.swing;sw.t-=dt;
-    if(sw.t<=0){p.swing=null;p.meleeCd=MELEE.cd;const q=sw.target;
-      if(q&&q.alive&&!q.leap&&!p.leap&&p.sheep<=0){const dx=q.x-p.x,dy=q.y-p.y,d=hyp(dx,dy)||1;
-        if(d<p.r+q.r+MELEE.reach+12){if(Math.abs(dx)>4)p.face=dx>0?1:-1;
-          damage(q,p,MELEE.dmg,dx/d,dy/d,MELEE.knock);
-          E('burst',R1((p.x+q.x)/2),R1((p.y+q.y)/2),24,10,['#ffffff','#ffe9a0'],150,3,.3);E('sfx','smack')}}}
+  if(p.swing){ // charging up: a glowing ring shows it, then every foe close by gets shoved away
+    const sw=p.swing;sw.t-=dt;p.swingT=Math.max(0,sw.t);
+    if(sw.t<=0){p.swing=null;p.swingT=0;p.meleeCd=MELEE.cd;
+      if(!p.leap&&p.sheep<=0){const rad=p.r+MELEE.reach+14;let hit=0;
+        for(const q of G.players){if(q===p||!q.alive||q.leap)continue;const dx=q.x-p.x,dy=q.y-p.y,d=hyp(dx,dy)||1;
+          if(d<rad+q.r){damage(q,p,MELEE.dmg,dx/d,dy/d,MELEE.knock);hit++}}
+        E('shove',R1(p.x),R1(p.y),R1(rad),p.color,hit);E('sfx','smack')}}
     return;
   }
   if(p.meleeCd>0||p.dash||p.leap||p.sheep>0)return;
   let best=null,bd=1e9;
   for(const q of G.players){if(q===p||!q.alive||q.leap)continue;const d=hyp(q.x-p.x,q.y-p.y)-q.r-p.r;if(d<MELEE.reach&&d<bd){bd=d;best=q}}
-  if(best){p.swing={t:MELEE.windup,target:best};p.cast=MELEE.windup;if(Math.abs(best.x-p.x)>4)p.face=best.x>p.x?1:-1}
+  if(best){p.swing={t:MELEE.windup,target:best};p.cast=MELEE.windup;p.ang=Math.atan2(best.y-p.y,best.x-p.x);if(Math.abs(best.x-p.x)>4)p.face=best.x>p.x?1:-1}
 }
 function world(dt){
   const playing=G.state==='play';
@@ -263,6 +264,7 @@ function world(dt){
       const km=hyp(p.kx,p.ky),ctrl=clamp(1-km/340,.2,1);
       p.x+=(p.wvx*ctrl+p.kx)*dt;p.y+=(p.wvy*ctrl+p.ky)*dt;
       p.moving=hyp(p.wvx,p.wvy)>30;if(Math.abs(p.wvx)>25&&p.cast<=0)p.face=p.wvx>0?1:-1;
+      if(p.moving&&p.cast<=0)p.ang=Math.atan2(p.wvy,p.wvx);
     }
     const dec=Math.exp(-KNOCK_FRICTION*theme().friction*dt);p.kx*=dec;p.ky*=dec;
     const r=hyp(p.x,p.y);if(r>R0+240){p.x*=(R0+240)/r;p.y*=(R0+240)/r;p.kx*=.5;p.ky*=.5}

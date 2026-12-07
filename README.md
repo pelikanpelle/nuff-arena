@@ -22,6 +22,9 @@ Pick a champion in the menu, or **Random** to let fate decide each game. Each ha
 
 All characters are drawn in code (`js/chars.js`), no image files.
 
+## 3D champions (prototype)
+Tick **3D champions** in the main menu to see the Wizard, Dwarf and Giant as real 3D models (like Heroes III: rendered in code into sprites with 8 facing directions and walk/cast frames, `js/models3d.js`). The other champions still use the drawn style.
+
 ## Maps
 Every round gets a new map: a random **theme** and **shape** (round 1 is always the Lava Pit).
 
@@ -51,7 +54,7 @@ To test online play on one computer, open the page with `?local` at the end of t
 ## Controls
 - **Right-click**: move
 - **G**: your character's unique spell (once per round)
-- Melee is automatic: get close to a foe and your champion swings at them after a short wind-up
+- **The Shove** (automatic, every champion has it): when foes come close, your champion charges for half a second (a ring shows) and shoves away everyone nearby. Shown as the "Auto" button.
 - **Q W E R A S D F**: spells (Blazing Nuffball, Thunder Slap, Wraith Seeker, Doomrock, Void Hop, Mirror Mail, Gale Shove, Abyss Swirl)
 - **Esc**: cancel aiming · **P / F10**: pause
 
@@ -70,6 +73,7 @@ Swedish and English, switchable in the main menu. All text lives in `js/lang.js`
 | `js/ai.js` | Computer opponents |
 | `js/render.js` | Camera, lighting and drawing |
 | `js/chars.js` | Character, critter and prop drawings |
+| `js/models3d.js` | 3D champion prototype: tiny software 3D renderer + models |
 | `js/maps.js` | Map themes and shapes, hazard/floor/rock textures |
 | `js/fx.js` | Particles and effects |
 | `js/audio.js` | Sound effects, synthesised in the browser |

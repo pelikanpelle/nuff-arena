@@ -11,7 +11,7 @@ const R0=480, RMIN=150, SPEED=128, PR=17, LAVA_DPS=15;
 const KNOCK_SCALE=.8, KNOCK_FRICTION=1.35, DASH_SPEED=760;
 /* Automatic melee swing (like the basic attack in WC3): when a foe comes close, wind up
    briefly and smack them away if they are still within reach. */
-const MELEE={reach:16,windup:.45,cd:1.6,dmg:4,knock:210};
+const MELEE={reach:22,windup:.5,cd:1.8,dmg:4,knock:230};
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const hyp=Math.hypot;

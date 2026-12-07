@@ -210,6 +210,7 @@ const DRAW={peasant:drawPeasant,swordsman:drawSwordsman,dwarf:drawDwarf,giant:dr
 /* Draws any character at screen position (sx,sy). o: {char,t,moving,face,fs,cast,flash} */
 function drawCharacter(c,sx,sy,k,col,o){
   const ch=CHARS[o.char]?o.char:'wizard',C=CHARS[ch];
+  if(typeof has3D==='function'&&has3D(ch))return drawChar3D(c,sx,sy,k,col,Object.assign({},o,{char:ch}));
   if(ch==='wizard')return drawWarlock(c,sx,sy,k*C.size,col,o);
   c.save();c.translate(sx,sy);c.scale(k*C.size,k*C.size);
   const fly=ch==='gryphon'||ch==='angel';

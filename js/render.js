@@ -86,7 +86,7 @@ function drawEntity(e){
   const s=CAM.s;
   if(e.kind==='p'){const p=e.o,[px,py]=e.pos,[x,y0]=scr(px,py),air=(p.air||0)*s,y=y0-air,top=(p.sheep>0?30:charTop(p))*s;
     if(air>0){const k=Math.max(.35,1-air/(120*s));ctx.fillStyle=`rgba(0,0,0,${.45*k})`;ctx.beginPath();ctx.ellipse(x,y0,p.r*1.1*s*k,p.r*1.1*s*P*.7*k,0,0,TAU);ctx.fill()}
-    const o={char:p.char,t:G.time+p.id*1.7,moving:p.moving||!!p.dash,face:p.face,fs:p.fs,cast:p.cast,flash:p.hitFlash,noShadow:air>0,col:p.color};
+    const o={char:p.char,ang:p.ang,t:G.time+p.id*1.7,moving:p.moving||!!p.dash,face:p.face,fs:p.fs,cast:p.cast,flash:p.hitFlash,noShadow:air>0,col:p.color};
     ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=Math.max(2,2.6*s); // dark outline, like WC3 units
     if(p.sheep>0)drawSheep(ctx,x,y,s,o);else drawCharacter(ctx,x,y,s,p.color,o);
     ctx.shadowBlur=0;ctx.shadowColor='transparent';
@@ -186,6 +186,10 @@ function render(fdt=1/60){
     ctx.fillStyle='#d94fa8';ctx.beginPath();ctx.ellipse(tr.x,tr.y,17*wob,15/wob,0,0,TAU);ctx.fill();ctx.fillStyle='#ff8ad6';ctx.beginPath();ctx.ellipse(tr.x-3,tr.y-3,11*wob,9/wob,0,0,TAU);ctx.fill();
     ctx.fillStyle='#b83a8a';ctx.fillRect(tr.x+14,tr.y-3,7,6);ctx.globalAlpha=1}
   for(const b of G.bolts)if(b.ring){const f=1-b.life/b.ml;ctx.strokeStyle=rgba(b.col,1-f);ctx.lineWidth=4*(1-f)+1;ctx.beginPath();ctx.arc(b.x,b.y,(b.r||30)*(.3+f),0,TAU);ctx.stroke()}
+  for(const p of G.players)if(p.alive&&p.swingT>0){const[x,y]=ip(p),f=1-p.swingT/MELEE.windup,rad=p.r+MELEE.reach+14;
+    ctx.fillStyle=rgba(p.color,.08+f*.14);ctx.beginPath();ctx.arc(x,y,rad,0,TAU);ctx.fill();
+    ctx.strokeStyle=rgba(p.color,.35+f*.5);ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,rad*(1.35-f*.35),0,TAU);ctx.stroke();
+    ctx.strokeStyle=`rgba(255,255,255,${.25+f*.6})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,rad,-Math.PI/2,-Math.PI/2+f*TAU);ctx.stroke()}
   if(me&&me.alive){const[mx,my]=ip(me);ctx.strokeStyle='#38ff38';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(mx,my,me.r+6,0,TAU);ctx.stroke();
     if(G.state==='play'&&G.mouseIn&&!G.demo)drawAim(me,mx,my)}
   if(G.moveMark){const m=G.moveMark,f=m.t/.6;ctx.strokeStyle=`rgba(60,255,60,${f})`;ctx.lineWidth=2;for(let i=0;i<4;i++){const a=i*Math.PI/2+t*3,rr=6+f*10;ctx.beginPath();ctx.arc(m.x,m.y,rr,a,a+.9);ctx.stroke()}}

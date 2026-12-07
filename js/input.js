@@ -72,6 +72,7 @@ $('btnResume').onclick=togglePause;
 $('btnQuit').onclick=toMenu;
 $('btnSound').onclick=()=>{setMuted(!muted);refreshLangUI()};
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+$('in3d').checked=G.use3d;$('in3d').onchange=()=>{G.use3d=$('in3d').checked;try{localStorage.setItem('nuff_3d',G.use3d?'1':'0')}catch(e){}buildCharPicker()};
 $('btnStart').onclick=()=>{audio();const name=readSettings();hideMenu();newGame([{name,char:G.myChar}],Math.max(1,+$('inBots').value))};
 $('btnReady').onclick=()=>{
   if(G.state!=='shop')return;

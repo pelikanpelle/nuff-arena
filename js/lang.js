@@ -9,7 +9,7 @@ sv:{
   tagline:'Knuffa dina fiender ner i den glödande lavan, du ädle trollkarl! Den som står kvar sist tar hem rundan och äran.',
   name:'Ditt namn', defName:'Namnlös Trollkarl', language:'Språk',
   bots:'Motståndare', diff:'Svårighet', diffs:['Mjuk som en gröt','Lagom farlig','Djävulskt svår'],
-  rounds:'Antal rundor', quick:'Snabbkast', quickTxt:'kasta direkt mot muspekaren (för proffs)',
+  rounds:'Antal rundor', quick:'Snabbkast', quickTxt:'kasta direkt mot muspekaren (för proffs)', proto3d:'3D-gubbar', proto3dTxt:'prototyp: Trollkarl, Dvärg och Jätte i 3D',
   start:'Till strid!',
   help:'<b>Högerklick</b> gå &nbsp;·&nbsp; <b>Q</b> <b>W</b> <b>E</b> <b>R</b> <b>A</b> <b>S</b> <b>D</b> <b>F</b> trollformler &nbsp;·&nbsp; <b>Esc</b> ångra sikte &nbsp;·&nbsp; <b>P</b> paus<br>'+
        'Sikta: tryck tangenten, sikta och vänsterklicka där trollformeln ska landa. <b>Alt</b> visar namn. Mushjulet zoomar. Kommer någon för nära slår din kämpe automatiskt.<br>'+
@@ -46,6 +46,7 @@ sv:{
   waitOthers:'Väntar på de andra…', readyCount:(a,b)=>`${a} av ${b} trollkarlar är redo`,
   pauseOnline:'Striden pågår fortfarande för de andra!',
   pickChar:'Välj din kämpe',
+  meleeName:'Knuffen', passive:'automatisk', meleeDesc:'Ingår för alla kämpar. Kommer en fiende för nära laddar din kämpe automatiskt en halv sekund (en ring syns) och knuffar sedan iväg alla fiender som står nära.',
   themes:{lava:['Lavagropen','lavan'],ice:['Frusna sjön','isvattnet'],swamp:['Giftträsket','träsket'],void:['Avgrunden','avgrunden'],desert:['Kvicksandstemplet','kvicksanden']},
   randomName:'Slumpa', randomDesc:'Låt ödet välja! Du får en slumpad kämpe varje gång ett spel börjar. Spänning och fasa.', fateGave:c=>`Ödet gav dig: ${c}!`, stHp:'Liv', stSpeed:'Fart', stWeight:'Tyngd', stSize:'Storlek',
   uniqTag:'Unik', uniqOnce:'En gång per runda', uniqReady:'Redo att användas', uniqSpent:'Förbrukad',
@@ -86,7 +87,7 @@ en:{
   tagline:'Shove thine foes into the bubbling lava, noble wizard! The last one standing taketh the round and all the glory.',
   name:'Thy name', defName:'Nameless Wizard', language:'Language',
   bots:'Opponents', diff:'Difficulty', diffs:['Soft as porridge','Moderately perilous','Devilishly hard'],
-  rounds:'Rounds', quick:'Quick cast', quickTxt:'cast straight at the cursor (for veterans)',
+  rounds:'Rounds', quick:'Quick cast', quickTxt:'cast straight at the cursor (for veterans)', proto3d:'3D champions', proto3dTxt:'prototype: Wizard, Dwarf and Giant in 3D',
   start:'To battle!',
   help:'<b>Right-click</b> move &nbsp;·&nbsp; <b>Q</b> <b>W</b> <b>E</b> <b>R</b> <b>A</b> <b>S</b> <b>D</b> <b>F</b> spells &nbsp;·&nbsp; <b>Esc</b> cancel aim &nbsp;·&nbsp; <b>P</b> pause<br>'+
        'Aiming: press the key, aim, then left-click where the spell shall land. <b>Alt</b> shows names. Mouse wheel zooms. Get too close and thy champion strikes on its own.<br>'+
@@ -123,6 +124,7 @@ en:{
   waitOthers:'Waiting for the others…', readyCount:(a,b)=>`${a} of ${b} wizards are ready`,
   pauseOnline:'The battle still rageth on for the others!',
   pickChar:'Choose thy champion',
+  meleeName:'The Shove', passive:'automatic', meleeDesc:'Every champion has it. When a foe comes too close, thy champion charges up for half a second (a ring shows) and then shoves away every foe nearby.',
   themes:{lava:['The Lava Pit','the lava'],ice:['The Frozen Lake','the icy water'],swamp:['The Poison Bog','the bog'],void:['The Abyss','the abyss'],desert:['The Quicksand Temple','the quicksand']},
   randomName:'Random', randomDesc:'Let fate decide! Thou gettest a random champion every time a game begins. Thrills and dread.', fateGave:c=>`Fate hath given thee: ${c}!`, stHp:'Health', stSpeed:'Speed', stWeight:'Weight', stSize:'Size',
   uniqTag:'Unique', uniqOnce:'Once per round', uniqReady:'Ready to use', uniqSpent:'Spent',

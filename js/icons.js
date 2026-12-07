@@ -6,11 +6,13 @@ function drawIcon(c,id,S){
   const bg={fireball:['#6a2200','#1a0600'],lightning:['#16306a','#050a1a'],homing:['#43126a','#10031c'],meteor:['#5a2a10','#150804'],
             teleport:['#103e6a','#031020'],shield:['#0f5560','#021418'],thrust:['#3d4a5a','#0c1015'],gravity:['#25104a','#05020c'],
             sheep:['#4a6a2a','#10200a'],whirl:['#4a5560','#0c1015'],barrel:['#5a3a18','#140a04'],flop:['#4a5a2a','#101806'],
-            gust:['#2a5a7a','#06121c'],swap:['#6a5214','#1a1204'],cushion:['#6a1a4a','#1a0412'],chicken:['#6a5a1a','#1a1404']}[id]||['#333','#000'];
+            gust:['#2a5a7a','#06121c'],melee:['#5a4a30','#140e06'],swap:['#6a5214','#1a1204'],cushion:['#6a1a4a','#1a0412'],chicken:['#6a5a1a','#1a1404']}[id]||['#333','#000'];
   const g=c.createRadialGradient(S*.5,S*.45,2,S*.5,S*.5,S*.75);g.addColorStop(0,bg[0]);g.addColorStop(1,bg[1]);c.fillStyle=g;c.fillRect(0,0,S,S);
   c.save();c.scale(S/64,S/64);c.lineCap='round';c.lineJoin='round';
   const glow=(x,y,r,cols)=>{const gg=c.createRadialGradient(x,y,0,x,y,r);cols.forEach((col,i)=>gg.addColorStop(i/(cols.length-1),col));c.fillStyle=gg;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()};
   switch(id){
+    case'melee':for(let i=0;i<3;i++){c.strokeStyle=`rgba(255,240,200,${.8-i*.22})`;c.lineWidth=3-i*.6;c.beginPath();c.arc(32,34,12+i*8,0,TAU);c.stroke()}
+      c.fillStyle='#e8c4a0';c.beginPath();c.ellipse(32,34,9,8,0,0,TAU);c.fill();c.fillStyle='#c99c78';for(let k=0;k<4;k++)c.fillRect(25+k*4,27,3.2,4);c.strokeStyle='#5a3a1a';c.lineWidth=1.2;c.beginPath();c.ellipse(32,34,9,8,0,0,TAU);c.stroke();break;
     case'sheep':drawSheep(c,30,50,1.55,{t:0,face:1,col:'#ff7ad1'});c.fillStyle='#ffe14a';c.font='bold 14px Georgia';c.fillText('?',44,18);break;
     case'chicken':drawChicken(c,30,54,2.2,{t:.3,face:1});c.strokeStyle='#ff4a3a';c.lineWidth=2;for(const[x,y]of[[46,14],[52,22]]){c.beginPath();c.moveTo(x,y);c.lineTo(x+5,y-4);c.stroke()}break;
     case'barrel':drawBarrel(c,30,54,1.4,.6);c.strokeStyle='rgba(255,240,200,.6)';c.lineWidth=2;for(const y of[22,32,42]){c.beginPath();c.moveTo(4,y);c.lineTo(10,y);c.stroke()}break;

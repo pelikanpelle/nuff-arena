@@ -140,7 +140,7 @@ function snapshot(){
     p:G.players.map(p=>[p.id,R1(p.x),R1(p.y),Math.round(p.hp*10)/10,p.alive?1:0,p.face,p.cast>0?+p.cast.toFixed(2):0,p.shield>0?+p.shield.toFixed(2):0,
       p.dash?1:0,p.moving?1:0,p.inLava?1:0,p.hitFlash>0?1:0,p.kills,p.wins,p.deaths,p.points,p.gold,
       spellsOf(p).map(id=>p.spells[id]),ORDER.map(id=>p.cds[id]>0?+p.cds[id].toFixed(2):0),G.ready.has(p.id)?1:0,p.isBot?1:0,R1(p.kx),R1(p.ky),
-      p.sheep>0?+p.sheep.toFixed(2):0,R1(p.air),p.uniqUsed?1:0]),
+      p.sheep>0?+p.sheep.toFixed(2):0,R1(p.air),p.uniqUsed?1:0,+(p.ang||0).toFixed(2),p.swing?+p.swingT.toFixed(2):0,p.meleeCd>0?+p.meleeCd.toFixed(2):0]),
     pr:G.projs.map(q=>[PT.indexOf(q.type),R1(q.x),R1(q.y),R1(q.vx),R1(q.vy),q.r,q.rad||0]),
     tr:G.traps.map(q=>[R1(q.x),R1(q.y),q.arm>0?0:1]),
     m:G.meteors.map(m=>[R1(m.x),R1(m.y),+m.t.toFixed(2),m.d,m.r,+m.ang.toFixed(2)]),
@@ -198,7 +198,7 @@ function applySnap(s){
     if(a[11])p.hitFlash=Math.max(p.hitFlash,.12);
     p.kills=a[12];p.wins=a[13];p.deaths=a[14];p.points=a[15];p.gold=a[16];
     ORDER.forEach((id,i)=>{p.spells[id]=a[17][i];p.cds[id]=a[18][i]});p.spells[uniqOf(p)]=a[17][8];p.ready=!!a[19];p.isBot=!!a[20];p.kx=a[21];p.ky=a[22];
-    p.sheep=a[23];p.air=a[24];p.uniqUsed=!!a[25];
+    p.sheep=a[23];p.air=a[24];p.uniqUsed=!!a[25];p.ang=a[26];p.swingT=a[27]||0;p.meleeCd=a[28]||0;
   }
   // missiles: replace and keep moving them locally between snapshots
   G.projs=s.pr.map(q=>({type:PT[q[0]],x:q[1],y:q[2],px:q[1],py:q[2],vx:q[3],vy:q[4],r:q[5],rad:q[6],col:PCOL[PT[q[0]]]||'#ff8a1a'}));
@@ -220,7 +220,7 @@ function clientStep(dt){
   for(const p of G.players){
     if(!p.alive)continue;
     p.x+=(p.nx-p.x)*k;p.y+=(p.ny-p.y)*k;
-    p.cast-=dt;p.hitFlash-=dt;p.shield-=dt;if(p.sheep>0)p.sheep-=dt;
+    p.cast-=dt;p.hitFlash-=dt;p.shield-=dt;if(p.sheep>0)p.sheep-=dt;if(p.swingT>0)p.swingT-=dt;if(p.meleeCd>0)p.meleeCd-=dt;
     for(const id in p.cds)if(p.cds[id]>0)p.cds[id]-=dt;
   }
   for(const q of G.projs){q.x+=q.vx*dt;q.y+=q.vy*dt}

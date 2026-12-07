@@ -17,8 +17,8 @@ function buildCard(){
   const card=$('card');card.innerHTML='';
   for(const k in cardBtns)delete cardBtns[k];
   const ids=G.me?spellsOf(G.me):ORDER;
-  ['Q','W','E','R','A','S','D','F','G','X','C','V'].forEach((k,i)=>{
-    const id=ids[i],b=document.createElement('div');b.className='cbtn'+(id?'':' empty');
+  ['Q','W','E','R','A','S','D','F','G','Auto','C','V'].forEach((k,i)=>{
+    const id=i===9?'melee':ids[i],b=document.createElement('div');b.className='cbtn'+(id?'':' empty');
     if(id){b.dataset.id=id;const c=document.createElement('canvas');c.width=c.height=92;drawIcon(c.getContext('2d'),id,92);b.appendChild(c);
       b.insertAdjacentHTML('beforeend',`<span class="hk">${k}</span><div class="cd"></div><div class="pips"></div>`);
       b.addEventListener('mouseenter',()=>showTip(id));b.addEventListener('mouseleave',()=>$('tip').classList.add('hidden'));
@@ -33,7 +33,9 @@ function statLine(id,l){const S=SPELLS[id],L=t('st'),o=[];
   o.push(`${L.cd} ${fmt(svl(id,'cd',l))} ${L.s}`);if(S.dmg)o.push(`${L.dmg} ${fmt(svl(id,'dmg',l))}`);if(S.knock)o.push(`${L.knock} ${fmt(svl(id,'knock',l))}`);
   if(S.range&&id!=='fireball')o.push(`${L.range} ${fmt(svl(id,'range',l))}`);if(S.radius&&id==='meteor')o.push(`${L.radius} ${fmt(svl(id,'radius',l))}`);
   if(S.dur)o.push(`${L.dur} ${fmt(svl(id,'dur',l))} ${L.s}`);if(S.pull)o.push(`${L.pull} ${fmt(svl(id,'pull',l))}`);return o.join(' · ')}
-function showTip(id){if(!G.me)return;const S=SPELLS[id],l=G.me.spells[id],tip=$('tip');
+function showTip(id){if(!G.me)return;
+  if(id==='melee'){const tip=$('tip'),L=t('st');tip.innerHTML=`<div class="t">${t('meleeName')} <span>(${t('passive')})</span></div><div>${t('meleeDesc')}</div><div class="s">${L.cd} ${MELEE.cd} ${L.s} · ${L.dmg} ${MELEE.dmg} · ${L.knock} ${MELEE.knock}</div>`;tip.classList.remove('hidden');return}
+  const S=SPELLS[id],l=G.me.spells[id],tip=$('tip');
   tip.innerHTML=`<div class="t">${spellName(id)} <span>(${S.key})</span> ${S.uniq?`– ${t('uniqTag')}`:l?`– ${t('level')} ${l}`:''}</div><div>${spellDesc(id)}</div><div class="s">${statLine(id,Math.max(1,l))}</div>${l?'':`<div style="color:#ff8a5a;margin-top:4px">${t('notLearnedTip')}</div>`}`;
   tip.classList.remove('hidden')}
 const pipsH=l=>Array.from({length:l},()=>'<i></i>').join('');
@@ -67,6 +69,8 @@ function hud(dt){
   }
   setText($('goldTxt'),String(me.gold));
   const rt=G.roundTime|0;setText($('timeTxt'),`${rt/60|0}:${String(rt%60).padStart(2,'0')}`);
+  {const b=cardBtns.melee;if(b){const cd=me.meleeCd>0?me.meleeCd:0,charging=me.swingT>0;b.el.classList.toggle('active',charging);
+    const key=charging?'360|!':cd>0?Math.round(cd/MELEE.cd*180)*2+'|':'';if(key!==b.cdKey){b.cdKey=key;if(key){const[f,txt]=key.split('|');b.cd.style.background=charging?'rgba(255,255,255,.25)':`conic-gradient(rgba(0,0,0,.72) 0 ${f}deg,transparent ${f}deg)`;b.cd.textContent=txt}else{b.cd.style.background='';b.cd.textContent=''}}}}
   for(const id of spellsOf(me)){const b=cardBtns[id];if(!b)continue;const l=me.spells[id],cd=me.cds[id]||0,uq=!!SPELLS[id].uniq;
     b.el.classList.toggle('locked',!l||(uq&&me.uniqUsed));b.el.classList.toggle('active',G.targeting===id);b.el.classList.toggle('uniq',uq);
     if(b.lv!==l){b.pips.innerHTML=uq?'':pipsH(l);b.lv=l}
