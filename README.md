@@ -95,6 +95,8 @@ Swedish and English, switchable in the main menu. All text lives in `js/lang.js`
 | `js/net.js` | Online play: lobby, host snapshots, guests |
 | `js/main.js` | Main loop (fixed 120 Hz simulation, interpolated rendering) |
 
+Before pushing a release, run `python3 tools/bump-version.py`: it stamps a version on every css/js link so browsers never mix old cached files with new ones.
+
 No build step or dependencies: plain JavaScript files loaded in order, so the game also runs by opening `index.html` directly.
 
 ## Hosting
