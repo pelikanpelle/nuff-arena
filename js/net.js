@@ -83,7 +83,7 @@ async function hostCreate(tries=0){
   const code=makeCode();
   NET.role='host';NET.inGame=false;NET.lobby=[];NET.code=code;lockTabs(true);
   const peer=new NuffPeer(PEER_PREFIX+code,{debug:0});NET.peer=peer;
-  peer.on('open',()=>{status('hostStatus','');$('roomCode').textContent=code;$('hostIdle').classList.add('hidden');$('hostRoom').classList.remove('hidden');hostBroadcastLobby()});
+  peer.on('open',()=>{track('online-room-created');status('hostStatus','');$('roomCode').textContent=code;$('hostIdle').classList.add('hidden');$('hostRoom').classList.remove('hidden');hostBroadcastLobby()});
   peer.on('error',e=>{
     if(e.type==='unavailable-id'&&tries<3){netCleanup();hostCreate(tries+1);return}
     if(NET.role==='host'&&!NET.inGame)status('hostStatus',t('netErr',e.type||e));
@@ -132,7 +132,7 @@ function hostStart(){
   const bots=Math.min(+$('inBots').value,MAX_PLAYERS-humans.length);
   if(humans.length+bots<2){status('hostStatus',t('needTwo'));return}
   NET.inGame=true;NET.ev=[];NET.acc=0;
-  hideMenu();newGame(humans,bots,{allRandom:G.allRandom});
+  hideMenu();newGame(humans,bots,{allRandom:G.allRandom});track('online-game-started');track('online-players-'+humans.length);track('champion-'+G.me.char);
   const roster=G.players.map(q=>[q.id,q.name,q.color,q.isBot?1:0,q.char]);
   for(const p of G.players)if(p.conn)safeSend(p.conn,{t:'start',you:p.id,mr:G.maxRounds,roster});
   sendSnap();
@@ -161,7 +161,7 @@ async function joinRoom(){
   const peer=new NuffPeer(undefined,{debug:0});NET.peer=peer;
   peer.on('open',()=>{
     const c=peer.connect(PEER_PREFIX+code,{reliable:true,serialization:'json'});NET.conn=c;
-    c.on('open',()=>{status('joinStatus','');c.send({t:'hello',name:cleanName($('inName').value),char:G.myChar,v:1});
+    c.on('open',()=>{track('online-joined');status('joinStatus','');c.send({t:'hello',name:cleanName($('inName').value),char:G.myChar,v:1});
       $('joinBtns').classList.add('hidden');$('joinIdle').classList.add('hidden');$('joinRoom').classList.remove('hidden')});
     c.on('data',clientOnData);
     c.on('close',hostLost);

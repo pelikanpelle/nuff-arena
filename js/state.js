@@ -15,3 +15,7 @@ function makePlayer(i,name,isBot,char){
     spells,cds:{},gold:12,kills:0,wins:0,deaths:0,points:0,shield:0,hitFlash:0,cast:0,dash:null,lastHitBy:null,lastHitTime:-99,
     inLava:false,lavaAcc:0,moving:false,wvx:0,wvy:0,fs:1,px:0,py:0,nx:0,ny:0,ready:false,sheep:0,leap:null,air:0,uniqUsed:false,items:[],dmgTotal:0,rs:null,ai:{t:rand(0,.5),wt:0,tgt:null}};
 }
+
+/* Count a game event in GoatCounter (shows up under "events" on the stats page).
+   Does nothing if the counter is blocked or not loaded. */
+function track(name){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:name,title:name,event:true})}catch(e){}}

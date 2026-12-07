@@ -93,6 +93,7 @@ function endRound(){
   for(const p of G.players)p.gold+=8;
 }
 function gameOver(){
+  if(!G.demo)track('game-finished');
   G.state='over';hideShop();
   const list=[...G.players].sort((a,b)=>b.points-a.points||b.wins-a.wins||b.kills-a.kills);
   $('overTitle').textContent=list[0]===G.me?t('overWin'):t('overOther',list[0].name);

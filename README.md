@@ -99,5 +99,8 @@ Before pushing a release, run `python3 tools/bump-version.py`: it stamps a versi
 
 No build step or dependencies: plain JavaScript files loaded in order, so the game also runs by opening `index.html` directly.
 
+## Visitor stats
+GoatCounter (free, no cookies): see https://pelikanpelle.goatcounter.com. Besides page views it counts events: games vs the computer, online rooms created/joined/started, number of online players, finished games and which champions are played.
+
 ## Hosting
 The game is a static page. To publish it with GitHub Pages, go to **Settings → Pages**, choose **Deploy from a branch**, then pick `main` and `/ (root)`. It will be live at `https://pelikanpelle.github.io/nuff-arena/`.
