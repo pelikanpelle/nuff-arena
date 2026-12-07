@@ -225,7 +225,7 @@ function update(dt){
         G.roundTime+=dt;
         const sd=G.roundTime>=SUDDEN_AT;
         if(sd&&!G.sudden){G.sudden=true;E('ann','sudden');E('sfx','boom');E('shake',6)}
-        if(G.roundTime>12){const min=sd?SUDDEN_RMIN:RMIN,rate=theme().shrink*(sd?SUDDEN_SHRINK:1);if(G.R>min)G.R=Math.max(min,G.R-rate*dt)}
+        if(G.roundTime>12){const min=sd?SUDDEN_RMIN:RMIN,rate=sd?SUDDEN_RATE:theme().shrink;if(G.R>min)G.R=Math.max(min,G.R-rate*dt)}
         if(G.players.filter(p=>p.alive).length<=1||G.roundTime>=ROUND_LIMIT)endRound();
       }else{G.timer-=dt;if(!G.demo&&G.timer<ROUND_END_TIME-1.4&&!G.statsShown){G.statsShown=true;showRoundStats()}
         if(G.timer<=0){G.statsShown=false;hideRoundStats();if(G.demo)startRound();else if(G.round>=G.maxRounds)gameOver();else openShop()}}
@@ -262,6 +262,8 @@ function melee(p,dt){
       if(!p.leap&&p.sheep<=0){const rad=p.r+MELEE.reach+14;let hit=0;
         for(const q of G.players){if(q===p||!q.alive||q.leap)continue;const dx=q.x-p.x,dy=q.y-p.y,d=hyp(dx,dy)||1;
           if(d<rad+q.r){damage(q,p,MELEE.dmg,dx/d,dy/d,MELEE.knock);hit++}}
+        // a whiff costs a little health (never the last of it)
+        if(!hit&&MELEE.miss>0){const loss=Math.min(MELEE.miss,Math.max(0,p.hp-1));if(loss>0){p.hp-=loss;p.hitFlash=.12;E('dmg',p.id,R1(p.x),R1(p.y),loss)}}
         E('shove',R1(p.x),R1(p.y),R1(rad),p.color,hit);E('sfx','smack')}}
     return;
   }

@@ -30,7 +30,7 @@ Tick **3D champions** in the main menu to see the Wizard, Dwarf and Giant as rea
 ## Points and stats
 - 1 point for every foe you shove into the hazard, 2 points for winning the round (last one standing)
 - 1 point per 40 damage you deal (`DMG_PER_POINT` in `js/config.js`)
-- After every round a results screen shows kills, damage dealt and taken, points with a breakdown,
+- After every round a results screen shows, for each player: foes shoved out, damage dealt and taken, this round's points with what they came from, and the game total (your own row is highlighted). It also shows
   the round winner and awards: The Bloodbath (most damage), King of Shoves, Hardest Hit,
   Bathed in Lava (most hazard damage) and Living Punching Bag. The standings show total damage too.
 
@@ -53,7 +53,7 @@ Every round gets a new map: a random **theme** and **shape** (round 1 is always 
 Shapes: round, square, cross, four-leaf clover, and a ring with a hole in the middle. All maps are generated in code (`js/maps.js`).
 
 ## Round time limit
-A round lasts at most **2 minutes**. The clock in the top bar counts down. At 0:30 left comes **sudden death**: the clock turns red and the arena shrinks fast. If several are still standing when time runs out, the one with the most health wins the round (equal health is a draw). Tune `SUDDEN_AT` and `ROUND_LIMIT` in `js/config.js`.
+A round lasts at most **90 seconds**. The clock in the top bar counts down. With 10 seconds left comes **sudden death**: the clock turns red and the arena shrinks to a tiny island, room for about two champions. If several are still standing when time runs out, the one with the most health wins the round (equal health is a draw). Tune `SUDDEN_AT` and `ROUND_LIMIT` in `js/config.js`.
 
 ## Spell levels
 Spells can be trained up to **level 7** in the shop. Levels keep getting stronger (more damage and push, longer range, shorter cooldown), so investing in one spell pays off.
@@ -72,7 +72,7 @@ To test online play on one computer, open the page with `?local` at the end of t
 - **Right-click**: move
 - **Casting**: press the spell key, aim, then left-click where it should go (right-click or Esc cancels). Tick **Quick cast** in the menu to cast at the mouse the moment you press the key
 - **G**: your character's unique spell (once per round)
-- **X**: The Shove, every champion has it from the start: a short charge-up (a ring shows, you stand frozen until shortly after), then it pushes away everyone nearby. 0.4 s charge, 5 s cooldown
+- **X**: The Shove, every champion has it from the start: a short charge-up (a ring shows, you stand frozen until shortly after), then it pushes away everyone nearby. 0.4 s charge, 5 s cooldown, and a miss (nobody hit) costs you 6 health
 - **Q W E R A S D F**: spells (Blazing Nuffball, Thunder Slap, Wraith Seeker, Doomrock, Void Hop, Mirror Mail, Gale Shove, Abyss Swirl)
 - **Esc**: cancel aiming · **P / F10**: pause (not online)
 - **Space** or the **Fast forward** button: when you have fallen in a game against computer players, watch the rest of the round at 8× speed

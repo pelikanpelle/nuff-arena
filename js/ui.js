@@ -167,11 +167,12 @@ document.querySelectorAll('[data-shoptab]').forEach(b=>b.onclick=()=>{G.shopTab=
 function awardsFor(list){
   const best=(f,min=0)=>{let b=null;for(const p of list){if(!p.rs)continue;const v=f(p);if(v>min&&(!b||v>f(b)))b=p}return b};
   const A=[];const push=(key,p,val)=>{if(p)A.push({key,p,val})};
-  push('awDmg',best(p=>p.rs.dmg),p=>Math.round(p.rs.dmg));
-  push('awKills',best(p=>p.rs.kills),p=>p.rs.kills);
-  push('awHit',best(p=>p.rs.maxHit),p=>Math.round(p.rs.maxHit));
-  push('awHaz',best(p=>p.rs.haz,3),p=>Math.round(p.rs.haz));
-  push('awTaken',best(p=>p.rs.taken),p=>Math.round(p.rs.taken));
+  const dmgU=v=>`${Math.round(v)} ${t('uDmg')}`;
+  push('awDmg',best(p=>p.rs.dmg),p=>dmgU(p.rs.dmg));
+  push('awKills',best(p=>p.rs.kills),p=>`${p.rs.kills} ${t('uKills')}`);
+  push('awHit',best(p=>p.rs.maxHit),p=>dmgU(p.rs.maxHit));
+  push('awHaz',best(p=>p.rs.haz,3),p=>dmgU(p.rs.haz));
+  push('awTaken',best(p=>p.rs.taken),p=>dmgU(p.rs.taken));
   return A;
 }
 let _rsTimers=[];
@@ -181,12 +182,14 @@ function showRoundStats(){
   $('rsBody').innerHTML=`<div class="rs-title">${esc(t('roundOf',G.round,G.maxRounds))} – ${esc(t('results'))}</div>
     <div class="rs-top"><div class="rs-mvp"><canvas id="rsPort" width="180" height="200"></canvas>
       <div class="rs-mvpname" style="color:${win?win.color:'#ccc'}">${win?esc(win.name):esc(t('draw'))}</div><div class="rs-mvpsub">${win?esc(t('roundWinner')):''}</div></div>
-      <table class="rs-table"><tr><th>${t('thPlayer')}</th><th>${t('thKills')}</th><th>${t('stDmgDealt')}</th><th>${t('stDmgTaken')}</th><th>${t('stPts')}</th></tr>
-      ${list.map((p,i)=>`<tr class="rs-row" style="animation-delay:${.15+i*.12}s"><td style="color:${p.color}">${esc(p.name)} <i>${esc(charName(p.char))}</i></td>
+      <div class="rs-right"><table class="rs-table"><tr><th></th><th>${t('thPlayer')}</th><th title="${esc(t('rsOutT'))}">${t('rsOut')}</th><th title="${esc(t('rsDmgT'))}">${t('stDmgDealt')}</th><th title="${esc(t('rsTakenT'))}">${t('stDmgTaken')}</th><th>${t('rsPts')}</th><th title="${esc(t('rsTotalT'))}">${t('rsTotal')}</th></tr>
+      ${list.map((p,i)=>{const why=[p.rs.win?t('whyWin'):'',p.rs.kills?t('whyKills',p.rs.kills):'',p.rs.dmgPts?t('whyDmg',p.rs.dmgPts,Math.round(p.rs.dmg)):''].filter(Boolean).join(' · ')||t('whyNone');
+        return`<tr class="rs-row${p===G.me?' rs-me':''}" style="animation-delay:${.15+i*.12}s"><td class="rs-rank">${i+1}.</td><td style="color:${p.color}">${esc(p.name)}${p===G.me?' <span class="rs-you">'+esc(t('you'))+'</span>':''} <i>${esc(charName(p.char))}</i></td>
         <td><b data-to="${p.rs.kills}">0</b></td><td><b data-to="${Math.round(p.rs.dmg)}">0</b></td><td><b data-to="${Math.round(p.rs.taken)}">0</b></td>
-        <td class="rs-pts">+<b data-to="${p.rs.pts}">0</b> <span class="rs-why">${[p.rs.kills?`${p.rs.kills} ${t('ptKills')}`:'',p.rs.win?`2 ${t('ptWin')}`:'',p.rs.dmgPts?`${p.rs.dmgPts} ${t('ptDmg')}`:''].filter(Boolean).join(' · ')}</span></td></tr>`).join('')}</table></div>
+        <td class="rs-pts">+<b data-to="${p.rs.pts}">0</b><span class="rs-why">${esc(why)}</span></td><td class="rs-tot"><b data-to="${p.points}">0</b></td></tr>`}).join('')}</table>
+      <div class="rs-how">${t('rsHow',DMG_PER_POINT)}</div></div></div>
     <div class="rs-awards">${aw.map((a,i)=>`<div class="rs-award" style="animation-delay:${1.1+i*.35}s"><div class="rs-aw-t">${esc(t(a.key,hazName()))}</div><canvas data-awp="${a.p.id}" width="90" height="90"></canvas>
-      <div class="rs-aw-n" style="color:${a.p.color}">${esc(a.p.name)}</div><div class="rs-aw-v">${a.val(a.p)}</div></div>`).join('')}</div>`;
+      <div class="rs-aw-n" style="color:${a.p.color}">${esc(a.p.name)}</div><div class="rs-aw-v">${esc(a.val(a.p))}</div><div class="rs-aw-d">${esc(t(a.key+'D',hazName()))}</div></div>`).join('')}</div>`;
   $('rstats').classList.remove('hidden');
   if(win){const c=$('rsPort').getContext('2d'),C=charOf(win),k=Math.min(2.8,150/(C.h*C.size+12));const gr=c.createRadialGradient(90,110,10,90,110,100);gr.addColorStop(0,rgba(win.color,.45));gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(0,0,180,200);
     drawCharacter(c,win.char==='gryphon'?80:90,186,k,win.color,{char:win.char,t:G.time,moving:false,face:1,ang:Math.PI/2})}

@@ -7,8 +7,9 @@
 const $=id=>document.getElementById(id);
 const TAU=Math.PI*2, P=0.72;              // P = kamerans "lutning" (perspektiv på marken)
 const R0=480, RMIN=150, SPEED=128, PR=17, LAVA_DPS=15;
-// round time limit: sudden death (the arena shrinks fast) from SUDDEN_AT, and at ROUND_LIMIT the healthiest survivor wins
-const SUDDEN_AT=90, ROUND_LIMIT=120, SUDDEN_RMIN=40, SUDDEN_SHRINK=3;
+// round time limit: sudden death from SUDDEN_AT (the arena shrinks to a tiny island of SUDDEN_RMIN, SUDDEN_RATE per second),
+// and at ROUND_LIMIT the healthiest survivor wins
+const SUDDEN_AT=80, ROUND_LIMIT=90, SUDDEN_RMIN=34, SUDDEN_RATE=45;
 // fast forward speed when you have fallen in a game vs computer players
 const FF_SPEED=8;
 /* Knockback feel: hits push a bit softer but slide longer (WC3 Warlocks style slide). */
@@ -17,7 +18,7 @@ const KNOCK_SCALE=.8, KNOCK_FRICTION=1.35, DASH_SPEED=760;
    follows (a ring shows), then every foe close by is shoved away. */
 /* Points: 1 per foe shoved into the hazard, 2 for winning the round, and 1 per DMG_PER_POINT damage dealt. */
 const DMG_PER_POINT=40,ROUND_END_TIME=8;
-const MELEE={reach:22,windup:.4,cd:5,dmg:4,knock:240,recover:.3}; // you are frozen while charging and for `recover` s after
+const MELEE={reach:22,windup:.4,cd:5,dmg:4,knock:240,recover:.3,miss:6}; // miss: health you lose if the shove hits nobody // you are frozen while charging and for `recover` s after
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const hyp=Math.hypot;

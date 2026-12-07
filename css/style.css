@@ -238,3 +238,18 @@ canvas.islot{cursor:help}
 .ffbtn small{opacity:.6;font-size:12px;margin-left:8px}
 #timeTxt.sudden{color:#ff5a3a;animation:sdpulse .8s ease-in-out infinite}
 @keyframes sdpulse{50%{opacity:.45}}
+/* round results: clearer table */
+.rs-right{flex:1;min-width:0}
+.rs-right .rs-table{width:100%}
+.rs-table th[title]{cursor:help;text-decoration:underline dotted rgba(185,156,92,.5)}
+.rs-rank{color:#8a7a5a;width:22px}
+.rs-me td{background:rgba(255,210,100,.09)}
+.rs-me td:first-child{box-shadow:inset 3px 0 0 #ffd54a}
+.rs-you{color:#ffd54a;font-size:12px}
+.rs-tot b{color:#ffe08a;font-family:"Cinzel",Georgia,serif;font-size:17px}
+.rs-how{margin-top:8px;color:#a8977a;font-size:12px;text-align:center}
+.rs-how b{color:#d8c08a;font-weight:normal}
+.rs-aw-v{font-size:16px!important}
+.rs-aw-d{color:#a8977a;font-size:11px;margin-top:2px}
+.rs-table td:nth-child(2),.rs-table th:nth-child(2){text-align:left}
+.rs-table th{vertical-align:bottom}
