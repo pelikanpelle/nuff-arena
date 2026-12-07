@@ -30,6 +30,13 @@ const FX={
   killfx(x,y,col){burst(x,y,20,40,[col,'#ffb030','#ff4a00','#fff1a0'],240,7,.9);flash(x,y,'#ff7a20',160,.6);
     for(let i=0;i<18;i++)part({x:x+rand(-14,14),y:y+rand(-8,8),z:rand(5,30),vz:rand(30,90),size:rand(10,20),col:'rgba(40,35,30,.5)',add:false,shrink:false,life:rand(.8,1.6)})},
   shake(v){G.shake=Math.max(G.shake,v)},
+  whirl(x,y,r){for(let i=0;i<3;i++)G.bolts.push({ring:1,x,y,col:'#e6edf3',r:r*(.6+i*.25),life:.3+i*.08,ml:.3+i*.08});burst(x,y,20,26,['#ffffff','#cfe8ff','#9aa0a6'],260,3,.35,0);flash(x,y,'#cfe8ff',r*1.4,.3)},
+  gust(x,y,ang,range){for(let i=0;i<46;i++){const a=ang+rand(-.6,.6),v=rand(260,520);part({x:x+Math.cos(a)*20,y:y+Math.sin(a)*20,z:rand(4,30),vx:Math.cos(a)*v,vy:Math.sin(a)*v,size:rand(2,4),col:Math.random()<.5?'#e8f6ff':'#ffffff',life:range/v})}
+    flash(x+Math.cos(ang)*range*.5,y+Math.sin(ang)*range*.5,'#cfe8ff',range*.6,.35)},
+  swapfx(x1,y1,x2,y2){for(const[x,y]of[[x1,y1],[x2,y2]]){burst(x,y,24,26,['#ffe27a','#ffffff','#fff3b0'],180,4,.6,0);G.bolts.push({ring:1,x,y,col:'#ffe27a',r:40,life:.5,ml:.5});flash(x,y,'#ffd84a',110,.5)}},
+  poof(x,y){for(let i=0;i<16;i++)part({x:x+rand(-12,12),y:y+rand(-8,8),z:rand(10,40),vz:rand(10,40),size:rand(7,13),col:'rgba(255,255,255,.8)',add:false,shrink:false,life:rand(.5,.9)})},
+  fart(x,y){for(let i=0;i<22;i++)part({x:x+rand(-10,10),y:y+rand(-6,6),z:rand(2,20),vx:rand(-60,60),vy:rand(-40,40),vz:rand(20,70),size:rand(9,16),col:'rgba(150,190,90,.55)',add:false,shrink:false,life:rand(.8,1.4)});
+    burst(x,y,6,20,['#ff7ad1','#ffb0e0'],220,4,.5);flash(x,y,'#ff7ad1',120,.4);sfx('fart')},
   sfx(n){sfx(n)},
   ann(k,a){
     if(G.demo)return;

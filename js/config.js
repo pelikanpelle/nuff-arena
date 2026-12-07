@@ -42,3 +42,44 @@ const DIFF=[{think:.5,err:.32,dodge:.15,aggr:.45},{think:.3,err:.16,dodge:.45,ag
    so a missile visually passes straight through the mouse cursor. */
 const AIMZ={fireball:16,homing:18,gravity:20,lightning:22};
 const SPELLCOL={fireball:'#ffb040',lightning:'#9fd8ff',homing:'#d090ff',meteor:'#ff6a2a',teleport:'#7ec8ff',shield:'#6ff6ff',thrust:'#e8f4ff',gravity:'#a070ff'};
+
+/* ---------------- Kämpar / Characters ----------------
+   size: body size (hitbox and drawing), speed: walking speed, knock: how far they fly when hit
+   (lower = heavier), hp: health, h: drawn height (for the health bar). Special abilities:
+   cdMul all cooldowns, thrustKnock/thrustCd for Gale Shove, teleCd for Void Hop,
+   lavaMul lava damage, regen health per second while on stone. */
+const CHARS={
+  wizard:   {size:1,   speed:1,    knock:1,    hp:100, h:62, cdMul:.9},
+  swordsman:{size:1.05,speed:1.04, knock:.95,  hp:100, h:60, thrustKnock:1.35, thrustCd:.75},
+  dwarf:    {size:.82, speed:.9,   knock:.78,  hp:112, h:46},
+  giant:    {size:1.38,speed:.84,  knock:.68,  hp:125, h:84},
+  gryphon:  {size:1.12,speed:1.2,  knock:1.15, hp:90,  h:58, lavaMul:.5},
+  angel:    {size:1,   speed:1.05, knock:1.05, hp:95,  h:70, regen:2.2},
+  jester:   {size:.95, speed:1.12, knock:1.1,  hp:95,  h:62, teleCd:.6},
+  peasant:  {size:.98, speed:1.06, knock:.92,  hp:105, h:60}
+};
+const CHAR_ORDER=Object.keys(CHARS);
+const charOf=p=>CHARS[p.char]||CHARS.wizard;
+function cdMul(p,id){const c=charOf(p);let m=c.cdMul||1;if(id==='thrust'&&c.thrustCd)m*=c.thrustCd;if(id==='teleport'&&c.teleCd)m*=c.teleCd;return m}
+
+/* ---------------- Unika trollformler / Unique spells (key G) ----------------
+   One per character, usable ONCE per game (set UNIQ_PER to 'round' for once per round).
+   Because there is only one shot they hit harder than normal spells. They are balanced
+   against each other: similar total damage and push, delivered in different wonky ways. */
+const UNIQ_PER='game';
+Object.assign(SPELLS,{
+  sheep:  {key:'G',uniq:1,cd:0,dmg:6,dur:2.6,speed:540,range:720},
+  whirl:  {key:'G',uniq:1,self:1,cd:0,dmg:16,knock:480,radius:95},
+  barrel: {key:'G',uniq:1,cd:0,dmg:14,knock:430,speed:340,life:2.6},
+  flop:   {key:'G',uniq:1,cd:0,dmg:18,knock:520,radius:115,range:340},
+  gust:   {key:'G',uniq:1,cd:0,dmg:8,knock:560,range:320},
+  swap:   {key:'G',uniq:1,cd:0,dmg:8,speed:680,range:700},
+  cushion:{key:'G',uniq:1,cd:0,dmg:18,knock:600,range:240},
+  chicken:{key:'G',uniq:1,cd:0,pecks:8,dmg:2.5,knock:190,speed:240}
+});
+const UNIQ={wizard:'sheep',swordsman:'whirl',dwarf:'barrel',giant:'flop',gryphon:'gust',angel:'swap',jester:'cushion',peasant:'chicken'};
+const uniqOf=p=>UNIQ[p.char]||'sheep';
+const spellsOf=p=>[...ORDER,uniqOf(p)];
+KEYMAP.KeyG='__uniq';
+Object.assign(AIMZ,{sheep:16,swap:18});
+Object.assign(SPELLCOL,{sheep:'#ffffff',whirl:'#e6edf3',barrel:'#c08040',flop:'#a9b47e',gust:'#cfe8ff',swap:'#ffe27a',cushion:'#ff7ad1',chicken:'#ffcf5a'});

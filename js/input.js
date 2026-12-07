@@ -8,7 +8,7 @@ function aimPoint(id){const z=AIMZ[id]||0;return toWorld(G.mx,G.my+z*CAM.s)}
 
 function doCast(id,x,y){
   const me=G.me;
-  if(isClient()){netSend(x==null?{t:'in',k:'cast',id}:{t:'in',k:'cast',id,x:R1(x),y:R1(y)});me.cast=.28;return true}
+  if(isClient()){netSend(x==null?{t:'in',k:'cast',id}:{t:'in',k:'cast',id,x:R1(x),y:R1(y)});me.cast=.28;if(SPELLS[id].uniq)me.uniqUsed=true;return true}
   return cast(me,id,x,y);
 }
 function doMove(x,y){
@@ -19,9 +19,12 @@ function doMove(x,y){
 function trySpell(id,fromButton){
   const me=G.me;if(!me||G.state!=='play'||G.paused)return;
   if(!me.alive)return;
+  if(id==='__uniq')id=uniqOf(me);
+  if(SPELLS[id].uniq&&me.uniqUsed){errMsg(t('uniqUsed'));return}
+  if(me.sheep>0){errMsg(t('isSheep'));return}
   if(!me.spells[id]){errMsg(t('notLearned'));return}
   if(me.cds[id]>0){errMsg(t('notReady'));return}
-  if(SPELLS[id].self){doCast(id);return}
+  if(SPELLS[id].self){doCast(id);if(isClient()&&SPELLS[id].uniq)me.uniqUsed=true;return}
   if(G.quick&&!fromButton){const[wx,wy]=aimPoint(id);doCast(id,wx,wy);G.targeting=null}
   else G.targeting=id;
 }
@@ -59,13 +62,14 @@ function refreshLangUI(){
   $('btnSound').textContent=`${t('sound')}: ${muted?t('off'):t('on')}`;
   document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===CUR));
   if(G.me&&!G.demo){buildCard();if(G.state==='shop')renderShop()}
+  if($('charPick'))buildCharPicker();
 }
 $('btnMenu').onclick=()=>{if(!G.demo&&G.state!=='over')togglePause()};
 $('btnResume').onclick=togglePause;
 $('btnQuit').onclick=toMenu;
 $('btnSound').onclick=()=>{muted=!muted;refreshLangUI()};
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
-$('btnStart').onclick=()=>{audio();const name=readSettings();hideMenu();newGame([{name}],Math.max(1,+$('inBots').value))};
+$('btnStart').onclick=()=>{audio();const name=readSettings();hideMenu();newGame([{name,char:G.myChar}],Math.max(1,+$('inBots').value))};
 $('btnReady').onclick=()=>{
   if(G.state!=='shop')return;
   if(isClient()){netSend({t:'ready'});NET.readySent=true}else readyUp(G.me);
@@ -80,3 +84,6 @@ function toMenu(){
 
 /* Remember the menu choices between visits. */
 try{const o=JSON.parse(localStorage.getItem('nuff_opts')||'null');if(o){$('inName').value=o.name;$('inBots').value=o.n;$('inDiff').value=o.d;$('inRounds').value=o.r;$('inQuick').checked=o.q}}catch(e){}
+
+/* Your chosen character, remembered between visits. */
+G.myChar=(()=>{try{const c=localStorage.getItem('nuff_char');if(CHARS[c])return c}catch(e){}return 'wizard'})();

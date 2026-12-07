@@ -32,6 +32,14 @@ function sfx(n){
     case'tick':tn(.1,880,880,'square',.08);break;
     case'go':tn(.5,440,880,'sawtooth',.12);tn(.5,660,1320,'square',.06);break;
     case'win':[523,659,784,1046].forEach((f,i)=>tn(.35,f,f,'triangle',.15,i*.12));break;
+    case'baa':[0,.06,.12].forEach(d=>tn(.09,420,380,'sawtooth',.08,d));tn(.32,400,330,'sawtooth',.06,.18);break;
+    case'cluck':tn(.07,900,600,'square',.07);tn(.09,1100,700,'square',.06,.09);break;
+    case'fart':tn(.55,95,55,'sawtooth',.22);nz(.5,300,80,'lowpass',.8,.35);break;
+    case'whoosh':nz(.5,300,2400,'bandpass',1.5,.45);break;
+    case'swish':nz(.3,1500,5000,'highpass',.7,.35);tn(.25,500,1200,'triangle',.06);break;
+    case'thud':tn(.3,140,50,'sine',.4);nz(.2,400,100,'lowpass',.7,.3);break;
+    case'squeak':tn(.18,1100,1900,'sine',.12);break;
+    case'jump':tn(.35,180,520,'triangle',.18);break;
     case'lava':nz(.25,400,200,'lowpass',.5,.15);break;
   }}catch(e){}
 }

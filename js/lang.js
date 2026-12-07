@@ -5,7 +5,7 @@
 const LANG={
 sv:{
   code:'sv',
-  title:'NUFF<br>ARENA',
+  title:'NUFF ARENA',
   tagline:'Knuffa dina fiender ner i den glödande lavan, du ädle trollkarl! Den som står kvar sist tar hem rundan och äran.',
   name:'Ditt namn', defName:'Namnlös Trollkarl', language:'Språk',
   bots:'Motståndare', diff:'Svårighet', diffs:['Mjuk som en gröt','Lagom farlig','Djävulskt svår'],
@@ -28,10 +28,10 @@ sv:{
   logWin:(a,r)=>`${a} vann runda ${r}`, pts:'(+2 poäng)',
   notLearned:'Den trollformeln kan du inte än, din stackars novis.', notReady:'Trollformeln är inte redo än!',
   notLearnedTip:'Inte inlärd. Köp den i boden mellan rundorna.', level:'nivå',
-  rank:['ynkligaste','ringa','modesta','hyggliga','ansenliga','fruktade','ärkemäktiga'], cls:r=>`Trollkarl av ${r} rang`,
+  rank:['ynkligaste','ringa','modesta','hyggliga','ansenliga','fruktade','ärkemäktiga'], cls:(c,r)=>`${c} av ${r} rang`,
   knock:'Knuffkänslighet', kd:'Knuffat / Brunnit', wins:'Rundvinster', points:'Poäng',
   dead:'Du är död. Beskåda eländet.', burning:'Du brinner! Ut ur lavan!', portraitDead:'Död',
-  st:{cd:'Nedkylning',dmg:'Skada',knock:'Knuff',range:'Räckvidd',radius:'Radie',dur:'Varar',pull:'Dragkraft',s:'s'},
+  st:{cd:'Nedkylning',dmg:'Skada',knock:'Knuff',range:'Räckvidd',radius:'Radie',dur:'Varar',pull:'Dragkraft',pecks:'Hack',s:'s'},
   tabSolo:'Mot datorn', tabHost:'Skapa onlinespel', tabJoin:'Gå med i spel',
   hostNote:'Skapa ett rum och ge koden till dina vänner. Ni spelar direkt mellan era webbläsare, helt gratis. Lediga platser fylls med datorspelare.',
   createRoom:'Skapa rum', roomCode:'Rumskod', copyLink:'Kopiera inbjudningslänk', copied:'Länken är kopierad! Skicka den till dina vänner.',
@@ -45,6 +45,19 @@ sv:{
   logLeft:a=>`${a} lämnade spelet. En gast tar över trollkarlen.`,
   waitOthers:'Väntar på de andra…', readyCount:(a,b)=>`${a} av ${b} trollkarlar är redo`,
   pauseOnline:'Striden pågår fortfarande för de andra!',
+  pickChar:'Välj din kämpe', stHp:'Liv', stSpeed:'Fart', stWeight:'Tyngd', stSize:'Storlek',
+  uniqTag:'Unik', uniqOnce:'En gång per spel', uniqReady:'Redo att användas', uniqSpent:'Förbrukad',
+  uniqUsed:'Du har redan använt din unika trollformel det här spelet!', isSheep:'Du är ett får. Får kan inte trolla.',
+  chars:{
+    wizard:['Trollkarl','Lagom på allt. Alla trollformler laddas om 10 % snabbare. Luktar svagt av svavel.'],
+    swordsman:['Svärdsman','Stormbuffen slår 35 % hårdare och laddas om fortare. Har aldrig läst en bok.'],
+    dwarf:['Dvärg','Liten, tjock och mycket svår att knuffa. Lite långsam på sina korta ben.'],
+    giant:['Jätte','Enorm, tålig och nästan omöjlig att rubba. Men långsam och lätt att träffa.'],
+    gryphon:['Grip','Snabbast av alla och svävar, så lavan bränner bara hälften. Flyger långt när den träffas.'],
+    angel:['Ängel','Läker sakta sina sår när den står på sten. Glorian putsas varje morgon.'],
+    jester:['Gycklare','Kvick och hoppig: Tomrumskliv laddas om nästan dubbelt så fort. Bjällrorna skvallrar.'],
+    peasant:['Bonde','Seg och envis, med lite extra liv. Har med sig en höna. Hönan är arg.']
+  },
   spells:{
     fireball:['Glödklump','Slungar en fräsande eldklump som smäller och skickar fienden på en lång flygtur.'],
     lightning:['Åskans Smisk','Ett blixtsnabbt åsksmisk i rak linje. Träffar den förste stackare som står i vägen.'],
@@ -53,13 +66,21 @@ sv:{
     teleport:['Tomrumskliv','Du kliver genom tomrummet och dyker upp en bit bort. Räddar dig ur lavan.'],
     shield:['Spegelbrynjan','En kort sköld som studsar tillbaka projektiler mot den som var dum nog att kasta dem.'],
     thrust:['Stormbuffen','Du rusar fram som en arg tjur och buffar undan alla du krockar med.'],
-    gravity:['Svartvirveln','En svart virvel som suger in fiender. Följ upp med en Glödklump för att vara elak.']
+    gravity:['Svartvirveln','En svart virvel som suger in fiender. Följ upp med en Glödklump för att vara elak.'],
+    sheep:['Fårförvandling','Skjuter en ullig förbannelse. Den som träffas blir ett får en stund: kan inte trolla, går långsamt och flyger extra långt.'],
+    whirl:['Snurrsvärdet','Svärdsmannen snurrar som en galen väderkvarn och slänger iväg alla runt omkring sig.'],
+    barrel:['Ölfatet','Ett fullt ölfat rullas iväg och mejar ner varenda stackare i sin väg. Skål!'],
+    flop:['Magplasket','Jätten hoppar högt (och kan inte träffas i luften) och landar med magen först. Allt runt om flyger.'],
+    gust:['Vingfläkten','Ett mäktigt vingslag blåser bort alla framför gripen, och blåser ner deras trollformler också.'],
+    swap:['Himmelska Bytet','En helig blixt. Den som träffas byter plats med ängeln. Stå i lavan och sikta!'],
+    cushion:['Pruttkudden','Lägg ut en pruttkudde. Den som trampar på den skjuts iväg med ett förfärligt ljud.'],
+    chicken:['Arga Hönan','Släpper lös bondens höna. Den jagar närmaste fiende och hackar honom åt fel håll.']
   },
   botNames:['Gamle Gnistskägg','Fru Sotkjol','Baron von Brasa','Mäster Mögelhatt','Sune den Svedde','Hulda Häxkvast','Lord Lavaklump','Bengt Brännbyxa','Lille Knorr den Ringe']
 },
 en:{
   code:'en',
-  title:'NUFF<br>ARENA',
+  title:'NUFF ARENA',
   tagline:'Shove thine foes into the bubbling lava, noble wizard! The last one standing taketh the round and all the glory.',
   name:'Thy name', defName:'Nameless Wizard', language:'Language',
   bots:'Opponents', diff:'Difficulty', diffs:['Soft as porridge','Moderately perilous','Devilishly hard'],
@@ -82,10 +103,10 @@ en:{
   logWin:(a,r)=>`${a} won round ${r}`, pts:'(+2 points)',
   notLearned:'Thou knowest not that spell yet, poor novice.', notReady:'That spell is not ready yet!',
   notLearnedTip:'Not learned. Buy it in the shack between rounds.', level:'level',
-  rank:['most pitiful','lowly','modest','decent','considerable','dreaded','archmighty'], cls:r=>`Wizard of ${r} rank`,
+  rank:['most pitiful','lowly','modest','decent','considerable','dreaded','archmighty'], cls:(c,r)=>`${c} of ${r} rank`,
   knock:'Shove-ability', kd:'Shoved / Burned', wins:'Rounds won', points:'Points',
   dead:'Thou art dead. Behold the misery.', burning:'Thou burnest! Out of the lava!', portraitDead:'Dead',
-  st:{cd:'Cooldown',dmg:'Damage',knock:'Shove',range:'Range',radius:'Radius',dur:'Lasts',pull:'Pull',s:'s'},
+  st:{cd:'Cooldown',dmg:'Damage',knock:'Shove',range:'Range',radius:'Radius',dur:'Lasts',pull:'Pull',pecks:'Pecks',s:'s'},
   tabSolo:'Versus the computer', tabHost:'Host online game', tabJoin:'Join a game',
   hostNote:'Create a room and give the code to thy friends. Ye play directly between your browsers, entirely free. Empty seats are filled with computer players.',
   createRoom:'Create room', roomCode:'Room code', copyLink:'Copy invite link', copied:'Link copied! Send it to thy friends.',
@@ -99,6 +120,19 @@ en:{
   logLeft:a=>`${a} left the game. A ghost takes over their wizard.`,
   waitOthers:'Waiting for the others…', readyCount:(a,b)=>`${a} of ${b} wizards are ready`,
   pauseOnline:'The battle still rageth on for the others!',
+  pickChar:'Choose thy champion', stHp:'Health', stSpeed:'Speed', stWeight:'Weight', stSize:'Size',
+  uniqTag:'Unique', uniqOnce:'Once per game', uniqReady:'Ready to use', uniqSpent:'Spent',
+  uniqUsed:'Thou hast already used thy unique spell this game!', isSheep:'Thou art a sheep. Sheep cannot cast.',
+  chars:{
+    wizard:['Wizard','Good at everything. All spells recharge 10% faster. Smells faintly of sulphur.'],
+    swordsman:['Swordsman','Gale Shove hits 35% harder and recharges faster. Has never read a book.'],
+    dwarf:['Dwarf','Small, stout and very hard to shove. A bit slow on those short legs.'],
+    giant:['Giant','Enormous, tough and nearly impossible to budge. But slow and easy to hit.'],
+    gryphon:['Gryphon','Fastest of all and hovers, so lava burns only half as much. Flies far when hit.'],
+    angel:['Angel','Slowly heals while standing on stone. The halo is polished every morning.'],
+    jester:['Jester','Quick and hoppy: Void Hop recharges almost twice as fast. The bells give him away.'],
+    peasant:['Peasant','Stubborn and tough, with a bit of extra health. Brought a hen. The hen is angry.']
+  },
   spells:{
     fireball:['Blazing Nuffball','Hurls a sizzling lump of fire that goes bang and sends thy foe on a long flight.'],
     lightning:['Thunder Slap','A lightning-quick slap of thunder in a straight line. Hits the first poor soul in the way.'],
@@ -107,7 +141,15 @@ en:{
     teleport:['Void Hop','Thou steppest through the void and poppest up a bit away. Saves thee from the lava.'],
     shield:['Mirror Mail','A brief ward that bounces missiles back at whoever was foolish enough to throw them.'],
     thrust:['Gale Shove','Thou chargest forth like an angry bull and shovest aside all thou crashest into.'],
-    gravity:['Abyss Swirl','A black swirl that sucks foes in. Follow up with a Nuffball to be truly wicked.']
+    gravity:['Abyss Swirl','A black swirl that sucks foes in. Follow up with a Nuffball to be truly wicked.'],
+    sheep:['Sheepify','Fires a woolly curse. Whoever is hit becomes a sheep for a while: cannot cast, walks slowly and flies extra far.'],
+    whirl:['Whirling Blade','The swordsman spins like a mad windmill and flings away everyone around him.'],
+    barrel:['Ale Barrel','A full barrel of ale rolls off and bowls over every poor soul in its path. Cheers!'],
+    flop:['Belly Flop','The giant leaps high (and cannot be hit mid-air), then lands belly first. Everything nearby goes flying.'],
+    gust:['Wing Gust','A mighty flap blows away everyone in front of the gryphon, and blows their spells away too.'],
+    swap:['Divine Switcheroo','A holy bolt. Whoever is hit swaps places with the angel. Stand in the lava and aim!'],
+    cushion:['Whoopee Cushion','Lay down a whoopee cushion. Whoever steps on it is launched with a dreadful noise.'],
+    chicken:['Angry Chicken','Unleashes the peasant\'s hen. It hunts the nearest foe and pecks them the wrong way.']
   },
   botNames:['Old Sparkbeard','Dame Sootskirt','Baron von Blaze','Master Mouldhat','Sune the Singed','Hilda Hagbroom','Lord Lavalump','Bengt Burnbritches','Wee Knorr the Lesser']
 }
@@ -118,6 +160,8 @@ let CUR=(()=>{try{const s=localStorage.getItem('nuff_lang');if(s&&LANG[s])return
 function t(k,...a){const v=LANG[CUR][k]!==undefined?LANG[CUR][k]:LANG.sv[k];return typeof v==='function'?v(...a):v}
 const spellName=id=>LANG[CUR].spells[id][0];
 const spellDesc=id=>LANG[CUR].spells[id][1];
+const charName=ch=>(LANG[CUR].chars[ch]||LANG[CUR].chars.wizard)[0];
+const charDesc=ch=>(LANG[CUR].chars[ch]||LANG[CUR].chars.wizard)[1];
 
 /* Fill every element marked with data-i18n (text may contain markup we wrote ourselves). */
 function applyLang(){

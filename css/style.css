@@ -143,3 +143,28 @@ table.final td:first-child,table.final th:first-child{text-align:left}
 .sw{width:12px;height:12px;border:1px solid #000;display:inline-block;flex:none}
 .codein{text-transform:uppercase;letter-spacing:6px;font-size:20px!important;text-align:center}
 .status{text-align:center;color:#ffb46a;min-height:20px;font-size:13px;margin-top:10px}
+
+/* ---------- characters ---------- */
+#menu .dlg{max-width:900px}
+#menu .title{font-size:46px;letter-spacing:5px}
+.pickhead{text-align:center;color:var(--gold);font-size:16px;letter-spacing:1px;margin:2px 0 8px}
+.charpick{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 auto 8px}
+.chcard{width:84px;padding:4px 2px 5px;cursor:pointer;font-family:inherit;font-size:12px;color:#d9c08a;border-radius:3px;
+  background:linear-gradient(180deg,#2a2016,#120d08);border:1px solid #5a4420;display:flex;flex-direction:column;align-items:center;gap:2px}
+.chcard canvas{width:68px;height:68px}
+.chcard:hover{border-color:#c9a24a;filter:brightness(1.15)}
+.chcard.on{border-color:#ffe27a;box-shadow:0 0 0 1px #ffe27a,0 0 12px rgba(255,200,80,.45);color:#fff3c2;background:linear-gradient(180deg,#4a3820,#1c140a)}
+.charinfo{max-width:640px;margin:0 auto 14px;padding:8px 12px;font-size:13px;line-height:1.45;border:1px solid rgba(150,110,40,.35);background:rgba(0,0,0,.3);min-height:96px}
+.ci-name{color:#ffe9a8;font-size:15px}
+.ci-desc{color:#bfae86}
+.ci-stats{display:flex;flex-wrap:wrap;gap:4px 16px;margin:5px 0;color:#c9ad6a;font-size:12px}
+.ci-stats span{display:flex;align-items:center;gap:6px}
+.bar{display:inline-block;width:64px;height:6px;background:#1a130a;border:1px solid #000}
+.bar b{display:block;height:100%;background:linear-gradient(90deg,#c9862a,#ffd54a)}
+.ci-uniq{color:#d6c7a2}
+.ci-uniq b{color:#ff9ad8;font-weight:normal}
+.cbtn.uniq{box-shadow:0 0 0 1px #c04a9a,inset 0 0 6px #000}
+.cbtn.uniq .hk{color:#ff9ad8}
+.uniqrow{background:linear-gradient(90deg,rgba(192,74,154,.18),transparent)}
+.utag{font-size:11px;color:#ff9ad8;margin-left:6px}
+.ustate{min-width:150px;text-align:center;color:#ff9ad8;font-size:13px}

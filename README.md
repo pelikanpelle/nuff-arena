@@ -6,6 +6,22 @@ A browser arena game: knock your opponents into the lava with spells. The last o
 ## Play
 Open `index.html` in a browser. The whole game is that single file, with no build step and no dependencies.
 
+## Characters
+Pick a champion in the menu. Each has its own size, speed, weight and health, a small passive bonus, and one **unique spell on the G key that can be used once per game** (switch `UNIQ_PER` in `js/config.js` to `'round'` for once per round).
+
+| Character | Strengths | Unique spell (G) |
+|---|---|---|
+| Wizard | All spells recharge 10% faster | Sheepify: target becomes a sheep (cannot cast, slow, flies far) |
+| Swordsman | Stronger, faster Gale Shove | Whirling Blade: spin that flings everyone nearby |
+| Dwarf | Small, heavy, extra health | Ale Barrel: rolls through everyone in its path |
+| Giant | Huge health and weight, slow | Belly Flop: leap (untouchable mid-air) and splash down |
+| Gryphon | Fastest, hovers (half lava damage), light | Wing Gust: blows away foes and their spells in a cone |
+| Angel | Heals slowly on stone | Divine Switcheroo: bolt that swaps places with the target |
+| Jester | Void Hop recharges much faster | Whoopee Cushion: trap that launches whoever steps on it |
+| Peasant | Tough, extra health | Angry Chicken: a hen that hunts and pecks the nearest foe |
+
+All characters are drawn in code (`js/chars.js`), no image files.
+
 ## Play online with friends (free)
 1. One player picks **Host online game** in the menu and clicks **Create room**.
 2. Share the 5-letter room code, or click **Copy invite link** and send the link.
@@ -18,6 +34,7 @@ To test online play on one computer, open the page with `?local` at the end of t
 
 ## Controls
 - **Right-click**: move
+- **G**: your character's unique spell (once per game)
 - **Q W E R A S D F**: spells (Blazing Nuffball, Thunder Slap, Wraith Seeker, Doomrock, Void Hop, Mirror Mail, Gale Shove, Abyss Swirl)
 - **Esc**: cancel aiming · **P / F10**: pause
 
@@ -35,6 +52,7 @@ Swedish and English, switchable in the main menu. All text lives in `js/lang.js`
 | `js/game.js` | Rules: rounds, damage, spells, physics |
 | `js/ai.js` | Computer opponents |
 | `js/render.js` | Camera, lighting and drawing |
+| `js/chars.js` | Character, critter and prop drawings |
 | `js/textures.js` | Lava and stone floor, generated at start |
 | `js/fx.js` | Particles and effects |
 | `js/audio.js` | Sound effects, synthesised in the browser |

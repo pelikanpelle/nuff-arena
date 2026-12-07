@@ -84,15 +84,24 @@ function drawWarlock(c,sx,sy,k,col,o){
 }
 function drawEntity(e){
   const s=CAM.s;
-  if(e.kind==='p'){const p=e.o,[px,py]=e.pos,[x,y]=scr(px,py);
-    drawWarlock(ctx,x,y,s,p.color,{t:G.time+p.id*1.7,moving:p.moving||!!p.dash,face:p.face,fs:p.fs,cast:p.cast,flash:p.hitFlash});
-    if(p.shield>0){const a=.35+.15*Math.sin(G.time*20);ctx.strokeStyle=`rgba(120,250,255,${a+.3})`;ctx.fillStyle=`rgba(120,250,255,${a*.35})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y-24*s,24*s,32*s,0,0,TAU);ctx.fill();ctx.stroke()}
+  if(e.kind==='p'){const p=e.o,[px,py]=e.pos,[x,y0]=scr(px,py),air=(p.air||0)*s,y=y0-air,top=(p.sheep>0?30:charTop(p))*s;
+    if(air>0){const k=Math.max(.35,1-air/(120*s));ctx.fillStyle=`rgba(0,0,0,${.45*k})`;ctx.beginPath();ctx.ellipse(x,y0,p.r*1.1*s*k,p.r*1.1*s*P*.7*k,0,0,TAU);ctx.fill()}
+    const o={char:p.char,t:G.time+p.id*1.7,moving:p.moving||!!p.dash,face:p.face,fs:p.fs,cast:p.cast,flash:p.hitFlash,noShadow:air>0,col:p.color};
+    if(p.sheep>0)drawSheep(ctx,x,y,s,o);else drawCharacter(ctx,x,y,s,p.color,o);
+    if(p.shield>0){const a=.35+.15*Math.sin(G.time*20);ctx.strokeStyle=`rgba(120,250,255,${a+.3})`;ctx.fillStyle=`rgba(120,250,255,${a*.35})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y-top*.42,(p.r+8)*s,top*.56,0,0,TAU);ctx.fill();ctx.stroke()}
     // hp bar
-    const w=38*s,h=Math.max(4,4.5*s),bx=x-w/2,by=y-66*s,f=clamp(p.hp/p.maxhp,0,1);
+    const w=38*s,h=Math.max(4,4.5*s),bx=x-w/2,by=y-top-6*s,f=clamp(p.hp/p.maxhp,0,1);
     ctx.fillStyle='#000';ctx.fillRect(bx-1,by-1,w+2,h+2);ctx.fillStyle='#3a0a0a';ctx.fillRect(bx,by,w,h);
     ctx.fillStyle=`hsl(${f*115},90%,45%)`;ctx.fillRect(bx,by,w*f,h);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(bx,by,w*f,h/2.5);
     ctx.font=`${Math.max(10,11*s)|0}px Georgia,serif`;ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(p.name,x+1,by-4+1);ctx.fillStyle=p.color;ctx.fillText(p.name,x,by-4);
   }else if(e.kind==='pr'){const pr=e.o,[qx,qy]=e.pos;
+    if(pr.type==='barrel'){const[x,y]=scr(qx,qy);drawBarrel(ctx,x,y,s,(qx+qy)*.06*(pr.vx>=0?1:-1));return}
+    if(pr.type==='chicken'){const[x,y]=scr(qx,qy);drawChicken(ctx,x,y,s*1.15,{t:G.time+qx*.01,face:pr.vx>=0?1:-1});return}
+    if(pr.type==='sheep'||pr.type==='swap'){const[x,y]=scr(qx,qy,AIMZ[pr.type]),r=pr.r*s,sp=G.time*8;
+      ctx.globalCompositeOperation='lighter';ctx.drawImage(glow(pr.type==='swap'?'#ffd84a':'#dfe8ff'),x-r*3.2,y-r*3.2,r*6.4,r*6.4);ctx.globalCompositeOperation='source-over';
+      if(pr.type==='sheep'){for(let i=0;i<5;i++){const a=sp+i*1.26;ell(ctx,x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.45,r*.5,r*.45,'#ffffff')}ell(ctx,x,y,r*.45,r*.45,'#2a2420')}
+      else{ctx.fillStyle='#fff6c8';ctx.beginPath();for(let i=0;i<10;i++){const a=sp*.5+i*Math.PI/5,rr=i&1?r*.35:r*.9;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()}
+      return}
     if(pr.type==='grav'){const[x,y]=scr(qx,qy,20),r=14*s,sp=G.time*5;
       ctx.globalCompositeOperation='lighter';const gl=glow('#7a3cff');ctx.drawImage(gl,x-r*3,y-r*3,r*6,r*6);ctx.globalCompositeOperation='source-over';
       ctx.fillStyle='#05010c';ctx.beginPath();ctx.arc(x,y,r*.85,0,TAU);ctx.fill();
@@ -165,8 +174,12 @@ function render(fdt=1/60){
   for(const m of G.meteors){const f=1-Math.max(0,m.t)/m.d;ctx.fillStyle=`rgba(255,60,0,${.12+f*.2})`;ctx.strokeStyle=`rgba(255,140,40,${.5+f*.5})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,TAU);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(m.x,m.y,m.r*f,0,TAU);ctx.stroke()}
   for(const pr of G.projs)if(pr.type==='grav'){const[gx,gy]=ip(pr);ctx.strokeStyle='rgba(140,80,255,.45)';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.arc(gx,gy,pr.rad,0,TAU);ctx.stroke();ctx.setLineDash([]);
     const g=ctx.createRadialGradient(gx,gy,0,gx,gy,pr.rad);g.addColorStop(0,'rgba(40,0,80,.45)');g.addColorStop(1,'rgba(40,0,80,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,pr.rad,0,TAU);ctx.fill()}
+  // whoopee cushions (a little transparent until armed)
+  for(const tr of G.traps){ctx.globalAlpha=tr.arm>0?.45:1;const wob=1+Math.sin(t*6+tr.x)*.04;
+    ctx.fillStyle='#d94fa8';ctx.beginPath();ctx.ellipse(tr.x,tr.y,17*wob,15/wob,0,0,TAU);ctx.fill();ctx.fillStyle='#ff8ad6';ctx.beginPath();ctx.ellipse(tr.x-3,tr.y-3,11*wob,9/wob,0,0,TAU);ctx.fill();
+    ctx.fillStyle='#b83a8a';ctx.fillRect(tr.x+14,tr.y-3,7,6);ctx.globalAlpha=1}
   for(const b of G.bolts)if(b.ring){const f=1-b.life/b.ml;ctx.strokeStyle=rgba(b.col,1-f);ctx.lineWidth=4*(1-f)+1;ctx.beginPath();ctx.arc(b.x,b.y,(b.r||30)*(.3+f),0,TAU);ctx.stroke()}
-  if(me&&me.alive){const[mx,my]=ip(me);ctx.strokeStyle='#38ff38';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(mx,my,23,0,TAU);ctx.stroke();
+  if(me&&me.alive){const[mx,my]=ip(me);ctx.strokeStyle='#38ff38';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(mx,my,me.r+6,0,TAU);ctx.stroke();
     if(G.state==='play'&&G.mouseIn&&!G.demo)drawAim(me,mx,my)}
   if(G.moveMark){const m=G.moveMark,f=m.t/.6;ctx.strokeStyle=`rgba(60,255,60,${f})`;ctx.lineWidth=2;for(let i=0;i<4;i++){const a=i*Math.PI/2+t*3,rr=6+f*10;ctx.beginPath();ctx.arc(m.x,m.y,rr,a,a+.9);ctx.stroke()}}
   if(G.targeting&&me&&me.alive){const id=G.targeting;const range=SPELLS[id].range?sv(me,id,'range'):0;const[wx,wy]=aimPoint(id),[mx,my]=ip(me);

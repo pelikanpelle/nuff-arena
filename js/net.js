@@ -18,7 +18,9 @@ const PEER_PREFIX='nuffarena-v1-';
 const PEERJS_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 const SNAP_RATE=1/20;
 const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const PT=['fire','homing','grav'];
+const PT=['fire','homing','grav','sheep','barrel','swap','chicken'];
+const PCOL={fire:'#ff8a1a',homing:'#c070ff',grav:'#7a3cff',sheep:'#ffffff',barrel:'#c08040',swap:'#ffe27a',chicken:'#ffcf5a'};
+const cleanChar=c=>CHARS[c]?c:'wizard';
 const MAX_PLAYERS=COLORS.length;
 
 /* ---------- Local test transport (BroadcastChannel), same shape as the PeerJS API we use ---------- */
@@ -71,7 +73,7 @@ function setTab(tab){
 function lockTabs(on){$('tabs').classList.toggle('locked',on)}
 function status(which,txt){$(which).textContent=txt||''}
 function renderList(el,list){
-  $(el).innerHTML=list.map((p,i)=>`<div><span class="sw" style="background:${COLORS[i%COLORS.length][1]}"></span>${esc(p.name)}${p.host?` <i>(${t('host')})</i>`:''}</div>`).join('');
+  $(el).innerHTML=list.map((p,i)=>`<div><span class="sw" style="background:${COLORS[i%COLORS.length][1]}"></span>${esc(p.name)} <i>– ${esc(charName(cleanChar(p.char)))}</i>${p.host?` <i>(${t('host')})</i>`:''}</div>`).join('');
 }
 
 /* ---------- Host ---------- */
@@ -92,7 +94,7 @@ async function hostCreate(tries=0){
     conn.on('error',()=>hostOnClose(conn));
   });
 }
-function hostLobbyList(){return[{name:cleanName($('inName').value),host:true},...NET.lobby.map(l=>({name:l.name}))]}
+function hostLobbyList(){return[{name:cleanName($('inName').value),char:G.myChar,host:true},...NET.lobby.map(l=>({name:l.name,char:l.char}))]}
 function hostBroadcastLobby(){
   const list=hostLobbyList();renderList('hostList',list);
   for(const l of NET.lobby)safeSend(l.conn,{t:'lobby',list});
@@ -102,7 +104,7 @@ function hostOnData(conn,d){
   if(d.t==='hello'){
     if(NET.inGame){safeSend(conn,{t:'deny',why:'started'});setTimeout(()=>conn.close(),300);return}
     if(NET.lobby.length+1>=MAX_PLAYERS){safeSend(conn,{t:'deny',why:'full'});setTimeout(()=>conn.close(),300);return}
-    if(!NET.lobby.some(l=>l.conn===conn))NET.lobby.push({conn,name:cleanName(d.name)});
+    const ex=NET.lobby.find(l=>l.conn===conn);if(ex){ex.name=cleanName(d.name);ex.char=cleanChar(d.char)}else NET.lobby.push({conn,name:cleanName(d.name),char:cleanChar(d.char)});
     hostBroadcastLobby();return;
   }
   if(!NET.inGame)return;
@@ -111,7 +113,7 @@ function hostOnData(conn,d){
     if(!p.alive)return;
     const x=+d.x,y=+d.y,ok=Number.isFinite(x)&&Number.isFinite(y);
     if(d.k==='move'&&ok){p.tx=clamp(x,-R0-300,R0+300);p.ty=clamp(y,-R0-300,R0+300)}
-    else if(d.k==='cast'&&ORDER.includes(d.id)){if(SPELLS[d.id].self)cast(p,d.id);else if(ok)cast(p,d.id,x,y)}
+    else if(d.k==='cast'&&(ORDER.includes(d.id)||d.id===uniqOf(p))){if(SPELLS[d.id].self)cast(p,d.id);else if(ok)cast(p,d.id,x,y)}
   }else if(d.t==='buy')buy(p,d.id);
   else if(d.t==='ready')readyUp(p);
 }
@@ -124,12 +126,12 @@ function hostOnClose(conn){
 }
 function hostStart(){
   const name=readSettings();
-  const humans=[{name},...NET.lobby.filter(l=>l.conn.open).map(l=>({name:l.name,conn:l.conn}))];
+  const humans=[{name,char:G.myChar},...NET.lobby.filter(l=>l.conn.open).map(l=>({name:l.name,conn:l.conn,char:l.char}))];
   const bots=Math.min(+$('inBots').value,MAX_PLAYERS-humans.length);
   if(humans.length+bots<2){status('hostStatus',t('needTwo'));return}
   NET.inGame=true;NET.ev=[];NET.acc=0;
   hideMenu();newGame(humans,bots);
-  const roster=G.players.map(q=>[q.id,q.name,q.color,q.isBot?1:0]);
+  const roster=G.players.map(q=>[q.id,q.name,q.color,q.isBot?1:0,q.char]);
   for(const p of G.players)if(p.conn)safeSend(p.conn,{t:'start',you:p.id,mr:G.maxRounds,roster});
   sendSnap();
 }
@@ -137,8 +139,10 @@ function snapshot(){
   return{t:'s',st:G.state,tm:+G.timer.toFixed(2),rd:G.round,mr:G.maxRounds,rt:+G.roundTime.toFixed(2),R:+G.R.toFixed(1),
     p:G.players.map(p=>[p.id,R1(p.x),R1(p.y),Math.round(p.hp*10)/10,p.alive?1:0,p.face,p.cast>0?+p.cast.toFixed(2):0,p.shield>0?+p.shield.toFixed(2):0,
       p.dash?1:0,p.moving?1:0,p.inLava?1:0,p.hitFlash>0?1:0,p.kills,p.wins,p.deaths,p.points,p.gold,
-      ORDER.map(id=>p.spells[id]),ORDER.map(id=>p.cds[id]>0?+p.cds[id].toFixed(2):0),G.ready.has(p.id)?1:0,p.isBot?1:0,R1(p.kx),R1(p.ky)]),
+      spellsOf(p).map(id=>p.spells[id]),ORDER.map(id=>p.cds[id]>0?+p.cds[id].toFixed(2):0),G.ready.has(p.id)?1:0,p.isBot?1:0,R1(p.kx),R1(p.ky),
+      p.sheep>0?+p.sheep.toFixed(2):0,R1(p.air),p.uniqUsed?1:0]),
     pr:G.projs.map(q=>[PT.indexOf(q.type),R1(q.x),R1(q.y),R1(q.vx),R1(q.vy),q.r,q.rad||0]),
+    tr:G.traps.map(q=>[R1(q.x),R1(q.y),q.arm>0?0:1]),
     m:G.meteors.map(m=>[R1(m.x),R1(m.y),+m.t.toFixed(2),m.d,m.r,+m.ang.toFixed(2)]),
     ev:NET.ev};
 }
@@ -155,7 +159,7 @@ async function joinRoom(){
   const peer=new NuffPeer(undefined,{debug:0});NET.peer=peer;
   peer.on('open',()=>{
     const c=peer.connect(PEER_PREFIX+code,{reliable:true,serialization:'json'});NET.conn=c;
-    c.on('open',()=>{status('joinStatus','');c.send({t:'hello',name:cleanName($('inName').value),v:1});
+    c.on('open',()=>{status('joinStatus','');c.send({t:'hello',name:cleanName($('inName').value),char:G.myChar,v:1});
       $('joinBtns').classList.add('hidden');$('joinIdle').classList.add('hidden');$('joinRoom').classList.remove('hidden')});
     c.on('data',clientOnData);
     c.on('close',hostLost);
@@ -176,7 +180,7 @@ function clientOnData(d){
 function clientStart(d){
   readSettings();
   G.demo=false;G.maxRounds=d.mr;G.round=0;G.parts=[];clearArena();
-  G.players=d.roster.map(([id,name,color,bot])=>{const p=makePlayer(id,cleanName(name),!!bot);p.color=/^#[0-9a-f]{6}$/i.test(color)?color:'#888888';return p});
+  G.players=d.roster.map(([id,name,color,bot,ch])=>{const p=makePlayer(id,cleanName(name),!!bot,cleanChar(ch));p.color=/^#[0-9a-f]{6}$/i.test(color)?color:'#888888';return p});
   G.me=byId(d.you);G.state='wait';NET.inGame=true;NET.shopKey='';
   hideMenu();$('log').innerHTML='';showGameUI();buildCard();
 }
@@ -191,10 +195,12 @@ function applySnap(s){
     p.hp=a[3];p.alive=!!a[4];p.face=a[5];if(a[6]>p.cast)p.cast=a[6];p.shield=a[7];p.dash=a[8]?{}:null;p.moving=!!a[9];p.inLava=!!a[10];
     if(a[11])p.hitFlash=Math.max(p.hitFlash,.12);
     p.kills=a[12];p.wins=a[13];p.deaths=a[14];p.points=a[15];p.gold=a[16];
-    ORDER.forEach((id,i)=>{p.spells[id]=a[17][i];p.cds[id]=a[18][i]});p.ready=!!a[19];p.isBot=!!a[20];p.kx=a[21];p.ky=a[22];
+    ORDER.forEach((id,i)=>{p.spells[id]=a[17][i];p.cds[id]=a[18][i]});p.spells[uniqOf(p)]=a[17][8];p.ready=!!a[19];p.isBot=!!a[20];p.kx=a[21];p.ky=a[22];
+    p.sheep=a[23];p.air=a[24];p.uniqUsed=!!a[25];
   }
   // missiles: replace and keep moving them locally between snapshots
-  G.projs=s.pr.map(q=>({type:PT[q[0]],x:q[1],y:q[2],px:q[1],py:q[2],vx:q[3],vy:q[4],r:q[5],rad:q[6],col:q[0]===1?'#c070ff':'#ff8a1a'}));
+  G.projs=s.pr.map(q=>({type:PT[q[0]],x:q[1],y:q[2],px:q[1],py:q[2],vx:q[3],vy:q[4],r:q[5],rad:q[6],col:PCOL[PT[q[0]]]||'#ff8a1a'}));
+  G.traps=(s.tr||[]).map(q=>({x:q[0],y:q[1],arm:q[2]?0:1}));
   G.meteors=s.m.map(m=>({x:m[0],y:m[1],t:m[2],d:m[3],r:m[4],ang:m[5]}));
   for(const e of s.ev){const f=FX[e[0]];if(f&&Object.prototype.hasOwnProperty.call(FX,e[0]))try{f(...e.slice(1))}catch(err){}}
   // screens that follow the game state
@@ -212,7 +218,7 @@ function clientStep(dt){
   for(const p of G.players){
     if(!p.alive)continue;
     p.x+=(p.nx-p.x)*k;p.y+=(p.ny-p.y)*k;
-    p.cast-=dt;p.hitFlash-=dt;p.shield-=dt;
+    p.cast-=dt;p.hitFlash-=dt;p.shield-=dt;if(p.sheep>0)p.sheep-=dt;
     for(const id in p.cds)if(p.cds[id]>0)p.cds[id]-=dt;
   }
   for(const q of G.projs){q.x+=q.vx*dt;q.y+=q.vy*dt}
@@ -246,7 +252,8 @@ $('btnJoin').onclick=()=>{audio();joinRoom()};
 $('inCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
 $('inCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase()});
 $('btnLeaveHost').onclick=netCleanup;$('btnLeaveJoin').onclick=netCleanup;
-$('inName').addEventListener('change',()=>{if(NET.role==='host'&&!NET.inGame)hostBroadcastLobby()});
+$('inName').addEventListener('change',lobbyChanged);
+function lobbyChanged(){if(NET.role==='host'&&!NET.inGame)hostBroadcastLobby();else if(NET.role==='client'&&!NET.inGame)netSend({t:'hello',name:cleanName($('inName').value),char:G.myChar,v:1})}
 $('btnCopy').onclick=()=>{
   const url=location.origin+location.pathname+'?join='+NET.code+(new URLSearchParams(location.search).has('local')?'&local':'');
   (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>status('hostStatus',t('copied')),()=>status('hostStatus',url));

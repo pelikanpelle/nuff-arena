@@ -15,8 +15,10 @@ function setStyle(el,prop,v){const k=el.id+prop;if(_ui.get(k)!==v){_ui.set(k,v);
 const cardBtns={};
 function buildCard(){
   const card=$('card');card.innerHTML='';
-  ['Q','W','E','R','A','S','D','F','Z','X','C','V'].forEach((k,i)=>{
-    const id=ORDER[i],b=document.createElement('div');b.className='cbtn'+(id?'':' empty');
+  for(const k in cardBtns)delete cardBtns[k];
+  const ids=G.me?spellsOf(G.me):ORDER;
+  ['Q','W','E','R','A','S','D','F','G','X','C','V'].forEach((k,i)=>{
+    const id=ids[i],b=document.createElement('div');b.className='cbtn'+(id?'':' empty');
     if(id){b.dataset.id=id;const c=document.createElement('canvas');c.width=c.height=92;drawIcon(c.getContext('2d'),id,92);b.appendChild(c);
       b.insertAdjacentHTML('beforeend',`<span class="hk">${k}</span><div class="cd"></div><div class="pips"></div>`);
       b.addEventListener('mouseenter',()=>showTip(id));b.addEventListener('mouseleave',()=>$('tip').classList.add('hidden'));
@@ -25,16 +27,22 @@ function buildCard(){
     card.appendChild(b)});
 }
 function statLine(id,l){const S=SPELLS[id],L=t('st'),o=[];
+  if(S.uniq){o.push(t('uniqOnce'));if(S.dmg)o.push(`${L.dmg} ${S.dmg}`);if(S.knock)o.push(`${L.knock} ${S.knock}`);if(S.radius)o.push(`${L.radius} ${S.radius}`);
+    if(S.range)o.push(`${L.range} ${S.range}`);if(S.dur)o.push(`${L.dur} ${S.dur} ${L.s}`);if(S.pecks)o.push(`${L.pecks} ${S.pecks}`);return o.join(' · ')}
   o.push(`${L.cd} ${svl(id,'cd',l)} ${L.s}`);if(S.dmg)o.push(`${L.dmg} ${svl(id,'dmg',l)}`);if(S.knock)o.push(`${L.knock} ${svl(id,'knock',l)}`);
   if(S.range&&id!=='fireball')o.push(`${L.range} ${svl(id,'range',l)}`);if(S.radius&&id==='meteor')o.push(`${L.radius} ${svl(id,'radius',l)}`);
   if(S.dur)o.push(`${L.dur} ${svl(id,'dur',l)} ${L.s}`);if(S.pull)o.push(`${L.pull} ${svl(id,'pull',l)}`);return o.join(' · ')}
 function showTip(id){if(!G.me)return;const S=SPELLS[id],l=G.me.spells[id],tip=$('tip');
-  tip.innerHTML=`<div class="t">${spellName(id)} <span>(${S.key})</span> ${l?`– ${t('level')} ${l}`:''}</div><div>${spellDesc(id)}</div><div class="s">${statLine(id,Math.max(1,l))}</div>${l?'':`<div style="color:#ff8a5a;margin-top:4px">${t('notLearnedTip')}</div>`}`;
+  tip.innerHTML=`<div class="t">${spellName(id)} <span>(${S.key})</span> ${S.uniq?`– ${t('uniqTag')}`:l?`– ${t('level')} ${l}`:''}</div><div>${spellDesc(id)}</div><div class="s">${statLine(id,Math.max(1,l))}</div>${l?'':`<div style="color:#ff8a5a;margin-top:4px">${t('notLearnedTip')}</div>`}`;
   tip.classList.remove('hidden')}
 const pipsH=l=>Array.from({length:l},()=>'<i></i>').join('');
 function renderShop(){
   const me=G.me;$('shopGold').textContent=me.gold;$('shopRound').textContent=t('roundOf',G.round,G.maxRounds);
-  $('shopList').innerHTML=ORDER.map(id=>{const S=SPELLS[id],l=me.spells[id],pr=l<3?price(id,l):null,can=pr!==null&&me.gold>=pr;
+  const u=uniqOf(me);
+  $('shopList').innerHTML=`<div class="srow uniqrow"><canvas data-icon="${u}" width="96" height="96"></canvas><div class="sinfo">
+      <div class="sname">${spellName(u)} <span class="hk">[G]</span> <span class="utag">${t('uniqTag')} · ${esc(charName(me.char))}</span></div>
+      <div class="sdesc">${spellDesc(u)}</div><div class="sstat">${statLine(u,1)}</div></div>
+      <div class="ustate">${me.uniqUsed?t('uniqSpent'):t('uniqReady')}</div></div>`+ORDER.map(id=>{const S=SPELLS[id],l=me.spells[id],pr=l<3?price(id,l):null,can=pr!==null&&me.gold>=pr;
     return`<div class="srow ${l?'':'unl'}"><canvas data-icon="${id}" width="96" height="96"></canvas><div class="sinfo">
       <div class="sname">${spellName(id)} <span class="hk">[${S.key}]</span><span class="lv">${[1,2,3].map(i=>`<i class="${i<=l?'on':''}"></i>`).join('')}</span></div>
       <div class="sdesc">${spellDesc(id)}</div><div class="sstat">${l&&l<3?t('next'):''}${statLine(id,Math.min(3,Math.max(1,l<3?l+1:l)))}</div></div>
@@ -58,18 +66,18 @@ function hud(dt){
   }
   setText($('goldTxt'),String(me.gold));
   const rt=G.roundTime|0;setText($('timeTxt'),`${rt/60|0}:${String(rt%60).padStart(2,'0')}`);
-  for(const id of ORDER){const b=cardBtns[id];if(!b)continue;const l=me.spells[id],cd=me.cds[id]||0;
-    b.el.classList.toggle('locked',!l);b.el.classList.toggle('active',G.targeting===id);
-    if(b.lv!==l){b.pips.innerHTML=pipsH(l);b.lv=l}
-    let key='';if(cd>0&&l){const f=Math.round(cd/sv(me,id,'cd')*180)*2;key=f+'|'+(cd>=1?Math.ceil(cd):cd.toFixed(1))}
+  for(const id of spellsOf(me)){const b=cardBtns[id];if(!b)continue;const l=me.spells[id],cd=me.cds[id]||0,uq=!!SPELLS[id].uniq;
+    b.el.classList.toggle('locked',!l||(uq&&me.uniqUsed));b.el.classList.toggle('active',G.targeting===id);b.el.classList.toggle('uniq',uq);
+    if(b.lv!==l){b.pips.innerHTML=uq?'':pipsH(l);b.lv=l}
+    let key='';if(uq&&me.uniqUsed)key='360|✕';else if(cd>0&&l){const f=Math.round(cd/sv(me,id,'cd')*180)*2;key=f+'|'+(cd>=1?Math.ceil(cd):cd.toFixed(1))}
     if(key!==b.cdKey){b.cdKey=key;if(key){const[f,txt]=key.split('|');b.cd.style.background=`conic-gradient(rgba(0,0,0,.72) 0 ${f}deg,transparent ${f}deg)`;b.cd.textContent=txt}else{b.cd.style.background='';b.cd.textContent=''}}}
   const f=clamp(me.hp/me.maxhp,0,1),hue=Math.round(f*115);
   setStyle($('hpFill'),'width',Math.round(f*1000)/10+'%');setStyle($('hpFill'),'background',`linear-gradient(180deg,hsl(${hue},85%,55%),hsl(${hue},85%,30%))`);
   setText($('hpTxt'),`${Math.max(0,Math.ceil(me.hp))} / ${me.maxhp}`);
   hudT-=dt;if(hudT>0)return;hudT=.12;
   const mult=Math.round((1+(1-Math.max(0,me.hp)/me.maxhp)*.9)*100);
-  const lvl=ORDER.reduce((a,id)=>a+me.spells[id],0),rk=t('rank');
-  setHTML($('info'),`<div class="nm" style="color:${me.color}">${esc(me.name)}</div><div class="cls">${t('cls',rk[Math.min(rk.length-1,Math.max(0,lvl-2))])}</div>
+  const lvl=spellsOf(me).reduce((a,id)=>a+me.spells[id],0),rk=t('rank');
+  setHTML($('info'),`<div class="nm" style="color:${me.color}">${esc(me.name)}</div><div class="cls">${t('cls',charName(me.char),rk[Math.min(rk.length-1,Math.max(0,lvl-3))])}</div>
     <div class="row"><span>${t('knock')}</span><b>${mult}%</b></div><div class="row"><span>${t('kd')}</span><b>${me.kills} / ${me.deaths}</b></div>
     <div class="row"><span>${t('wins')}</span><b>${me.wins}</b></div><div class="row"><span>${t('points')}</span><b>${me.points}</b></div>
     ${!me.alive&&G.state==='play'?`<div class="warn">${t('dead')}</div>`:me.inLava&&me.alive&&G.state==='play'?`<div class="warn">${t('burning')}</div>`:''}`);
@@ -88,6 +96,31 @@ function drawMini(){
 }
 function drawPortrait(){
   const me=G.me,c=$('port').getContext('2d');const g=c.createRadialGradient(52,40,5,52,55,80);g.addColorStop(0,'#3a2a1a');g.addColorStop(1,'#050302');c.fillStyle=g;c.fillRect(0,0,104,110);
-  if(me.alive||G.state!=='play')drawWarlock(c,48,178,2.65,me.color,{t:G.time,moving:false,face:1,cast:me.cast,flash:me.hitFlash});
+  if(me.alive||G.state!=='play'){const C=charOf(me),k=Math.min(2.65,96/(C.h*C.size+12));
+    if(me.sheep>0)drawSheep(c,52,104,2.6,{t:G.time,face:1,col:me.color});
+    else drawCharacter(c,me.char==='gryphon'?44:48,96+C.h*C.size*k*.55,k*1.35,me.color,{char:me.char,t:G.time,moving:false,face:1,cast:me.cast,flash:me.hitFlash})}
   else{c.fillStyle='#a33';c.font='14px Georgia';c.textAlign='center';c.fillText(t('portraitDead'),52,60)}
 }
+
+/* ---------- Character picker in the main menu ---------- */
+function buildCharPicker(){
+  const box=$('charPick');box.innerHTML='';
+  for(const ch of CHAR_ORDER){
+    const b=document.createElement('button');b.className='chcard'+(ch===G.myChar?' on':'');b.dataset.char=ch;b.type='button';
+    const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+    const C=CHARS[ch],k=Math.min(1.9,100/(C.h*C.size+14));drawCharacter(g,ch==='gryphon'?58:64,116,k,'#ff2b2b',{char:ch,t:1,moving:false,face:1});
+    b.appendChild(c);b.insertAdjacentHTML('beforeend',`<span>${esc(charName(ch))}</span>`);
+    b.onclick=()=>pickChar(ch);b.onmouseenter=()=>showCharInfo(ch);b.onmouseleave=()=>showCharInfo(G.myChar);
+    box.appendChild(b);
+  }
+  showCharInfo(G.myChar);
+}
+function showCharInfo(ch){
+  const C=CHARS[ch],u=UNIQ[ch],bar=(v,lo,hi)=>'<i class="bar"><b style="width:'+Math.round(clamp((v-lo)/(hi-lo),.08,1)*100)+'%"></b></i>';
+  $('charInfo').innerHTML=`<div class="ci-name">${esc(charName(ch))}</div><div class="ci-desc">${esc(charDesc(ch))}</div>
+    <div class="ci-stats"><span>${t('stHp')} ${bar(C.hp,80,130)}</span><span>${t('stSpeed')} ${bar(C.speed,.8,1.22)}</span><span>${t('stWeight')} ${bar(2-C.knock,.8,1.35)}</span><span>${t('stSize')} ${bar(C.size,.75,1.4)}</span></div>
+    <div class="ci-uniq"><b>[G] ${esc(spellName(u))}</b> – ${esc(spellDesc(u))}</div>`;
+}
+function pickChar(ch){G.myChar=ch;try{localStorage.setItem('nuff_char',ch)}catch(e){}
+  document.querySelectorAll('.chcard').forEach(b=>b.classList.toggle('on',b.dataset.char===ch));showCharInfo(ch);
+  if(typeof lobbyChanged==='function')lobbyChanged()}

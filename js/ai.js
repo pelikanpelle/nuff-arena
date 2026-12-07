@@ -6,8 +6,8 @@ function threat(p){
   let best=null;
   for(const pr of G.projs){if(pr.owner===p||pr.type==='grav')continue;const rx=p.x-pr.x,ry=p.y-pr.y,d=hyp(rx,ry);if(d>280)continue;
     const vl=hyp(pr.vx,pr.vy)||1,along=(rx*pr.vx+ry*pr.vy)/vl;if(along<0)continue;const perp=Math.abs(rx*pr.vy-ry*pr.vx)/vl;
-    if(perp<PR+pr.r+10&&(!best||d<best.d))best={pr,d}}
-  for(const m of G.meteors){if(m.owner===p)continue;const d=hyp(p.x-m.x,p.y-m.y);if(d<m.r+PR+10&&(!best||m.t<.7))best={met:m,d}}
+    if(perp<p.r+pr.r+10&&(!best||d<best.d))best={pr,d}}
+  for(const m of G.meteors){if(m.owner===p)continue;const d=hyp(p.x-m.x,p.y-m.y);if(d<m.r+p.r+10&&(!best||m.t<.7))best={met:m,d}}
   return best;
 }
 function botAI(p,dt){
@@ -40,6 +40,21 @@ function botAI(p,dt){
   if(ready(p,'lightning')&&d<sv(p,'lightning','range')*.92)opts.push('lightning');
   if(ready(p,'homing')&&d<900)opts.push('homing');
   if(ready(p,'fireball')&&d<760)opts.push('fireball');
+  // the once-per-game unique spell: only when the moment is right
+  if(!p.uniqUsed&&p.sheep<=0&&Math.random()<.3){
+    const u=uniqOf(p);let ok=false,ux=tgt.x,uy=tgt.y;
+    switch(u){
+      case'sheep':ok=d<560;ux+=tgt.vx*d/540;uy+=tgt.vy*d/540;break;
+      case'whirl':ok=G.players.filter(q=>q!==p&&q.alive&&hyp(q.x-p.x,q.y-p.y)<100&&hyp(q.x,q.y)>R*.4).length>0;break;
+      case'barrel':ok=d<520&&tR>R*.35;break;
+      case'flop':ok=d<330&&tR>R*.5;break;
+      case'gust':ok=d<260&&outward;break;
+      case'swap':ok=(r>R*.72&&tR<r*.6)||(tR>R*.85&&r<R*.4);break;
+      case'cushion':ok=d<320;ux=(p.x+tgt.x)/2+tgt.vx*.5;uy=(p.y+tgt.y)/2+tgt.vy*.5;break;
+      case'chicken':ok=d<650;break;
+    }
+    if(ok&&cast(p,u,ux,uy))return;
+  }
   if(!opts.length)return;
   const id=Math.random()<.7?opts[0]:opts[Math.random()*opts.length|0];
   let ax=tgt.x,ay=tgt.y;
