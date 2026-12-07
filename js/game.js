@@ -18,12 +18,13 @@ function clearArena(){G.projs=[];G.meteors=[];G.traps=[];G.bolts=[];G.flashes=[]
 /* humans: [{name, conn?}] – the first one is you. */
 function newGame(humans,bots){
   G.demo=false;G.players=[];
-  humans.forEach((h,i)=>{const p=makePlayer(i,h.name,false,h.char);p.conn=h.conn||null;p.remote=!!h.conn;G.players.push(p)});
+  humans.forEach((h,i)=>{const p=makePlayer(i,h.name,false,CHARS[h.char]?h.char:randChar());p.rolled=!CHARS[h.char];p.conn=h.conn||null;p.remote=!!h.conn;G.players.push(p)});
   G.me=G.players[0];
   const names=shuffled(t('botNames'));
   for(let i=0;i<bots&&G.players.length<COLORS.length;i++)G.players.push(makePlayer(G.players.length,names[i%names.length],true,randChar()));
   G.round=0;G.parts=[];clearArena();
   $('log').innerHTML='';showGameUI();buildCard();openShop();
+  if(G.me.rolled)logLine(t('fateGave',`<span style="color:#ff9ad8">${esc(charName(G.me.char))}</span>`));
 }
 function startDemo(){
   G.demo=true;G.me=null;G.players=[];G.diff=1;

@@ -45,7 +45,8 @@ sv:{
   logLeft:a=>`${a} lämnade spelet. En gast tar över trollkarlen.`,
   waitOthers:'Väntar på de andra…', readyCount:(a,b)=>`${a} av ${b} trollkarlar är redo`,
   pauseOnline:'Striden pågår fortfarande för de andra!',
-  pickChar:'Välj din kämpe', stHp:'Liv', stSpeed:'Fart', stWeight:'Tyngd', stSize:'Storlek',
+  pickChar:'Välj din kämpe',
+  randomName:'Slumpa', randomDesc:'Låt ödet välja! Du får en slumpad kämpe varje gång ett spel börjar. Spänning och fasa.', fateGave:c=>`Ödet gav dig: ${c}!`, stHp:'Liv', stSpeed:'Fart', stWeight:'Tyngd', stSize:'Storlek',
   uniqTag:'Unik', uniqOnce:'En gång per spel', uniqReady:'Redo att användas', uniqSpent:'Förbrukad',
   uniqUsed:'Du har redan använt din unika trollformel det här spelet!', isSheep:'Du är ett får. Får kan inte trolla.',
   chars:{
@@ -120,7 +121,8 @@ en:{
   logLeft:a=>`${a} left the game. A ghost takes over their wizard.`,
   waitOthers:'Waiting for the others…', readyCount:(a,b)=>`${a} of ${b} wizards are ready`,
   pauseOnline:'The battle still rageth on for the others!',
-  pickChar:'Choose thy champion', stHp:'Health', stSpeed:'Speed', stWeight:'Weight', stSize:'Size',
+  pickChar:'Choose thy champion',
+  randomName:'Random', randomDesc:'Let fate decide! Thou gettest a random champion every time a game begins. Thrills and dread.', fateGave:c=>`Fate hath given thee: ${c}!`, stHp:'Health', stSpeed:'Speed', stWeight:'Weight', stSize:'Size',
   uniqTag:'Unique', uniqOnce:'Once per game', uniqReady:'Ready to use', uniqSpent:'Spent',
   uniqUsed:'Thou hast already used thy unique spell this game!', isSheep:'Thou art a sheep. Sheep cannot cast.',
   chars:{

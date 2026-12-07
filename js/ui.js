@@ -105,17 +105,25 @@ function drawPortrait(){
 /* ---------- Character picker in the main menu ---------- */
 function buildCharPicker(){
   const box=$('charPick');box.innerHTML='';
-  for(const ch of CHAR_ORDER){
+  for(const ch of['random',...CHAR_ORDER]){
     const b=document.createElement('button');b.className='chcard'+(ch===G.myChar?' on':'');b.dataset.char=ch;b.type='button';
     const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
-    const C=CHARS[ch],k=Math.min(1.9,100/(C.h*C.size+14));drawCharacter(g,ch==='gryphon'?58:64,116,k,'#ff2b2b',{char:ch,t:1,moving:false,face:1});
-    b.appendChild(c);b.insertAdjacentHTML('beforeend',`<span>${esc(charName(ch))}</span>`);
+    if(ch==='random')drawRandomCard(g);
+    else{const C=CHARS[ch],k=Math.min(1.9,100/(C.h*C.size+14));drawCharacter(g,ch==='gryphon'?58:64,116,k,'#ff2b2b',{char:ch,t:1,moving:false,face:1})}
+    b.appendChild(c);b.insertAdjacentHTML('beforeend',`<span>${esc(ch==='random'?t('randomName'):charName(ch))}</span>`);
     b.onclick=()=>pickChar(ch);b.onmouseenter=()=>showCharInfo(ch);b.onmouseleave=()=>showCharInfo(G.myChar);
     box.appendChild(b);
   }
   showCharInfo(G.myChar);
 }
+function drawRandomCard(g){
+  const gr=g.createRadialGradient(64,64,4,64,64,60);gr.addColorStop(0,'rgba(255,150,220,.55)');gr.addColorStop(1,'rgba(255,150,220,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+  g.font='bold 84px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText('?',67,71);
+  const tg=g.createLinearGradient(0,20,0,110);tg.addColorStop(0,'#fff2b8');tg.addColorStop(.5,'#ff9ad8');tg.addColorStop(1,'#b84a9a');g.fillStyle=tg;g.fillText('?',64,68);
+  for(const[x,y]of[[22,30],[104,36],[98,100],[28,96]]){g.fillStyle='#fff6c8';g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i&1?2:6;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath();g.fill()}
+}
 function showCharInfo(ch){
+  if(ch==='random'){$('charInfo').innerHTML=`<div class="ci-name">${esc(t('randomName'))}</div><div class="ci-desc">${esc(t('randomDesc'))}</div>`;return}
   const C=CHARS[ch],u=UNIQ[ch],bar=(v,lo,hi)=>'<i class="bar"><b style="width:'+Math.round(clamp((v-lo)/(hi-lo),.08,1)*100)+'%"></b></i>';
   $('charInfo').innerHTML=`<div class="ci-name">${esc(charName(ch))}</div><div class="ci-desc">${esc(charDesc(ch))}</div>
     <div class="ci-stats"><span>${t('stHp')} ${bar(C.hp,80,130)}</span><span>${t('stSpeed')} ${bar(C.speed,.8,1.22)}</span><span>${t('stWeight')} ${bar(2-C.knock,.8,1.35)}</span><span>${t('stSize')} ${bar(C.size,.75,1.4)}</span></div>

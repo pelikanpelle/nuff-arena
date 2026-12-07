@@ -86,4 +86,4 @@ function toMenu(){
 try{const o=JSON.parse(localStorage.getItem('nuff_opts')||'null');if(o){$('inName').value=o.name;$('inBots').value=o.n;$('inDiff').value=o.d;$('inRounds').value=o.r;$('inQuick').checked=o.q}}catch(e){}
 
 /* Your chosen character, remembered between visits. */
-G.myChar=(()=>{try{const c=localStorage.getItem('nuff_char');if(CHARS[c])return c}catch(e){}return 'wizard'})();
+G.myChar=(()=>{try{const c=localStorage.getItem('nuff_char');if(CHARS[c]||c==='random')return c}catch(e){}return 'random'})();

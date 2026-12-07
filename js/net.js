@@ -20,7 +20,7 @@ const SNAP_RATE=1/20;
 const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PT=['fire','homing','grav','sheep','barrel','swap','chicken'];
 const PCOL={fire:'#ff8a1a',homing:'#c070ff',grav:'#7a3cff',sheep:'#ffffff',barrel:'#c08040',swap:'#ffe27a',chicken:'#ffcf5a'};
-const cleanChar=c=>CHARS[c]?c:'wizard';
+const cleanChar=c=>CHARS[c]||c==='random'?c:'random';
 const MAX_PLAYERS=COLORS.length;
 
 /* ---------- Local test transport (BroadcastChannel), same shape as the PeerJS API we use ---------- */
@@ -73,7 +73,7 @@ function setTab(tab){
 function lockTabs(on){$('tabs').classList.toggle('locked',on)}
 function status(which,txt){$(which).textContent=txt||''}
 function renderList(el,list){
-  $(el).innerHTML=list.map((p,i)=>`<div><span class="sw" style="background:${COLORS[i%COLORS.length][1]}"></span>${esc(p.name)} <i>– ${esc(charName(cleanChar(p.char)))}</i>${p.host?` <i>(${t('host')})</i>`:''}</div>`).join('');
+  $(el).innerHTML=list.map((p,i)=>`<div><span class="sw" style="background:${COLORS[i%COLORS.length][1]}"></span>${esc(p.name)} <i>– ${esc(cleanChar(p.char)==='random'?t('randomName'):charName(cleanChar(p.char)))}</i>${p.host?` <i>(${t('host')})</i>`:''}</div>`).join('');
 }
 
 /* ---------- Host ---------- */
@@ -183,6 +183,7 @@ function clientStart(d){
   G.players=d.roster.map(([id,name,color,bot,ch])=>{const p=makePlayer(id,cleanName(name),!!bot,cleanChar(ch));p.color=/^#[0-9a-f]{6}$/i.test(color)?color:'#888888';return p});
   G.me=byId(d.you);G.state='wait';NET.inGame=true;NET.shopKey='';
   hideMenu();$('log').innerHTML='';showGameUI();buildCard();
+  if(G.myChar==='random'&&G.me)logLine(t('fateGave',`<span style="color:#ff9ad8">${esc(charName(G.me.char))}</span>`));
 }
 function applySnap(s){
   const prev=G.state,me=G.me,prevGold=me?me.gold:0;

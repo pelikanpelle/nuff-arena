@@ -7,7 +7,7 @@ A browser arena game: knock your opponents into the lava with spells. The last o
 Open `index.html` in a browser. The whole game is that single file, with no build step and no dependencies.
 
 ## Characters
-Pick a champion in the menu. Each has its own size, speed, weight and health, a small passive bonus, and one **unique spell on the G key that can be used once per game** (switch `UNIQ_PER` in `js/config.js` to `'round'` for once per round).
+Pick a champion in the menu, or **Random** to let fate decide each game. Each has its own size, speed, weight and health, a small passive bonus, and one **unique spell on the G key that can be used once per game** (switch `UNIQ_PER` in `js/config.js` to `'round'` for once per round).
 
 | Character | Strengths | Unique spell (G) |
 |---|---|---|
