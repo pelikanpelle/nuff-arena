@@ -9,8 +9,9 @@ let lastSim=performance.now(),acc=0;
 function simulate(now){
   const dt=Math.min(.1,Math.max(0,(now-lastSim)/1000));lastSim=now;
   if(G.paused){G.alpha=1;return}
-  if(G.hitstop>0&&!isClient()){G.hitstop-=dt;G.alpha=1;return}
-  acc+=dt;let n=0;while(acc>=STEP&&n<14){update(STEP);acc-=STEP;n++}if(n>=14)acc=0;
+  if(G.hitstop>0&&!isClient()&&!G.ff){G.hitstop-=dt;G.alpha=1;return}
+  const sp=G.ff&&canFF()?FF_SPEED:1,cap=14*sp;
+  acc+=dt*sp;let n=0;while(acc>=STEP&&n<cap){update(STEP);acc-=STEP;n++}if(n>=cap)acc=0;
   G.alpha=acc/STEP;
 }
 let lastFrame=performance.now(),fpsAcc=0,fpsN=0,slowFor=0;

@@ -7,6 +7,10 @@
 const $=id=>document.getElementById(id);
 const TAU=Math.PI*2, P=0.72;              // P = kamerans "lutning" (perspektiv på marken)
 const R0=480, RMIN=150, SPEED=128, PR=17, LAVA_DPS=15;
+// round time limit: sudden death (the arena shrinks fast) from SUDDEN_AT, and at ROUND_LIMIT the healthiest survivor wins
+const SUDDEN_AT=90, ROUND_LIMIT=120, SUDDEN_RMIN=40, SUDDEN_SHRINK=3;
+// fast forward speed when you have fallen in a game vs computer players
+const FF_SPEED=8;
 /* Knockback feel: hits push a bit softer but slide longer (WC3 Warlocks style slide). */
 const KNOCK_SCALE=.8, KNOCK_FRICTION=1.35, DASH_SPEED=760;
 /* The Shove (key X): every champion has it from the start. Press it, a short charge-up

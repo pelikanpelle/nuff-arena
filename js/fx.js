@@ -48,8 +48,9 @@ const FX={
       case'round':announce(t('roundAnn',a)+(b!=null&&THEME_ORDER[b]?' – '+themeName(THEME_ORDER[b]):''));break;
       case'count':announce(String(a));break;
       case'go':announce(t('go'));break;
-      case'win':{const w=byId(a);announce(w===G.me?t('youWin'):t('otherWin',w?w.name:'?'));sfx(w===G.me?'win':'go');break}
-      case'draw':announce(t('draw'));sfx('go');break;
+      case'win':{const w=byId(a);announce((b?t('timeUp')+' ':'')+(w===G.me?t('youWin'):t('otherWin',w?w.name:'?')));sfx(w===G.me?'win':'go');break}
+      case'draw':announce(a?t('timeUp')+' '+t('drawTime'):t('draw'));sfx('go');break;
+      case'sudden':announce(t('sudden'));break;
       case'fallen':if(G.me&&G.me.id===a){G.targeting=null;announce(t('fallen'),true)}break;
     }
   },

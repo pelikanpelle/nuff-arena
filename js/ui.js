@@ -80,7 +80,11 @@ function hud(dt){
     setText($('shopReady'),humans.length>1?t('readyCount',humans.filter(isReady).length,humans.length):'');
   }
   setText($('goldTxt'),String(me.gold));
-  const rt=G.roundTime|0;setText($('timeTxt'),`${rt/60|0}:${String(rt%60).padStart(2,'0')}`);
+  // the clock counts down to the round's time limit, and turns red in sudden death
+  const rl=Math.ceil(Math.max(0,ROUND_LIMIT-G.roundTime));setText($('timeTxt'),`${rl/60|0}:${String(rl%60).padStart(2,'0')}`);
+  $('timeTxt').classList.toggle('sudden',G.state==='play'&&G.roundTime>=SUDDEN_AT);
+  {const show=canFF(),b=$('btnFF');if(b.classList.contains('hidden')===show)b.classList.toggle('hidden',!show);
+    if(show)setHTML(b,`${G.ff?t('ffOff'):t('ff')}<small>${t('ffTip')}</small>`);else G.ff=false}
   {const b=cardBtns.melee;if(b){const cd=me.meleeCd>0?me.meleeCd:0,charging=me.swingT>0;b.el.classList.toggle('active',charging);
     const key=charging?'360|!':cd>0?Math.round(cd/MELEE.cd*180)*2+'|':'';if(key!==b.cdKey){b.cdKey=key;if(key){const[f,txt]=key.split('|');b.cd.style.background=charging?'rgba(255,255,255,.25)':`conic-gradient(rgba(0,0,0,.72) 0 ${f}deg,transparent ${f}deg)`;b.cd.textContent=txt}else{b.cd.style.background='';b.cd.textContent=''}}}}
   for(const id of spellsOf(me)){const b=cardBtns[id];if(!b)continue;const l=me.spells[id],cd=me.cds[id]||0,uq=!!SPELLS[id].uniq;

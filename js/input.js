@@ -52,6 +52,7 @@ addEventListener('keydown',e=>{
   audio();
   if(e.code==='F10'||(e.code==='Escape'&&!G.targeting)||e.code==='KeyP'){e.preventDefault();if(!G.demo&&G.state!=='over')togglePause();return}
   if(e.code==='Escape'){G.targeting=null;return}
+  if(e.code==='Space'&&canFF()){e.preventDefault();if(!e.repeat)G.ff=!G.ff;return}
   const id=KEYMAP[e.code];if(id&&!e.repeat&&!e.ctrlKey&&!e.metaKey){e.preventDefault();trySpell(id,false)}
 });
 
@@ -81,11 +82,13 @@ $('btnReady').onclick=()=>{
   if(isClient()){netSend({t:'ready'});NET.readySent=true}else readyUp(G.me);
 };
 $('btnAgain').onclick=toMenu;
+$('btnFF').onclick=e=>{e.currentTarget.blur();if(canFF())G.ff=!G.ff};
 function toMenu(){
   if(typeof netCleanup==='function')netCleanup();
   G.paused=false;
   hideRoundStats();G.statsShown=false;
-  ['pause','shop','over','console','board','tip'].forEach(id=>$(id).classList.add('hidden'));
+  G.ff=false;
+  ['pause','shop','over','console','board','tip','btnFF'].forEach(id=>$(id).classList.add('hidden'));
   $('menu').classList.remove('hidden');$('log').innerHTML='';startDemo();
 }
 

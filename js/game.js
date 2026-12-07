@@ -72,10 +72,12 @@ function sellItem(p,slot){
 }
 function readyUp(p){if(G.state!=='shop')return;G.ready.add(p.id);checkReady()}
 function checkReady(){if(G.state==='shop'&&G.players.every(q=>q.isBot||G.ready.has(q.id)))startRound()}
+/* After you fall in a game against computer players you can fast forward the rest of the round. */
+function canFF(){return !NET.role&&!G.demo&&!!G.me&&!G.me.alive&&G.state==='play'&&G.players.filter(p=>p.alive).length>1}
 function startRound(){
   hideShop();clearArena();
   if(!G.demo)G.map=pickMap(G.round);else G.map={theme:'lava',shape:SHAPES[Math.random()*SHAPES.length|0]};
-  G.R=R0;themeAssets(G.map.theme);
+  G.R=R0;G.sudden=false;G.ff=false;themeAssets(G.map.theme);
   const n=G.players.length,off=rand(0,TAU);
   G.players.forEach((p,i)=>{const a=off+i/n*TAU,[sx,sy]=spawnPoint(a);p.maxhp=maxHpOf(p);p.rs=newRS();Object.assign(p,{x:sx,y:sy,kx:0,ky:0,vx:0,vy:0,tx:null,ty:null,hp:p.maxhp,alive:true,
     wvx:0,wvy:0,px:undefined,py:undefined,cds:{},shield:0,dash:null,lastHitBy:null,lastHitTime:-99,cast:0,hitFlash:0,lavaAcc:0,sheep:0,leap:null,air:0,swing:null,swingT:0,meleeCd:0,frozen:0,face:Math.cos(a)>0?-1:1});if(UNIQ_PER==='round')p.uniqUsed=false;p.fs=p.face;p.ai.tgt=null;p.ai.wt=0});
@@ -84,10 +86,13 @@ function startRound(){
 }
 function endRound(){
   for(const p of G.players)p.rs=p.rs||newRS();
-  const alive=G.players.filter(p=>p.alive),w=alive[0]||null;G.state='roundEnd';G.timer=G.demo?2:ROUND_END_TIME;G.targeting=null;
+  const alive=G.players.filter(p=>p.alive).sort((a,b)=>b.hp-a.hp),timeUp=alive.length>1;
+  // time ran out: the survivor with the most health wins, an even split is a draw
+  const w=!timeUp?alive[0]||null:(Math.round(alive[0].hp)>Math.round(alive[1].hp)?alive[0]:null);
+  G.state='roundEnd';G.timer=G.demo?2:ROUND_END_TIME;G.targeting=null;G.ff=false;
   if(G.demo)return;
-  if(w){w.wins++;w.points+=2;w.gold+=6;w.rs.win=1;w.rs.pts+=2;w.rs.place=1;E('ann','win',w.id);E('log','win',w.id,G.round)}
-  else E('ann','draw');
+  if(w){w.wins++;w.points+=2;w.gold+=6;w.rs.win=1;w.rs.pts+=2;w.rs.place=1;E('ann','win',w.id,timeUp?1:0);E('log','win',w.id,G.round)}
+  else E('ann','draw',timeUp?1:0);
   // damage turns into points
   for(const p of G.players){const dp=Math.floor(p.rs.dmg/DMG_PER_POINT);p.rs.dmgPts=dp;p.rs.pts+=dp;p.points+=dp}
   for(const p of G.players)p.gold+=8;
@@ -217,8 +222,11 @@ function update(dt){
     case'play':case'roundEnd':
       world(dt);
       if(G.state==='play'){
-        G.roundTime+=dt;if(G.roundTime>12&&G.R>RMIN)G.R=Math.max(RMIN,G.R-theme().shrink*dt);
-        if(G.players.filter(p=>p.alive).length<=1)endRound();
+        G.roundTime+=dt;
+        const sd=G.roundTime>=SUDDEN_AT;
+        if(sd&&!G.sudden){G.sudden=true;E('ann','sudden');E('sfx','boom');E('shake',6)}
+        if(G.roundTime>12){const min=sd?SUDDEN_RMIN:RMIN,rate=theme().shrink*(sd?SUDDEN_SHRINK:1);if(G.R>min)G.R=Math.max(min,G.R-rate*dt)}
+        if(G.players.filter(p=>p.alive).length<=1||G.roundTime>=ROUND_LIMIT)endRound();
       }else{G.timer-=dt;if(!G.demo&&G.timer<ROUND_END_TIME-1.4&&!G.statsShown){G.statsShown=true;showRoundStats()}
         if(G.timer<=0){G.statsShown=false;hideRoundStats();if(G.demo)startRound();else if(G.round>=G.maxRounds)gameOver();else openShop()}}
       break;

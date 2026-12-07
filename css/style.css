@@ -232,3 +232,9 @@ canvas.islot{cursor:help}
 .rs-aw-v{color:#fff3c2;font-size:20px;font-family:"Cinzel",Georgia,serif}
 
 .fps{margin-left:14px;color:#8a7a5a;font-size:12px;min-width:46px}
+
+/* fast forward after you fall vs computer players */
+.ffbtn{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:7}
+.ffbtn small{opacity:.6;font-size:12px;margin-left:8px}
+#timeTxt.sudden{color:#ff5a3a;animation:sdpulse .8s ease-in-out infinite}
+@keyframes sdpulse{50%{opacity:.45}}
