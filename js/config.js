@@ -9,9 +9,9 @@ const TAU=Math.PI*2, P=0.72;              // P = kamerans "lutning" (perspektiv 
 const R0=480, RMIN=150, SPEED=128, PR=17, LAVA_DPS=15;
 /* Knockback feel: hits push a bit softer but slide longer (WC3 Warlocks style slide). */
 const KNOCK_SCALE=.8, KNOCK_FRICTION=1.35, DASH_SPEED=760;
-/* Automatic melee swing (like the basic attack in WC3): when a foe comes close, wind up
-   briefly and smack them away if they are still within reach. */
-const MELEE={reach:22,windup:.5,cd:1.8,dmg:4,knock:230};
+/* The Shove (key X): every champion has it from the start. Press it, a short charge-up
+   follows (a ring shows), then every foe close by is shoved away. */
+const MELEE={reach:22,windup:.4,cd:3,dmg:4,knock:240};
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const hyp=Math.hypot;
@@ -90,6 +90,6 @@ Object.assign(SPELLS,{
 const UNIQ={wizard:'sheep',swordsman:'whirl',dwarf:'barrel',giant:'flop',gryphon:'gust',angel:'swap',jester:'cushion',peasant:'chicken'};
 const uniqOf=p=>UNIQ[p.char]||'sheep';
 const spellsOf=p=>[...ORDER,uniqOf(p)];
-KEYMAP.KeyG='__uniq';
+KEYMAP.KeyG='__uniq';KEYMAP.KeyX='melee';
 Object.assign(AIMZ,{sheep:16,swap:18});
 Object.assign(SPELLCOL,{sheep:'#ffffff',whirl:'#e6edf3',barrel:'#c08040',flop:'#a9b47e',gust:'#cfe8ff',swap:'#ffe27a',cushion:'#ff7ad1',chicken:'#ffcf5a'});

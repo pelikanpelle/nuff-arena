@@ -110,6 +110,7 @@ function kill(p){
 
 /* ---------------- Kasta besvärjelser ---------------- */
 function cast(p,id,tx,ty){
+  if(id==='melee')return startShove(p);
   if(!p.alive||!p.spells[id]||p.cds[id]>0||p.dash||p.leap||p.sheep>0||G.state!=='play')return false;
   const S=SPELLS[id];
   if(S.uniq){if(p.uniqUsed||uniqOf(p)!==id)return false;p.uniqUsed=true}
@@ -230,10 +231,10 @@ function melee(p,dt){
         E('shove',R1(p.x),R1(p.y),R1(rad),p.color,hit);E('sfx','smack')}}
     return;
   }
-  if(p.meleeCd>0||p.dash||p.leap||p.sheep>0)return;
-  let best=null,bd=1e9;
-  for(const q of G.players){if(q===p||!q.alive||q.leap)continue;const d=hyp(q.x-p.x,q.y-p.y)-q.r-p.r;if(d<MELEE.reach&&d<bd){bd=d;best=q}}
-  if(best){p.swing={t:MELEE.windup,target:best};p.cast=MELEE.windup;p.ang=Math.atan2(best.y-p.y,best.x-p.x);if(Math.abs(best.x-p.x)>4)p.face=best.x>p.x?1:-1}
+}
+function startShove(p){
+  if(!p.alive||p.meleeCd>0||p.swing||p.dash||p.leap||p.sheep>0||G.state!=='play')return false;
+  p.swing={t:MELEE.windup};p.swingT=MELEE.windup;p.cast=MELEE.windup;E('sfx','squeak');return true;
 }
 function world(dt){
   const playing=G.state==='play';

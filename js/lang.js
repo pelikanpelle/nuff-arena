@@ -12,7 +12,7 @@ sv:{
   rounds:'Antal rundor', quick:'Snabbkast', quickTxt:'kasta direkt mot muspekaren (för proffs)', proto3d:'3D-gubbar', proto3dTxt:'prototyp: Trollkarl, Dvärg och Jätte i 3D',
   start:'Till strid!',
   help:'<b>Högerklick</b> gå &nbsp;·&nbsp; <b>Q</b> <b>W</b> <b>E</b> <b>R</b> <b>A</b> <b>S</b> <b>D</b> <b>F</b> trollformler &nbsp;·&nbsp; <b>Esc</b> ångra sikte &nbsp;·&nbsp; <b>P</b> paus<br>'+
-       'Sikta: tryck tangenten, sikta och vänsterklicka där trollformeln ska landa. <b>Alt</b> visar namn. Mushjulet zoomar. Kommer någon för nära slår din kämpe automatiskt.<br>'+
+       'Sikta: tryck tangenten, sikta och vänsterklicka där trollformeln ska landa. <b>Alt</b> visar namn. Mushjulet zoomar. <b>X</b> = Knuffen, knuffar bort alla som står nära.<br>'+
        'Ju mer stryk du fått, desto längre flyger du. Lavan bränner, och arenan krymper. Ve den som snubblar!',
   menu:'Meny (F10)', sound:'Ljud', on:'På', off:'Av',
   board:'Ställningen', thPlayer:'Trollkarl', thP:'P', thW:'V', thK:'K', thHP:'Liv',
@@ -46,7 +46,7 @@ sv:{
   waitOthers:'Väntar på de andra…', readyCount:(a,b)=>`${a} av ${b} trollkarlar är redo`,
   pauseOnline:'Striden pågår fortfarande för de andra!',
   pickChar:'Välj din kämpe',
-  meleeName:'Knuffen', passive:'automatisk', meleeDesc:'Ingår för alla kämpar. Kommer en fiende för nära laddar din kämpe automatiskt en halv sekund (en ring syns) och knuffar sedan iväg alla fiender som står nära.',
+  meleeName:'Knuffen', passive:'automatisk', meleeDesc:'Alla kämpar har den från start. Tryck X: din kämpe laddar en kort stund (en ring syns) och knuffar sedan iväg alla fiender som står nära. Tajma den rätt!',
   themes:{lava:['Lavagropen','lavan'],ice:['Frusna sjön','isvattnet'],swamp:['Giftträsket','träsket'],void:['Avgrunden','avgrunden'],desert:['Kvicksandstemplet','kvicksanden']},
   randomName:'Slumpa', randomDesc:'Låt ödet välja! Du får en slumpad kämpe varje gång ett spel börjar. Spänning och fasa.', fateGave:c=>`Ödet gav dig: ${c}!`, stHp:'Liv', stSpeed:'Fart', stWeight:'Tyngd', stSize:'Storlek',
   uniqTag:'Unik', uniqOnce:'En gång per runda', uniqReady:'Redo att användas', uniqSpent:'Förbrukad',
@@ -90,7 +90,7 @@ en:{
   rounds:'Rounds', quick:'Quick cast', quickTxt:'cast straight at the cursor (for veterans)', proto3d:'3D champions', proto3dTxt:'prototype: Wizard, Dwarf and Giant in 3D',
   start:'To battle!',
   help:'<b>Right-click</b> move &nbsp;·&nbsp; <b>Q</b> <b>W</b> <b>E</b> <b>R</b> <b>A</b> <b>S</b> <b>D</b> <b>F</b> spells &nbsp;·&nbsp; <b>Esc</b> cancel aim &nbsp;·&nbsp; <b>P</b> pause<br>'+
-       'Aiming: press the key, aim, then left-click where the spell shall land. <b>Alt</b> shows names. Mouse wheel zooms. Get too close and thy champion strikes on its own.<br>'+
+       'Aiming: press the key, aim, then left-click where the spell shall land. <b>Alt</b> shows names. Mouse wheel zooms. <b>X</b> = The Shove, pushes away everyone nearby.<br>'+
        'The more beaten thou art, the farther thou flyest. The lava burns and the arena shrinks. Woe to the clumsy!',
   menu:'Menu (F10)', sound:'Sound', on:'On', off:'Off',
   board:'The Standings', thPlayer:'Wizard', thP:'P', thW:'W', thK:'K', thHP:'HP',
@@ -124,7 +124,7 @@ en:{
   waitOthers:'Waiting for the others…', readyCount:(a,b)=>`${a} of ${b} wizards are ready`,
   pauseOnline:'The battle still rageth on for the others!',
   pickChar:'Choose thy champion',
-  meleeName:'The Shove', passive:'automatic', meleeDesc:'Every champion has it. When a foe comes too close, thy champion charges up for half a second (a ring shows) and then shoves away every foe nearby.',
+  meleeName:'The Shove', passive:'automatic', meleeDesc:'Every champion has it from the start. Press X: thy champion charges for a moment (a ring shows), then shoves away every foe nearby. Time it well!',
   themes:{lava:['The Lava Pit','the lava'],ice:['The Frozen Lake','the icy water'],swamp:['The Poison Bog','the bog'],void:['The Abyss','the abyss'],desert:['The Quicksand Temple','the quicksand']},
   randomName:'Random', randomDesc:'Let fate decide! Thou gettest a random champion every time a game begins. Thrills and dread.', fateGave:c=>`Fate hath given thee: ${c}!`, stHp:'Health', stSpeed:'Speed', stWeight:'Weight', stSize:'Size',
   uniqTag:'Unique', uniqOnce:'Once per round', uniqReady:'Ready to use', uniqSpent:'Spent',

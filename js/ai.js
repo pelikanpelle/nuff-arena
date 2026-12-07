@@ -33,6 +33,8 @@ function botAI(p,dt){
       const[wx,wy]=safePoint(p.x+rand(-200,200),p.y+rand(-200,200),90);p.tx=wx;p.ty=wy;ai.wt=rand(1,2.6);
     }
   }
+  // the Shove when a foe is close (with a little hesitation)
+  if(!(p.meleeCd>0)&&Math.random()<D.aggr&&G.players.some(q=>q!==p&&q.alive&&hyp(q.x-p.x,q.y-p.y)<p.r+q.r+MELEE.reach))startShove(p);
   // --- anfall ---
   if(Math.random()>D.aggr)return;
   const en=edgeNormal(tgt.x,tgt.y),outward=((tgt.x-p.x)*en[0]+(tgt.y-p.y)*en[1])>0,opts=[];

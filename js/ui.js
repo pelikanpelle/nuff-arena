@@ -17,7 +17,7 @@ function buildCard(){
   const card=$('card');card.innerHTML='';
   for(const k in cardBtns)delete cardBtns[k];
   const ids=G.me?spellsOf(G.me):ORDER;
-  ['Q','W','E','R','A','S','D','F','G','Auto','C','V'].forEach((k,i)=>{
+  ['Q','W','E','R','A','S','D','F','G','X','C','V'].forEach((k,i)=>{
     const id=i===9?'melee':ids[i],b=document.createElement('div');b.className='cbtn'+(id?'':' empty');
     if(id){b.dataset.id=id;const c=document.createElement('canvas');c.width=c.height=92;drawIcon(c.getContext('2d'),id,92);b.appendChild(c);
       b.insertAdjacentHTML('beforeend',`<span class="hk">${k}</span><div class="cd"></div><div class="pips"></div>`);
@@ -34,7 +34,7 @@ function statLine(id,l){const S=SPELLS[id],L=t('st'),o=[];
   if(S.range&&id!=='fireball')o.push(`${L.range} ${fmt(svl(id,'range',l))}`);if(S.radius&&id==='meteor')o.push(`${L.radius} ${fmt(svl(id,'radius',l))}`);
   if(S.dur)o.push(`${L.dur} ${fmt(svl(id,'dur',l))} ${L.s}`);if(S.pull)o.push(`${L.pull} ${fmt(svl(id,'pull',l))}`);return o.join(' · ')}
 function showTip(id){if(!G.me)return;
-  if(id==='melee'){const tip=$('tip'),L=t('st');tip.innerHTML=`<div class="t">${t('meleeName')} <span>(${t('passive')})</span></div><div>${t('meleeDesc')}</div><div class="s">${L.cd} ${MELEE.cd} ${L.s} · ${L.dmg} ${MELEE.dmg} · ${L.knock} ${MELEE.knock}</div>`;tip.classList.remove('hidden');return}
+  if(id==='melee'){const tip=$('tip'),L=t('st');tip.innerHTML=`<div class="t">${t('meleeName')} <span>(X)</span></div><div>${t('meleeDesc')}</div><div class="s">${L.cd} ${MELEE.cd} ${L.s} · ${L.dmg} ${MELEE.dmg} · ${L.knock} ${MELEE.knock}</div>`;tip.classList.remove('hidden');return}
   const S=SPELLS[id],l=G.me.spells[id],tip=$('tip');
   tip.innerHTML=`<div class="t">${spellName(id)} <span>(${S.key})</span> ${S.uniq?`– ${t('uniqTag')}`:l?`– ${t('level')} ${l}`:''}</div><div>${spellDesc(id)}</div><div class="s">${statLine(id,Math.max(1,l))}</div>${l?'':`<div style="color:#ff8a5a;margin-top:4px">${t('notLearnedTip')}</div>`}`;
   tip.classList.remove('hidden')}

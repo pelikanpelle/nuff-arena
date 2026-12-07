@@ -113,7 +113,7 @@ function hostOnData(conn,d){
     if(!p.alive)return;
     const x=+d.x,y=+d.y,ok=Number.isFinite(x)&&Number.isFinite(y);
     if(d.k==='move'&&ok){p.tx=clamp(x,-R0-300,R0+300);p.ty=clamp(y,-R0-300,R0+300)}
-    else if(d.k==='cast'&&(ORDER.includes(d.id)||d.id===uniqOf(p))){if(SPELLS[d.id].self)cast(p,d.id);else if(ok)cast(p,d.id,x,y)}
+    else if(d.k==='cast'&&(ORDER.includes(d.id)||d.id===uniqOf(p)||d.id==='melee')){if(d.id==='melee'||SPELLS[d.id].self)cast(p,d.id);else if(ok)cast(p,d.id,x,y)}
   }else if(d.t==='buy')buy(p,d.id);
   else if(d.t==='ready')readyUp(p);
 }

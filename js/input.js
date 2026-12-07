@@ -8,7 +8,7 @@ function aimPoint(id){const z=AIMZ[id]||0;return toWorld(G.mx,G.my+z*CAM.s)}
 
 function doCast(id,x,y){
   const me=G.me;
-  if(isClient()){netSend(x==null?{t:'in',k:'cast',id}:{t:'in',k:'cast',id,x:R1(x),y:R1(y)});me.cast=.28;if(SPELLS[id].uniq)me.uniqUsed=true;return true}
+  if(isClient()){netSend(x==null?{t:'in',k:'cast',id}:{t:'in',k:'cast',id,x:R1(x),y:R1(y)});me.cast=.28;if(SPELLS[id]&&SPELLS[id].uniq)me.uniqUsed=true;return true}
   return cast(me,id,x,y);
 }
 function doMove(x,y){
@@ -19,6 +19,7 @@ function doMove(x,y){
 function trySpell(id,fromButton){
   const me=G.me;if(!me||G.state!=='play'||G.paused)return;
   if(!me.alive)return;
+  if(id==='melee'){if(me.meleeCd>0||me.swingT>0){errMsg(t('notReady'));return}if(me.sheep>0){errMsg(t('isSheep'));return}doCast('melee');if(isClient())me.swingT=MELEE.windup;return}
   if(id==='__uniq')id=uniqOf(me);
   if(SPELLS[id].uniq&&me.uniqUsed){errMsg(t('uniqUsed'));return}
   if(me.sheep>0){errMsg(t('isSheep'));return}
