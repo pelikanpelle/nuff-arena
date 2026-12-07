@@ -1,10 +1,12 @@
 # nuff-arena
 the cool and awesome nuff arena
 
-A browser arena game: knock your opponents into the lava with spells. The last one standing wins the round, and gold buys new spells between rounds.
+A browser arena game: knock your opponents into the lava (or ice water, bog, void or quicksand) with spells. The last one standing wins the round, and gold buys spells and items between rounds.
 
 ## Play
-Open `index.html` in a browser. The whole game is that single file, with no build step and no dependencies.
+Play it here: **https://pelikanpelle.github.io/nuff-arena/**
+
+Or clone the repo and open `index.html` in a browser. No build step and no install needed.
 
 ## Characters
 Pick a champion in the menu, or **Random** to let fate decide each game. No two players get the same champion (until there are more players than champions), and **All random** rolls everyone. Each has its own size, speed, weight and health, a small passive bonus, and one **unique spell on the G key that can be used once per round** (switch `UNIQ_PER` in `js/config.js` to `'game'` for once per game).
@@ -23,7 +25,7 @@ Pick a champion in the menu, or **Random** to let fate decide each game. No two 
 All characters are drawn in code (`js/chars.js`), no image files.
 
 ## 3D champions (prototype)
-Tick **3D champions** in the main menu to see the Wizard, Dwarf and Giant as real 3D models (like Heroes III: rendered in code into sprites with 8 facing directions and walk/cast frames, `js/models3d.js`). The other champions still use the drawn style.
+Tick **3D champions** in the main menu to see the Wizard, Dwarf and Giant as real 3D models (like Heroes III: rendered in code into sprites with 8 facing directions and walk/cast frames, `js/models3d.js`). The frames are built a little at a time in the background, so the drawn style shows until they are ready. The other champions still use the drawn style.
 
 ## Points and stats
 - 1 point for every foe you shove into the hazard, 2 points for winning the round (last one standing)
@@ -65,10 +67,15 @@ To test online play on one computer, open the page with `?local` at the end of t
 
 ## Controls
 - **Right-click**: move
+- **Casting**: press the spell key, aim, then left-click where it should go (right-click or Esc cancels). Tick **Quick cast** in the menu to cast at the mouse the moment you press the key
 - **G**: your character's unique spell (once per round)
-- **X**: The Shove, every champion has it from the start: a short charge-up (a ring shows, you stand frozen until shortly after), then it pushes away everyone nearby
+- **X**: The Shove, every champion has it from the start: a short charge-up (a ring shows, you stand frozen until shortly after), then it pushes away everyone nearby. 0.4 s charge, 5 s cooldown
 - **Q W E R A S D F**: spells (Blazing Nuffball, Thunder Slap, Wraith Seeker, Doomrock, Void Hop, Mirror Mail, Gale Shove, Abyss Swirl)
-- **Esc**: cancel aiming · **P / F10**: pause
+- **Esc**: cancel aiming · **P / F10**: pause (not online)
+- **Alt**: show player names · **Mouse wheel**: zoom
+
+## Graphics
+The menu has a **Graphics** setting: Auto, High, Normal or Light. Auto starts high and steps down by itself if the game runs below about 48 fps. The current fps is shown in the top bar.
 
 ## Languages
 Swedish and English, switchable in the main menu. All text lives in `js/lang.js`; add a language by copying the `en` block.
@@ -93,7 +100,8 @@ Swedish and English, switchable in the main menu. All text lives in `js/lang.js`
 | `js/ui.js` | HUD, shop and standings |
 | `js/input.js` | Mouse, keyboard and menu buttons |
 | `js/net.js` | Online play: lobby, host snapshots, guests |
-| `js/main.js` | Main loop (fixed 120 Hz simulation, interpolated rendering) |
+| `js/main.js` | Main loop (fixed 120 Hz simulation, interpolated rendering), auto graphics quality |
+| `tools/bump-version.py` | Stamps cache-busting versions on css/js links |
 
 Before pushing a release, run `python3 tools/bump-version.py`: it stamps a version on every css/js link so browsers never mix old cached files with new ones.
 
@@ -103,4 +111,4 @@ No build step or dependencies: plain JavaScript files loaded in order, so the ga
 GoatCounter (free, no cookies): see https://pelikanpelle.goatcounter.com. Besides page views it counts events: games vs the computer, online rooms created/joined/started, number of online players, finished games and which champions are played.
 
 ## Hosting
-The game is a static page. To publish it with GitHub Pages, go to **Settings → Pages**, choose **Deploy from a branch**, then pick `main` and `/ (root)`. It will be live at `https://pelikanpelle.github.io/nuff-arena/`.
+The game is a static page, hosted for free on GitHub Pages from the `main` branch: https://pelikanpelle.github.io/nuff-arena/. Every push to `main` goes live within a minute or two.
