@@ -23,6 +23,7 @@ const FX={
   burst, flash,
   explode:explodeFx,
   dmg(id,x,y,amt){const p=byId(id);G.texts.push({x,y,z:52,txt:'-'+amt,col:p&&p===G.me?'#ff5a5a':'#ffd27a',life:1.1})},
+  heal(x,y,amt){G.texts.push({x,y,z:60,txt:'+'+amt,col:'#5aff6a',life:1.1});for(let i=0;i<8;i++)part({x:x+rand(-10,10),y:y+rand(-6,6),z:rand(10,40),vz:rand(30,60),size:rand(2,4),col:i&1?'#ff3a4a':'#5aff6a',life:rand(.4,.8)})},
   lava(x,y,amt){G.texts.push({x,y,z:52,txt:'-'+amt,col:'#ff8a3a',life:1.1})},
   bolt(pts){G.bolts.push({pts,life:.25,ml:.25})},
   ring(x,y,col,r,life){G.bolts.push({ring:1,x,y,col,r,life,ml:life})},

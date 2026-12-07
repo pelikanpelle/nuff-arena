@@ -112,7 +112,7 @@ Object.assign(SPELLCOL,{sheep:'#ffffff',whirl:'#e6edf3',barrel:'#c08040',flop:'#
    Bought in the shop between rounds, 6 slots like WC3. Owning several of the same item
    stacks, up to the cap. Sell an item back for half its price. */
 const ITEMS={
-  vamp:  {cost:14,steal:.2},              // heal 20% of the damage you deal
+  vamp:  {cost:14,steal:.2,cap:.5},       // heal 20% of the damage you deal (stacks up to 50%)
   boots: {cost:10,speed:.15,cap:.45},     // +15% walking speed
   apron: {cost:14,heavy:.15,cap:.5},      // knocked 15% shorter
   scale: {cost:10,hazard:.35,cap:.7},     // 35% less hazard damage

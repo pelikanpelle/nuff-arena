@@ -46,7 +46,7 @@ The results screen shows each player's gold for the round and where it came from
 
 ## Items
 Buy items in the shop (Items tab), 6 slots like WC3; click an owned item in the shop to sell it for half price.
-Vampire Fang (lifesteal), Seven-League Boots (speed), Lead Apron (shoved less), Dragonscale Coat (less hazard damage),
+Vampire Fang (lifesteal, green +numbers show the healing, max 50% with several), Seven-League Boots (speed), Lead Apron (shoved less), Dragonscale Coat (less hazard damage),
 Hat of Haste (shorter cooldowns), Berserker Gloves (spells push harder), Troll Heart (+health and regeneration).
 
 ## Maps

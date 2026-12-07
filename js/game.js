@@ -135,7 +135,8 @@ function damage(q,src,dmg,dx,dy,knock){
   const km=hyp(q.kx,q.ky);if(km>1300){q.kx*=1300/km;q.ky*=1300/km}
   if(src&&src!==q){q.lastHitBy=src;q.lastHitTime=G.time}
   E('dmg',q.id,R1(q.x),R1(q.y),R1(dmg));
-  if(src&&src!==q&&src.alive&&nItem(src,'vamp')){src.hp=Math.min(src.maxhp,src.hp+dmg*ITEMS.vamp.steal*nItem(src,'vamp'))}
+  if(src&&src!==q&&src.alive&&nItem(src,'vamp')){const heal=Math.min(src.maxhp-src.hp,dmg*itemBonus(src,'vamp','steal'));
+    if(heal>0){src.hp+=heal;src.healAcc=(src.healAcc||0)+heal;if(src.healAcc>=1){E('heal',R1(src.x),R1(src.y),Math.round(src.healAcc));src.healAcc=0}}}
   if(q.hp<=0)kill(q);
 }
 function kill(p){
