@@ -39,11 +39,11 @@ function botAI(p,dt){
   if(Math.random()>D.aggr)return;
   const en=edgeNormal(tgt.x,tgt.y),outward=((tgt.x-p.x)*en[0]+(tgt.y-p.y)*en[1])>0,opts=[];
   if(ready(p,'thrust')&&d<sv(p,'thrust','range')*.85&&tR>R*.45&&outward)opts.push('thrust');
-  if(ready(p,'meteor')&&d<580&&(tR>R*.5||Math.random()<.35))opts.push('meteor');
+  if(ready(p,'meteor')&&d<sv(p,'meteor','range')*.97&&(tR>R*.5||Math.random()<.35))opts.push('meteor');
   if(ready(p,'gravity')&&d<480&&Math.random()<.5)opts.push('gravity');
   if(ready(p,'lightning')&&d<sv(p,'lightning','range')*.92)opts.push('lightning');
   if(ready(p,'homing')&&d<900)opts.push('homing');
-  if(ready(p,'fireball')&&d<560)opts.push('fireball');
+  if(ready(p,'fireball')&&d<sv(p,'fireball','range')*.93)opts.push('fireball');
   // the once-per-game unique spell: only when the moment is right
   if(!p.uniqUsed&&p.sheep<=0&&Math.random()<.3){
     const u=uniqOf(p);let ok=false,ux=tgt.x,uy=tgt.y;

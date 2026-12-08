@@ -161,7 +161,7 @@ function cast(p,id,tx,ty){
   p.ang=Math.atan2(dy,dx);
   switch(id){
     case'fireball':{const sp=SPELLS.fireball.speed;
-      G.projs.push({type:'fire',x:p.x+dx*20,y:p.y+dy*20,vx:dx*sp,vy:dy*sp,life:SPELLS.fireball.range/sp,r:9,owner:p,dmg:sv(p,id,'dmg'),knock:sv(p,id,'knock'),col:'#ff8a1a'});E('sfx','fire');break}
+      G.projs.push({type:'fire',x:p.x+dx*20,y:p.y+dy*20,vx:dx*sp,vy:dy*sp,life:sv(p,id,'range')/sp,r:9,owner:p,dmg:sv(p,id,'dmg'),knock:sv(p,id,'knock'),col:'#ff8a1a'});E('sfx','fire');break}
     case'lightning':{const L=sv(p,id,'range');let best=null,bt=L;
       for(const q of G.players){if(q===p||!q.alive)continue;const rx=q.x-p.x,ry=q.y-p.y,along=rx*dx+ry*dy;if(along<0||along>L+q.r)continue;if(Math.abs(rx*dy-ry*dx)<q.r+7&&along<bt){bt=along;best=q}}
       const ex=p.x+dx*bt,ey=p.y+dy*bt;E('flash',R1((p.x+ex)/2),R1((p.y+ey)/2),'#7ec8ff',R1(bt*.6+60),.25);E('bolt',jagged(p.x+dx*12,p.y+dy*12,ex,ey));
@@ -170,7 +170,7 @@ function cast(p,id,tx,ty){
       E('sfx','zap');break}
     case'homing':{let tg=null,bd=1e9;for(const q of G.players){if(q===p||!q.alive)continue;const d=hyp(q.x-tx,q.y-ty);if(d<bd){bd=d;tg=q}}
       const sp=sv(p,id,'speed');G.projs.push({type:'homing',x:p.x+dx*20,y:p.y+dy*20,vx:dx*sp,vy:dy*sp,speed:sp,target:tg,turn:2.6,life:5,r:10,owner:p,dmg:sv(p,id,'dmg'),knock:sv(p,id,'knock'),col:'#c070ff'});E('sfx','fire');break}
-    case'meteor':{const R=SPELLS.meteor.range;let mx=tx,my=ty;if(dl>R){mx=p.x+dx*R;my=p.y+dy*R}
+    case'meteor':{const R=sv(p,id,'range');let mx=tx,my=ty;if(dl>R){mx=p.x+dx*R;my=p.y+dy*R}
       G.meteors.push({x:mx,y:my,t:SPELLS.meteor.delay,d:SPELLS.meteor.delay,owner:p,dmg:sv(p,id,'dmg'),knock:sv(p,id,'knock'),r:sv(p,id,'radius'),ang:rand(-.6,.6)});E('sfx','meteor');break}
     case'teleport':{const R=sv(p,id,'range');let nx=tx,ny=ty;if(dl>R){nx=p.x+dx*R;ny=p.y+dy*R}
       const tp=(x,y)=>{E('burst',R1(x),R1(y),20,24,['#9fd0ff','#5fa8ff','#ffffff'],160,4,.5);E('ring',R1(x),R1(y),'#7ec8ff',30,.4)};

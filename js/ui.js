@@ -31,7 +31,7 @@ function statLine(id,l){const S=SPELLS[id],L=t('st'),o=[];
   if(S.uniq){o.push(t('uniqOnce'));if(S.dmg)o.push(`${L.dmg} ${S.dmg}`);if(S.knock)o.push(`${L.knock} ${S.knock}`);if(S.radius)o.push(`${L.radius} ${S.radius}`);
     if(S.range)o.push(`${L.range} ${S.range}`);if(S.dur)o.push(`${L.dur} ${S.dur} ${L.s}`);if(S.pecks)o.push(`${L.pecks} ${S.pecks}`);return o.join(' · ')}
   o.push(`${L.cd} ${fmt(svl(id,'cd',l))} ${L.s}`);if(S.dmg)o.push(`${L.dmg} ${fmt(svl(id,'dmg',l))}`);if(S.knock)o.push(`${L.knock} ${fmt(svl(id,'knock',l))}`);
-  if(S.range&&id!=='fireball')o.push(`${L.range} ${fmt(svl(id,'range',l))}`);if(S.radius&&id==='meteor')o.push(`${L.radius} ${fmt(svl(id,'radius',l))}`);
+  if(S.range)o.push(`${L.range} ${fmt(svl(id,'range',l))}`);if(S.radius&&id==='meteor')o.push(`${L.radius} ${fmt(svl(id,'radius',l))}`);
   if(S.dur)o.push(`${L.dur} ${fmt(svl(id,'dur',l))} ${L.s}`);if(S.pull)o.push(`${L.pull} ${fmt(svl(id,'pull',l))}`);return o.join(' · ')}
 function showTip(id){if(!G.me)return;
   if(id==='melee'){const tip=$('tip'),L=t('st');tip.innerHTML=`<div class="t">${t('meleeName')} <span>(X)</span></div><div>${t('meleeDesc')}</div><div class="s">${L.cd} ${MELEE.cd} ${L.s} · ${L.dmg} ${MELEE.dmg} · ${L.knock} ${MELEE.knock}</div>`;tip.classList.remove('hidden');return}

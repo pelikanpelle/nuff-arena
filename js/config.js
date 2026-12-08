@@ -38,10 +38,10 @@ const COLORS=[['Röd','#ff2b2b'],['Blå','#2a6bff'],['Turkos','#1ce6b9'],['Lila'
 
 /* ---------------- Besvärjelser ---------------- */
 const SPELLS={
-  fireball:{key:'Q',cd:[2.0,1.7,1.4],dmg:[8,10,12],knock:[250,280,310],speed:430,range:600,cost:0,base:1},
+  fireball:{key:'Q',cd:[2.0,1.7,1.4],dmg:[8,10,12],knock:[250,280,310],speed:430,range:[600,650,700],cost:0,base:1},
   lightning:{key:'W',cd:[8.5,7.5,6.5],dmg:[6,8,10],knock:[210,240,270],range:[400,450,500],cost:8},
   homing:{key:'E',cd:[12,11,10],dmg:[9,11,13],knock:[240,270,300],speed:[230,255,280],cost:10},
-  meteor:{key:'R',cd:[17,15,13],dmg:[15,19,23],knock:[340,380,420],radius:[95,105,115],range:600,delay:1.2,cost:12},
+  meteor:{key:'R',cd:[17,15,13],dmg:[15,19,23],knock:[340,380,420],radius:[95,105,115],range:[560,610,660],delay:1.2,cost:12},
   teleport:{key:'A',cd:[11,9.5,8],range:[330,390,450],cost:0,base:1},
   shield:{key:'S',cd:[14,12.5,11],dur:[1.0,1.25,1.5],cost:8,self:1},
   thrust:{key:'D',cd:[11,10,9],dmg:[8,10,12],knock:[320,360,400],range:[280,320,360],cost:9},

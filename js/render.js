@@ -145,7 +145,7 @@ function drawAim(me,mx,my){
   // A dashed guide from your warlock toward where the spell will go.
   const id=G.targeting||'fireball';if(SPELLS[id].self)return;
   const[ax,ay]=aimPoint(id);let dx=ax-mx,dy=ay-my;const d=hyp(dx,dy);if(d<12)return;dx/=d;dy/=d;
-  const range=id==='fireball'?SPELLS.fireball.range:SPELLS[id].range?sv(me,id,'range'):620;
+  const range=SPELLS[id].range?sv(me,id,'range'):620;
   const len=Math.min(range,G.targeting&&(id==='meteor'||id==='bell'||id==='teleport'||id==='thrust')?Math.min(d,range):range*.9);
   const col=SPELLCOL[id]||'#ffffff',strong=!!G.targeting;
   const x0=mx+dx*26,y0=my+dy*26,x1=mx+dx*len,y1=my+dy*len;
