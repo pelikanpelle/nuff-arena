@@ -253,8 +253,8 @@ function netCleanup(){
 /* ---------- Wiring ---------- */
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 $('btnHost').onclick=()=>{audio();hostCreate()};
-$('btnHostStart').onclick=()=>{audio();hostStart()};
-$('btnJoin').onclick=()=>{audio();joinRoom()};
+$('btnHostStart').onclick=()=>{audio();goFullscreen();hostStart()};
+$('btnJoin').onclick=()=>{audio();goFullscreen();joinRoom()};
 $('inCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
 $('inCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase()});
 $('btnLeaveHost').onclick=netCleanup;$('btnLeaveJoin').onclick=netCleanup;

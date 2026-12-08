@@ -1,4 +1,7 @@
 'use strict';
+/* Phones and tablets get touch controls and a layout with the spell buttons over the arena. */
+const TOUCH=(()=>{try{return matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0)}catch(e){return false}})();
+if(TOUCH)document.documentElement.classList.add('touch');
 /* Nuff Arena – Speltillstånd och spelare */
 
 const G={state:'demo',demo:true,round:0,maxRounds:7,diff:1,quick:true,players:[],projs:[],meteors:[],traps:[],corpses:[],bolts:[],flashes:[],parts:[],texts:[],scorch:[],

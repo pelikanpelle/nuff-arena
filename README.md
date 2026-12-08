@@ -91,6 +91,15 @@ To test online play on one computer, open the page with `?local` at the end of t
 - **Space** or the **Fast forward** button: when you have fallen in a game against computer players, watch the rest of the round at 8× speed
 - **Alt**: show player names · **Mouse wheel**: zoom
 
+## On a phone or tablet
+The game works with touch, best with the phone held sideways (it asks you to turn it).
+- **Walk:** tap the ground, or keep your finger down and drag to steer
+- **Cast:** tap a spell button (bottom right), then touch where it should land: keep your finger down to aim, lift it to cast. Tap the button again to cancel
+- **The Shove:** the fist button
+- **Zoom:** pinch with two fingers
+
+On phones the bottom panel shrinks to your health (bottom left) and the spell buttons (bottom right), and the game tries to go full screen when it starts (iPhones don't allow that from a web page).
+
 ## Graphics
 The menu has a **Graphics** setting: Auto, High, Normal or Light. Auto starts high and steps down by itself if the game runs below about 48 fps. The current fps is shown in the top bar.
 

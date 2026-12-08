@@ -1,7 +1,7 @@
 'use strict';
 /* Nuff Arena – Gränssnitt: konsol, butik och ställning */
 
-function showGameUI(){$('console').classList.remove('hidden');$('board').classList.remove('hidden')}
+function showGameUI(){document.documentElement.classList.add('ingame');$('console').classList.remove('hidden');$('board').classList.remove('hidden')}
 function hideMenu(){$('menu').classList.add('hidden')}
 function showShop(){$('shop').classList.remove('hidden');renderShop()}
 function hideShop(){$('shop').classList.add('hidden')}
@@ -22,7 +22,9 @@ function buildCard(){
     if(id){b.dataset.id=id;const c=document.createElement('canvas');c.width=c.height=92;drawIcon(c.getContext('2d'),id,92);b.appendChild(c);
       b.insertAdjacentHTML('beforeend',`<span class="hk">${k}</span><div class="cd"></div><div class="pips"></div>`);
       b.addEventListener('mouseenter',()=>showTip(id));b.addEventListener('mouseleave',()=>$('tip').classList.add('hidden'));
-      b.addEventListener('mousedown',e=>{e.stopPropagation();if(e.button===0)trySpell(id,true)});
+      b.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.pointerType==='touch')e.preventDefault();if(e.button!==0)return;
+        if(TOUCH&&G.targeting===id){G.targeting=null;return} // tap again to cancel
+        trySpell(id,true)});
       cardBtns[id]={el:b,cd:b.querySelector('.cd'),pips:b.querySelector('.pips'),lv:-1,cdKey:''}}
     card.appendChild(b)});
 }
