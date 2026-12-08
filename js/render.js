@@ -15,7 +15,7 @@ function setQualityLevel(l){QUALITY.level=l;resize()}
 function resize(){
   const dpr=window.devicePixelRatio||1;DPR=QUALITY.level>=2?Math.min(dpr,2):QUALITY.level===1?Math.min(dpr,1.25):Math.min(dpr,1)*.8;VW=innerWidth;VH=innerHeight;
   cv.width=VW*DPR;cv.height=VH*DPR;cv.style.width=VW+'px';cv.style.height=VH+'px';
-  const top=34,bot=172,h=Math.max(200,VH-top-bot),span=2*R0+110;
+  const top=34,bot=172,h=Math.max(200,VH-top-bot),span=2*VIEW_R+110;
   CAM.base=Math.min(VW/span,h/(span*P));CAM.s=CAM.base*CAM.zoom;CAM.ox=VW/2;CAM.oy=top+h/2+8;
   CAM.cx=CAM.ox-CAM.fx*CAM.s;CAM.cy=CAM.oy-CAM.fy*CAM.s*P;
   // the vignette never changes between frames, so draw it once per resize

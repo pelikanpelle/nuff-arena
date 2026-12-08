@@ -62,6 +62,9 @@ Every round gets a new map: a random **theme** and **shape** (round 1 is always 
 
 Shapes: round, square, cross, four-leaf clover, and a ring with a hole in the middle. All maps are generated in code (`js/maps.js`).
 
+## Arena size and range
+The arena grows with the number of players: about 490 wide (radius) with 2 players, 560 with 6 and 600 with 10, and it shrinks to the same small size by about 1:12 left. Champions stay the same size on screen, so in big games the camera follows you and you can't hit everyone from anywhere. Fireball reaches 600, Sheep/Hex/Swap 580 and Lightning 400–500 (longer at higher levels). Tune `arenaStart` and `R0` in `js/config.js`.
+
 ## Round time limit
 A round lasts at most **90 seconds**. The clock in the top bar counts down. With 10 seconds left comes **sudden death**: the clock turns red and the arena shrinks to a tiny island, room for about two champions. If several are still standing when time runs out, the one with the most health wins the round (equal health is a draw). Tune `SUDDEN_AT` and `ROUND_LIMIT` in `js/config.js`.
 

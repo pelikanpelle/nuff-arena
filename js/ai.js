@@ -43,12 +43,12 @@ function botAI(p,dt){
   if(ready(p,'gravity')&&d<480&&Math.random()<.5)opts.push('gravity');
   if(ready(p,'lightning')&&d<sv(p,'lightning','range')*.92)opts.push('lightning');
   if(ready(p,'homing')&&d<900)opts.push('homing');
-  if(ready(p,'fireball')&&d<760)opts.push('fireball');
+  if(ready(p,'fireball')&&d<560)opts.push('fireball');
   // the once-per-game unique spell: only when the moment is right
   if(!p.uniqUsed&&p.sheep<=0&&Math.random()<.3){
     const u=uniqOf(p);let ok=false,ux=tgt.x,uy=tgt.y;
     switch(u){
-      case'sheep':ok=d<560;ux+=tgt.vx*d/540;uy+=tgt.vy*d/540;break;
+      case'sheep':ok=d<520;ux+=tgt.vx*d/540;uy+=tgt.vy*d/540;break;
       case'whirl':ok=G.players.filter(q=>q!==p&&q.alive&&hyp(q.x-p.x,q.y-p.y)<100&&sdArena(q.x,q.y)<R*.35).length>0;break;
       case'barrel':ok=d<520&&tR>R*.35;break;
       case'flop':ok=d<330&&tR>R*.5;break;

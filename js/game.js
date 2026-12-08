@@ -78,7 +78,7 @@ function canFF(){return !NET.role&&!G.demo&&!!G.me&&!G.me.alive&&G.state==='play
 function startRound(){
   hideShop();clearArena();
   if(!G.demo)G.map=pickMap(G.round);else G.map={theme:'lava',shape:SHAPES[Math.random()*SHAPES.length|0]};
-  G.R=R0;G.sudden=false;G.ff=false;themeAssets(G.map.theme);
+  G.R=G.R0=arenaStart(G.players.length);G.sudden=false;G.ff=false;themeAssets(G.map.theme);
   // catch-up mode: the points leader wears a crown and carries a bounty
   {const by=[...G.players].sort((a,b)=>b.points-a.points);for(const p of G.players)p.crown=false;
     if(G.goldMode==='catchup'&&!G.demo&&by[0]&&by[0].points>0&&(!by[1]||by[0].points>by[1].points))by[0].crown=true}
@@ -237,7 +237,7 @@ function update(dt){
         G.roundTime+=dt;
         const sd=G.roundTime>=SUDDEN_AT;
         if(sd&&!G.sudden){G.sudden=true;E('ann','sudden');E('sfx','boom');E('shake',6)}
-        if(G.roundTime>12){const min=sd?SUDDEN_RMIN:RMIN,rate=sd?SUDDEN_RATE:theme().shrink;if(G.R>min)G.R=Math.max(min,G.R-rate*dt)}
+        if(G.roundTime>12){const min=sd?SUDDEN_RMIN:RMIN,rate=sd?SUDDEN_RATE:theme().shrink*(G.R0-RMIN)/(480-RMIN);if(G.R>min)G.R=Math.max(min,G.R-rate*dt)}
         if(G.players.filter(p=>p.alive).length<=1||G.roundTime>=ROUND_LIMIT)endRound();
       }else{G.timer-=dt;if(!G.demo&&G.timer<ROUND_END_TIME-1.4&&!G.statsShown){G.statsShown=true;showRoundStats()}
         if(G.timer<=0){G.statsShown=false;hideRoundStats();if(G.demo)startRound();else if(G.round>=G.maxRounds)gameOver();else openShop()}}

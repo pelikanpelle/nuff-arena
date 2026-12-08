@@ -48,7 +48,7 @@ function safePoint(nx,ny,margin=70){let best=null,bd=1e9;
   for(let i=0;i<24;i++){const a=rand(0,TAU),r=Math.sqrt(Math.random())*G.R,x=Math.cos(a)*r,y=Math.sin(a)*r;if(sdArena(x,y)<margin)continue;const d=hyp(x-nx,y-ny)+rand(0,60);if(d<bd){bd=d;best=[x,y]}}
   return best||[0,G.map.shape==='donut'?G.R*.65:0]}
 /* Starting spots spread around the arena, all safely on the floor. */
-function spawnPoint(a){for(const k of[.62,.55,.7,.48,.4,.78,.32]){const x=Math.cos(a)*R0*k,y=Math.sin(a)*R0*k;if(sdArena(x,y,R0)>55)return[x,y]}return safePoint(0,0,60)}
+function spawnPoint(a){for(const k of[.62,.55,.7,.48,.4,.78,.32]){const R=G.R||R0,x=Math.cos(a)*R*k,y=Math.sin(a)*R*k;if(sdArena(x,y,R)>55)return[x,y]}return safePoint(0,0,60)}
 
 /* The floor outline as a canvas path (cached per arena size). Every shape here is
    star-shaped around the centre, except the donut's hole, which is added separately. */

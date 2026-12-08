@@ -6,9 +6,12 @@
    ===================================================================== */
 const $=id=>document.getElementById(id);
 const TAU=Math.PI*2, P=0.72;              // P = kamerans "lutning" (perspektiv på marken)
-const R0=480, RMIN=150, SPEED=134, PR=17, LAVA_DPS=15;
+/* R0: the largest arena (textures are built for it). A round starts at arenaStart(players): bigger with more players,
+   so a full lobby has room to dodge. VIEW_R sets the camera scale, so champions stay the same size on screen. */
+const R0=600, VIEW_R=480, RMIN=150, SPEED=134, PR=17, LAVA_DPS=15;
 // round time limit: sudden death from SUDDEN_AT (the arena shrinks to a tiny island of SUDDEN_RMIN, SUDDEN_RATE per second),
 // and at ROUND_LIMIT the healthiest survivor wins
+const arenaStart=n=>Math.min(R0,460+16*n);
 const SUDDEN_AT=80, ROUND_LIMIT=90, SUDDEN_RMIN=34, SUDDEN_RATE=45;
 // fast forward speed when you have fallen in a game vs computer players
 const FF_SPEED=8;
@@ -35,8 +38,8 @@ const COLORS=[['Röd','#ff2b2b'],['Blå','#2a6bff'],['Turkos','#1ce6b9'],['Lila'
 
 /* ---------------- Besvärjelser ---------------- */
 const SPELLS={
-  fireball:{key:'Q',cd:[2.0,1.7,1.4],dmg:[8,10,12],knock:[250,280,310],speed:430,range:820,cost:0,base:1},
-  lightning:{key:'W',cd:[8.5,7.5,6.5],dmg:[6,8,10],knock:[210,240,270],range:[460,520,580],cost:8},
+  fireball:{key:'Q',cd:[2.0,1.7,1.4],dmg:[8,10,12],knock:[250,280,310],speed:430,range:600,cost:0,base:1},
+  lightning:{key:'W',cd:[8.5,7.5,6.5],dmg:[6,8,10],knock:[210,240,270],range:[400,450,500],cost:8},
   homing:{key:'E',cd:[12,11,10],dmg:[9,11,13],knock:[240,270,300],speed:[230,255,280],cost:10},
   meteor:{key:'R',cd:[17,15,13],dmg:[15,19,23],knock:[340,380,420],radius:[95,105,115],range:600,delay:1.2,cost:12},
   teleport:{key:'A',cd:[11,9.5,8],range:[330,390,450],cost:0,base:1},
@@ -90,15 +93,15 @@ function cdMul(p,id){const c=charOf(p);let m=(c.cdMul||1)*(1-itemBonus(p,'hat','
    against each other: similar total damage and push, delivered in different wonky ways. */
 const UNIQ_PER='round';
 Object.assign(SPELLS,{
-  sheep:  {key:'G',uniq:1,cd:0,dmg:6,dur:2.6,speed:430,range:720},
+  sheep:  {key:'G',uniq:1,cd:0,dmg:6,dur:2.6,speed:430,range:580},
   whirl:  {key:'G',uniq:1,self:1,cd:0,dmg:16,knock:480,radius:95},
   barrel: {key:'G',uniq:1,cd:0,dmg:14,knock:430,speed:280,life:3.0},
   flop:   {key:'G',uniq:1,cd:0,dmg:18,knock:520,radius:115,range:340},
   gust:   {key:'G',uniq:1,cd:0,dmg:8,knock:560,range:320},
-  swap:   {key:'G',uniq:1,cd:0,dmg:8,speed:520,range:700},
+  swap:   {key:'G',uniq:1,cd:0,dmg:8,speed:520,range:580},
   cushion:{key:'G',uniq:1,cd:0,dmg:18,knock:600,range:240},
   chicken:{key:'G',uniq:1,cd:0,pecks:8,dmg:2.5,knock:190,speed:200},
-  hex:    {key:'G',uniq:1,cd:0,dmg:7,dur:4.5,mul:1.6,speed:470,range:720},   // cursed foes are shoved 60% further
+  hex:    {key:'G',uniq:1,cd:0,dmg:7,dur:4.5,mul:1.6,speed:470,range:580},   // cursed foes are shoved 60% further
   bell:   {key:'G',uniq:1,cd:0,dmg:12,knock:200,stun:1.2,radius:88,range:380,delay:.75} // stunned: cannot move or cast
 });
 const UNIQ={wizard:'sheep',swordsman:'whirl',dwarf:'barrel',giant:'flop',gryphon:'gust',angel:'swap',jester:'cushion',peasant:'chicken',witch:'hex',monk:'bell'};
